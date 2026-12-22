@@ -452,6 +452,7 @@ function AsambleasPageContent() {
                 className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors shrink-0"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div className="min-w-0">
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
@@ -659,7 +660,7 @@ function AsambleasPageContent() {
                           <button
                             type="button"
                             onClick={(e) => openEditModal(e, asamblea)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors shrink-0"
+                            className="p-3 -m-1 sm:p-1.5 sm:m-0 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors shrink-0"
                             title="Editar nombre, descripción o fecha"
                           >
                             <Pencil className="w-4 h-4" aria-hidden />
@@ -685,7 +686,7 @@ function AsambleasPageContent() {
                           type="button"
                           onClick={(e) => handleArchivarAsamblea(e, asamblea)}
                           disabled={archivingId === asamblea.id}
-                          className="p-2 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                          className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
                           title="La asamblea se moverá al historial. Podrás recuperarla cuando quieras."
                         >
                           {archivingId === asamblea.id ? (
@@ -714,7 +715,7 @@ function AsambleasPageContent() {
                         <button
                           type="button"
                           onClick={(e) => openDeleteModal(e, asamblea)}
-                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                          className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                           title="Eliminar asamblea"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -737,20 +738,6 @@ function AsambleasPageContent() {
                     {formatFecha(asamblea.fecha)}
                   </div>
 
-                  {/* ID (copiar) */}
-                  <div
-                    className="flex items-center gap-1.5 text-xs font-mono text-gray-400 dark:text-gray-500 mb-4 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      navigator.clipboard.writeText(asamblea.id)
-                      toast.success('ID copiado')
-                    }}
-                    title={`ID: ${asamblea.id} (clic para copiar)`}
-                  >
-                    <Copy className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{asamblea.id}</span>
-                  </div>
 
                   {/* Progreso preguntas */}
                   {totalPreguntas > 0 && (

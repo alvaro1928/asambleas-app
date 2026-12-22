@@ -29,14 +29,13 @@ export function Tooltip({ content, side = 'top', children, className }: TooltipP
   return (
     <span
       className={cn('relative inline-flex group/tooltip', className)}
-      title={typeof content === 'string' ? content : undefined}
     >
       {children}
       <span
         role="tooltip"
         className={cn(
-          'absolute z-50 px-3 py-2 text-sm font-medium text-white bg-gray-900 dark:bg-gray-700 rounded-lg shadow-lg whitespace-nowrap',
-          'opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-150 pointer-events-none',
+          'absolute z-50 px-3 py-2 text-sm font-medium text-white bg-gray-900 dark:bg-gray-700 rounded-lg shadow-lg w-max max-w-64 text-center',
+          'pointer-coarse:hidden opacity-0 invisible group-focus-within/tooltip:opacity-100 group-focus-within/tooltip:visible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-150 pointer-events-none',
           positionClasses[side]
         )}
       >

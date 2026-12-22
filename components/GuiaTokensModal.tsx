@@ -171,7 +171,7 @@ export function GuiaTokensModal({
                               className="rounded-lg border border-white/6 bg-black/20 px-3 py-2.5 text-left"
                             >
                               <span
-                                className="inline-flex h-5 min-w-5 items-center justify-center rounded-md text-[10px] font-bold tabular-nums mb-1.5"
+                                className="inline-flex h-5 min-w-5 items-center justify-center rounded-md text-xs font-bold tabular-nums mb-1.5"
                                 style={{ backgroundColor: `${colorPrincipalHex}28`, color: colorPrincipalHex }}
                               >
                                 {item.k}

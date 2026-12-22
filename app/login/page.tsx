@@ -106,7 +106,7 @@ export default function LoginPage() {
         <Link href="/" className="mb-4 flex justify-center">
           <Image src="/logo.png" alt="VOTA TECH" width={80} height={80} className="rounded-full object-contain" unoptimized />
         </Link>
-        <div className="bg-gray-800 p-8 rounded-xl shadow-2xl w-96 space-y-4">
+        <div className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-96 space-y-4">
           <h1 className="text-2xl font-bold text-center">Restablecer contraseña</h1>
           <p className="text-gray-400 text-sm text-center">
             Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.
@@ -150,7 +150,7 @@ export default function LoginPage() {
         <Link href="/" className="mb-4 flex justify-center">
           <Image src="/logo.png" alt="VOTA TECH" width={80} height={80} className="rounded-full object-contain" unoptimized />
         </Link>
-        <div className="bg-gray-800 p-8 rounded-xl shadow-2xl w-96 text-center space-y-4">
+        <div className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-96 text-center space-y-4">
           <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -191,7 +191,7 @@ export default function LoginPage() {
       </Link>
       <form 
         onSubmit={useMagicLink ? handleMagicLinkLogin : handlePasswordLogin} 
-        className="bg-gray-800 p-8 rounded-xl shadow-2xl w-96 space-y-4"
+        className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-96 space-y-4"
       >
         <h1 className="text-2xl font-bold text-center">Entrar a Asambleas</h1>
         <div
@@ -204,18 +204,18 @@ export default function LoginPage() {
               <p className="font-medium text-slate-100">¿Solo vas a votar o a marcar asistencia?</p>
               <p>
                 No hace falta entrar aquí. Usa el enlace que te envió el administrador: la dirección debería contener{' '}
-                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
+                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-xs text-slate-200">
                   /votar/
                 </code>{' '}
                 o{' '}
-                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
+                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-xs text-slate-200">
                   /asistir/
                 </code>
                 .
               </p>
               <p className="text-[12px] text-slate-500">
                 Esta pantalla es para quien gestiona el conjunto. Si llegaste aquí sin querer, revisa que no hayas abierto un enlace
-                del panel (rutas como <code className="text-slate-400 font-mono text-[11px]">/dashboard</code>) en lugar del de
+                del panel (rutas como <code className="text-slate-400 font-mono text-xs">/dashboard</code>) en lugar del de
                 votación.
               </p>
             </div>
@@ -282,7 +282,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setShowForgotPassword(true)}
               title="Recibir un enlace por correo para crear una nueva contraseña"
-              className="text-sm text-amber-400 hover:text-amber-300 w-full text-center"
+              className="py-2 text-sm text-amber-400 hover:text-amber-300 w-full text-center"
             >
               ¿Olvidaste tu contraseña?
             </button>

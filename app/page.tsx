@@ -119,7 +119,7 @@ export default function Home() {
   return (
     <main
       id="contenido-principal"
-      className="min-h-screen bg-[#f8f9ff] text-[#0b1c30] antialiased selection:bg-[#4338ca]/25 selection:text-[#0b1c30]"
+      className="min-h-screen overflow-x-clip bg-[#f8f9ff] text-[#0b1c30] antialiased selection:bg-[#4338ca]/25 selection:text-[#0b1c30]"
     >
       <a
         href="#inicio-landing"
@@ -134,11 +134,11 @@ export default function Home() {
       {/* Nav — layout tipo export Stitch (fijo, vidrio) */}
       <nav
         aria-label="Principal"
-        className="fixed left-0 top-0 z-50 flex w-full items-center justify-between border-none bg-white/80 px-6 py-5 shadow-[0_20px_40px_rgba(11,28,48,0.05)] backdrop-blur-md md:px-12"
+        className="fixed left-0 top-0 z-50 flex w-full items-center justify-between border-none bg-white/80 px-4 py-3 shadow-[0_20px_40px_rgba(11,28,48,0.05)] backdrop-blur-md sm:px-6 sm:py-5 md:px-12"
       >
         <Link
           href="/"
-          className="font-inter text-xl font-extrabold tracking-tighter text-indigo-700"
+          className="font-inter text-lg sm:text-xl whitespace-nowrap font-extrabold tracking-tighter text-indigo-700"
           style={{ fontFamily: 'inherit' }}
         >
           Asambleas Online
@@ -198,9 +198,9 @@ export default function Home() {
         >
           <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="flex flex-col justify-center space-y-8 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#e3dfff] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#372abf]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#e3dfff] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#372abf]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#2a14b4]" aria-hidden />
-                Certificado Ley 675
+                Pensado para la Ley 675
               </div>
               <div className="flex justify-center lg:justify-start">
                 <div className="relative mb-2 h-20 w-20 overflow-hidden rounded-full shadow-lg ring-2 ring-indigo-100 md:h-24 md:w-24">
@@ -258,31 +258,31 @@ export default function Home() {
               <div className="landing-dark-panel-gradient relative z-10 scale-100 rounded-4xl border border-white/10 p-6 shadow-2xl lg:scale-105">
                 <div className="mb-8 flex items-center justify-between">
                   <div className="space-y-1">
-                    <p className="text-[10px] uppercase tracking-widest text-white/40">Vista del panel</p>
+                    <p className="text-xs uppercase tracking-widest text-white/40">Vista del panel</p>
                     <h3 className="text-lg font-bold text-white">Su asamblea en curso</h3>
                   </div>
-                  <div className="flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-[10px] font-bold text-emerald-300">
+                  <div className="flex items-center gap-2 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     Tiempo real
                   </div>
                 </div>
-                <p className="mb-6 text-center text-[10px] text-white/45">
+                <p className="mb-6 text-center text-xs text-white/45">
                   Ilustración: no muestra datos de un conjunto real.
                 </p>
                 <div className="mb-8 grid grid-cols-2 gap-4">
                   <div className="rounded-xl border border-white/5 bg-white/5 p-4">
-                    <p className="mb-1 text-[10px] uppercase text-white/40">Quórum</p>
+                    <p className="mb-1 text-xs uppercase text-white/40">Quórum</p>
                     <p className="text-2xl font-black text-white">—</p>
-                    <p className="mt-1 text-[10px] text-white/50">Según censo y coeficientes</p>
+                    <p className="mt-1 text-xs text-white/50">Según censo y coeficientes</p>
                   </div>
                   <div className="rounded-xl border border-white/5 bg-white/5 p-4">
-                    <p className="mb-1 text-[10px] uppercase text-white/40">Participación</p>
+                    <p className="mb-1 text-xs uppercase text-white/40">Participación</p>
                     <p className="text-2xl font-black text-white">—</p>
-                    <p className="mt-1 text-[10px] text-white/50">Votos registrados en la sesión</p>
+                    <p className="mt-1 text-xs text-white/50">Votos registrados en la sesión</p>
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <div className="flex justify-between text-[10px] uppercase text-white/60">
+                  <div className="flex justify-between text-xs uppercase text-white/60">
                     <span>Distribución ilustrativa</span>
                     <span className="font-bold text-white">Por pregunta</span>
                   </div>
@@ -292,13 +292,13 @@ export default function Home() {
                     <div className="h-full w-1/3 bg-white/15" />
                   </div>
                   <div className="flex gap-4 pt-2">
-                    <span className="flex items-center gap-2 text-[9px] text-white/40">
+                    <span className="flex items-center gap-2 text-xs text-white/40">
                       <span className="h-2 w-2 rounded-xs bg-[#4338ca]" /> Opción A
                     </span>
-                    <span className="flex items-center gap-2 text-[9px] text-white/40">
+                    <span className="flex items-center gap-2 text-xs text-white/40">
                       <span className="h-2 w-2 rounded-xs bg-[#8f3400]" /> Opción B
                     </span>
-                    <span className="flex items-center gap-2 text-[9px] text-white/40">
+                    <span className="flex items-center gap-2 text-xs text-white/40">
                       <span className="h-2 w-2 rounded-xs bg-white/20" /> Abstención
                     </span>
                   </div>
@@ -348,7 +348,7 @@ export default function Home() {
                   <div className="rounded-2xl bg-[#e3dfff] p-4 text-[#2a14b4]">
                     <Vote className="h-8 w-8" aria-hidden />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#464554]/50">
+                  <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#464554]/50">
                     Ley 675
                   </span>
                 </div>
@@ -362,7 +362,7 @@ export default function Home() {
               </div>
 
               <div
-                className="flex flex-col justify-between overflow-hidden rounded-4xl p-10 text-white shadow-xl"
+                className="relative flex flex-col justify-between overflow-hidden rounded-4xl p-8 sm:p-10 text-white shadow-xl"
                 style={primarySolid}
               >
                 <div className="relative z-10">
@@ -595,26 +595,26 @@ export default function Home() {
         <div className="flex flex-wrap justify-center gap-6">
           <Link
             href="/politica-privacidad"
-            className="text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
+            className="inline-block py-2 text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
           >
             Privacidad
           </Link>
           <Link
             href="/terminos"
-            className="text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
+            className="inline-block py-2 text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
           >
             Términos
           </Link>
           <a
             href="/EULA-Asambleas-App.txt"
             download
-            className="text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
+            className="inline-block py-2 text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
           >
             EULA
           </a>
           <Link
             href="/epbco"
-            className="text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
+            className="inline-block py-2 text-xs uppercase tracking-widest text-slate-500 underline-offset-4 transition-opacity hover:text-indigo-600 hover:underline"
           >
             EPBCO
           </Link>

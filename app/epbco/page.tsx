@@ -34,7 +34,7 @@ export default function EPBCOPage() {
           <Link
             href="/"
             className={cn(
-              'mb-10 inline-flex text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
+              'mb-10 inline-flex py-2 text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
               landingLegalFocusRing,
               'rounded-md'
             )}

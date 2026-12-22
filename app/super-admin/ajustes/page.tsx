@@ -186,7 +186,7 @@ export default function SuperAdminAjustesPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/super-admin"
-              className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+              className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="w-6 h-6" />
             </Link>

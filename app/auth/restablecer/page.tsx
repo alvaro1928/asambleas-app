@@ -62,7 +62,7 @@ export default function RestablecerPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white">
       <form
         onSubmit={handleSubmit}
-        className="bg-gray-800 p-8 rounded-xl shadow-2xl w-96 space-y-4"
+        className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-96 space-y-4"
       >
         <h1 className="text-2xl font-bold text-center">Nueva contraseña</h1>
         <p className="text-sm text-gray-400 text-center">

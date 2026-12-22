@@ -44,6 +44,68 @@
   }
 }
 
+@layer base {
+  /* Los iconos no se aplastan cuando el texto de al lado ocupa varias líneas. */
+  svg {
+    flex-shrink: 0;
+  }
+  button,
+  a,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+}
+
+/* Safari en iPhone acerca la pantalla al tocar un campo con letra menor de 16 px. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* En celular, cada fila de la tabla se muestra como una tarjeta con sus etiquetas (data-etiqueta). */
+@media (max-width: 767px) {
+  .tabla-tarjetas,
+  .tabla-tarjetas > tbody,
+  .tabla-tarjetas > tbody > tr {
+    display: block;
+  }
+  .tabla-tarjetas > thead {
+    display: none;
+  }
+  .tabla-tarjetas > tbody > tr {
+    padding: 0.75rem 1rem;
+  }
+  .tabla-tarjetas > tbody > tr > td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    min-width: 0;
+    padding: 0.375rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tabla-tarjetas > tbody > tr > td > * {
+    grid-column: 2;
+    justify-self: start;
+    text-align: left;
+  }
+  .tabla-tarjetas > tbody > tr > td::before {
+    grid-area: 1 / 1;
+    content: attr(data-etiqueta);
+    font-size: 0.75rem;
+    color: #64748b;
+  }
+  .dark .tabla-tarjetas > tbody > tr > td::before {
+    color: #94a3b8;
+  }
+}
+
 @utility text-balance {
   text-wrap: balance;
 }

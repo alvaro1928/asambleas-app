@@ -382,12 +382,13 @@ export default function ImportarUnidadesPage() {
             <div className="flex items-center space-x-4">
               <Link
                 href="/dashboard"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                   Importación Masiva de Coeficientes
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -399,7 +400,7 @@ export default function ImportarUnidadesPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <AdminThemeToggle />
               <ConjuntoSelector onConjuntoChange={checkExistingUnits} />
-              <div className="flex items-center space-x-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {unidadesExistentes > 0 && (
                   <div className="flex items-center space-x-2">
                     <span className="text-sm text-gray-600 dark:text-gray-400">

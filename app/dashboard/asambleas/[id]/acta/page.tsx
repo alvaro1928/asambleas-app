@@ -1021,7 +1021,7 @@ export default function ActaPage() {
       )}
       {/* Barra de acciones: oculta al imprimir */}
       <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <AdminThemeToggle />
           <Link href={`/dashboard/asambleas/${params.id}`}>
             <Button variant="outline" size="sm">
@@ -1112,11 +1112,11 @@ export default function ActaPage() {
         }
       `}</style>
 
-      <main ref={actaContentRef} className="acta-doc max-w-5xl mx-auto px-10 py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-xs print:shadow-none rounded-lg print:rounded-none">
+      <main ref={actaContentRef} className="acta-doc max-w-5xl mx-auto px-4 py-6 sm:px-10 sm:py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-xs print:shadow-none rounded-lg print:rounded-none">
 
         {/* ── ENCABEZADO ── */}
         <header className="mb-5 break-inside-avoid">
-          <div className="flex items-start justify-between border-b-2 border-indigo-700 pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-indigo-700 pb-5">
             <div className="min-w-0 flex items-start gap-4">
               {conjunto?.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- se usa <img> para máxima compatibilidad en captura HTML->PDF
@@ -1134,12 +1134,12 @@ export default function ActaPage() {
               )}
               </div>
             </div>
-            <div className="text-right text-xs text-gray-500 mt-1 shrink-0 ml-4">
+            <div className="text-xs text-gray-500 mt-1 sm:text-right">
               <p className="font-medium text-gray-600">Generada: {fechaGeneracionActa.toLocaleString('es-CO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
               {isDemo && <p className="mt-1 text-red-600 font-semibold uppercase">Demo — sin validez legal</p>}
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-2 text-sm bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm bg-slate-50 border border-slate-200 rounded-xl p-4">
             <div>
               <span className="font-semibold text-gray-600">Asamblea:</span>{' '}
               <span className="text-gray-900 font-medium">{asamblea?.nombre}</span>

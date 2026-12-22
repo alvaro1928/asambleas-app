@@ -155,12 +155,12 @@ function ResumenLineaAvanceGrafica({
     size === 'md'
       ? hi
         ? 'text-sm text-slate-200 leading-snug'
-        : 'text-sm text-slate-400 leading-snug'
+        : 'text-sm text-slate-600 dark:text-slate-400 leading-snug'
       : hi
         ? 'text-xs text-slate-200 mt-1 leading-snug'
-        : 'text-xs text-slate-400 mt-1 leading-snug'
-  const numCls = hi ? 'font-bold tabular-nums text-slate-100' : 'font-bold tabular-nums text-slate-300'
-  const denCls = hi ? 'tabular-nums text-slate-100' : 'tabular-nums text-slate-300'
+        : 'text-xs text-slate-600 dark:text-slate-400 mt-1 leading-snug'
+  const numCls = hi ? 'font-bold tabular-nums text-slate-100' : 'font-bold tabular-nums text-slate-800 dark:text-slate-300'
+  const denCls = hi ? 'tabular-nums text-slate-100' : 'tabular-nums text-slate-800 dark:text-slate-300'
   return (
     <p className={cls}>
       {tu != null ? (
@@ -960,16 +960,17 @@ export default function AsambleaAccesoPage() {
     <div className="min-h-screen bg-slate-100 dark:bg-[#0B0E14]">
       <header className="shadow-xs border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0E14]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
               <Link
                 href={`/dashboard/asambleas/${params.id}`}
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Control de Acceso y Votaciones</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Control de Acceso y Votaciones</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{asamblea?.nombre}</p>
               </div>
             </div>
@@ -1001,8 +1002,8 @@ export default function AsambleaAccesoPage() {
 
           {saldoInsuficiente && (
             <div className="mb-4 rounded-3xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 flex items-center gap-3">
-              <span className="text-amber-400 font-semibold">Saldo insuficiente para procesar esta asamblea.</span>
-              <span className="text-slate-300 text-sm">Billetera: {tokensDisponibles} tokens (créditos) · Se requieren {totalUnidadesConjunto} para esta operación.</span>
+              <span className="text-amber-800 dark:text-amber-400 font-semibold">Saldo insuficiente para procesar esta asamblea.</span>
+              <span className="text-slate-700 dark:text-slate-300 text-sm">Billetera: {tokensDisponibles} tokens (créditos) · Se requieren {totalUnidadesConjunto} para esta operación.</span>
             </div>
           )}
 
@@ -1012,7 +1013,7 @@ export default function AsambleaAccesoPage() {
               className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-white/5 transition-colors">
               <div className="flex items-center gap-2 min-w-0">
                 <Link2 className="w-4 h-4 shrink-0 text-slate-400" />
-                <span className="text-sm font-semibold text-slate-200">Enlace de votación</span>
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Enlace de votación</span>
                 <span className="text-xs text-slate-500 truncate max-w-48 sm:max-w-xs" title={urlPublica}>{urlPublica.replace(/^https?:\/\//, '').split('/')[0]}/…</span>
               </div>
               {openEnlace ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
@@ -1020,8 +1021,8 @@ export default function AsambleaAccesoPage() {
             {openEnlace && (
               <div className="px-4 pb-4 pt-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-white/10">
                 <label className="sr-only">Enlace de votación</label>
-                <input type="text" readOnly value={urlPublica} className="flex-1 min-w-0 px-4 py-3 text-base bg-white/5 border border-[rgba(255,255,255,0.1)] rounded-2xl text-slate-200 truncate font-sans" style={{ color: '#e2e8f0' }} aria-label="URL de votación" />
-                <Button onClick={copiarEnlace} className="shrink-0 rounded-2xl font-semibold bg-white text-slate-800 hover:bg-slate-100 border border-[rgba(255,255,255,0.1)] flex items-center justify-center gap-2 py-2.5 px-4" title="Copiar enlace al portapapeles">
+                <input type="text" readOnly value={urlPublica} className="flex-1 min-w-0 px-4 py-3 text-base bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-2xl text-slate-900 dark:text-slate-200 truncate font-sans" aria-label="URL de votación" />
+                <Button onClick={copiarEnlace} className="shrink-0 rounded-2xl font-semibold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center justify-center gap-2 py-2.5 px-4" title="Copiar enlace al portapapeles">
                   <Copy className="w-4 h-4" /> {copiado ? '¡Copiado!' : 'Copiar Enlace'}
                 </Button>
               </div>
@@ -1044,9 +1045,9 @@ export default function AsambleaAccesoPage() {
             >
               <div className="flex items-center gap-2 min-w-0">
                 <UserCheck className="w-4 h-4 shrink-0" style={{ color: verificacionActiva ? '#4ade80' : '#94a3b8' }} />
-                <span className="text-sm font-semibold text-slate-200">Verificación manual de respaldo</span>
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Verificación manual de respaldo</span>
                 {statsVerificacion && (
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statsVerificacion.quorum_alcanzado ? 'bg-green-900/40 text-green-300' : 'bg-red-900/40 text-red-300'}`}>
+                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statsVerificacion.quorum_alcanzado ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'}`}>
                     {statsVerificacion.porcentaje_verificado.toFixed(1)}% · {statsVerificacion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
                   </span>
                 )}
@@ -1101,7 +1102,7 @@ export default function AsambleaAccesoPage() {
               <div className="flex items-center gap-3 min-w-0">
                 <Clock className="w-5 h-5 text-indigo-300" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-200">Cronómetro de intervención</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Cronómetro de intervención</p>
                   <p className="text-xs text-slate-400">
                     {asamblea?.participacion_timer_end_at && Date.parse(asamblea.participacion_timer_end_at) > Date.now()
                       ? 'Activo (cuenta regresivo)'
@@ -1118,7 +1119,7 @@ export default function AsambleaAccesoPage() {
 
             <div className="px-4 pb-4 space-y-3">
               <div className="bg-white/5 border border-white/10 rounded-2xl p-3 max-w-md">
-                <label className="text-xs text-slate-300 block mb-2">Iniciar (esta vez)</label>
+                <label className="text-xs text-slate-700 dark:text-slate-300 block mb-2">Iniciar (esta vez)</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -1126,7 +1127,7 @@ export default function AsambleaAccesoPage() {
                     max={180}
                     value={timerStartDraftMinutes}
                     onChange={(e) => setTimerStartDraftMinutes(Number(e.target.value))}
-                    className="w-20 rounded-xl border border-white/20 bg-slate-900/30 text-slate-200 px-2 py-2"
+                    className="w-20 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-slate-900/30 text-slate-900 dark:text-slate-200 px-2 py-2"
                   />
                   <Button
                     type="button"
@@ -1167,7 +1168,7 @@ export default function AsambleaAccesoPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" style={{ backgroundColor: '#0B0E14' }}>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Columna izquierda: QR */}
           <div className="lg:col-span-1 space-y-6">
@@ -1347,7 +1348,7 @@ export default function AsambleaAccesoPage() {
                 {/* Ya Votaron */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60">
                   <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0">
-                    <CardTitle className="text-sm flex items-center gap-1.5 text-slate-200">
+                    <CardTitle className="text-sm flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
                       <UserCheck className="w-4 h-4 text-emerald-500" />
                       Ya Votaron
                       <span className="font-bold tabular-nums">({yaVotaron.length})</span>
@@ -1507,7 +1508,7 @@ export default function AsambleaAccesoPage() {
                   const tipoV = (preg.tipo_votacion ?? av?.tipo_votacion ?? 'coeficiente') === 'nominal' ? 'nominal' : 'coeficiente'
                   return (
                     <div key={preg.id} className="space-y-3 min-w-0">
-                      <p className="text-base font-semibold text-slate-200 line-clamp-2">
+                      <p className="text-base font-semibold text-slate-900 dark:text-slate-200 line-clamp-2">
                         {preg.texto_pregunta}
                       </p>
                       {av && (
@@ -1518,14 +1519,13 @@ export default function AsambleaAccesoPage() {
                           size="sm"
                         />
                       )}
-                      <div className="h-[320px] min-h-[240px] w-full overflow-x-auto overflow-y-hidden -mx-1 px-1">
-                        <div className="h-full min-w-[260px] w-full">
+                      <div className="w-full pt-2">
+                        <div className="w-full">
                           <VotacionBarChart
                             data={data}
                             umbral={umbral}
                             tipoVotacion={preg.tipo_votacion ?? 'coeficiente'}
                             variant="panel"
-                            esMobile={esMobile}
                           />
                         </div>
                       </div>
@@ -1653,7 +1653,7 @@ export default function AsambleaAccesoPage() {
                         tone="proyectorModal"
                       />
                     )}
-                    <div className="min-h-[min(50vh,420px)] h-[min(55vh,480px)] xl:min-h-[50vh] xl:h-[55vh] w-full">
+                    <div className="w-full pt-4">
                       <VotacionBarChart
                         data={data}
                         umbral={umbral}

@@ -517,12 +517,13 @@ export default function ImportarPoderesPage() {
             <div className="flex items-center space-x-4 min-w-0">
               <Link
                 href={`/dashboard/asambleas/${params.id}/poderes`}
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Importar poderes</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Importar poderes</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{asambleaNombre}</p>
               </div>
             </div>
@@ -548,7 +549,7 @@ export default function ImportarPoderesPage() {
         <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-            <div className="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+            <div className="min-w-0 space-y-3 text-sm text-gray-700 dark:text-gray-300">
               <p className="font-semibold text-gray-900 dark:text-white">Estructura del archivo (CSV o Excel)</p>
               <p>
                 Primera fila: encabezados. Se lee la hoja <strong className="text-indigo-700 dark:text-indigo-300">Poderes</strong>{' '}

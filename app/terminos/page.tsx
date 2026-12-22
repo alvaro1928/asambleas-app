@@ -135,7 +135,7 @@ export default function TerminosPublicosPage() {
                       </p>
                     </div>
                   </div>
-                  <article className="whitespace-pre-wrap text-sm leading-7 text-[#464554]">{docActiva.contenido}</article>
+                  <article className="whitespace-pre-wrap wrap-anywhere text-sm leading-7 text-[#464554]">{docActiva.contenido}</article>
                 </>
               )}
             </section>

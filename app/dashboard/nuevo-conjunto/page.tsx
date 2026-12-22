@@ -154,7 +154,7 @@ export default function NuevoConjuntoPage() {
             <div className="flex items-center space-x-4 min-w-0">
               <Link
                 href="/dashboard"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <svg
                   className="w-6 h-6"
@@ -170,7 +170,7 @@ export default function NuevoConjuntoPage() {
                   />
                 </svg>
               </Link>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 Registrar Nuevo Conjunto
               </h1>
             </div>

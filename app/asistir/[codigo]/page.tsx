@@ -791,7 +791,7 @@ export default function AsistirPage() {
                 </Button>
               </div>
               {ultimoRefrescoManual && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                <span className="text-xs text-gray-400 dark:text-gray-500">
                   Actualizado {ultimoRefrescoManual}
                 </span>
               )}
@@ -1217,7 +1217,7 @@ export default function AsistirPage() {
                                   </span>
                                   <span className="text-xs text-gray-500 ml-1.5 truncate">{u.nombre_propietario}</span>
                                   {votoPropioDelegado && (
-                                    <span className="block text-[11px] text-indigo-700 dark:text-indigo-300 truncate">
+                                    <span className="block text-xs text-indigo-700 dark:text-indigo-300 truncate">
                                       Registrado por ti
                                     </span>
                                   )}
@@ -1225,12 +1225,12 @@ export default function AsistirPage() {
                                   <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[min(100%,14rem)]">
                                     {yaVoto(u.id, preguntaActiva) ? (
                                       <>
-                                        <span className="text-[11px] px-2 py-0.5 rounded-full border border-emerald-300 text-emerald-700 dark:text-emerald-300 dark:border-emerald-700">
+                                        <span className="text-xs px-2 py-0.5 rounded-full border border-emerald-300 text-emerald-700 dark:text-emerald-300 dark:border-emerald-700">
                                           Registrado
                                         </span>
                                       </>
                                     ) : (
-                                      <span className="text-[11px] px-2 py-0.5 rounded-full border border-amber-300 text-amber-700 dark:text-amber-300 dark:border-amber-700">
+                                      <span className="text-xs px-2 py-0.5 rounded-full border border-amber-300 text-amber-700 dark:text-amber-300 dark:border-amber-700">
                                         Pendiente
                                       </span>
                                     )}
@@ -1238,7 +1238,7 @@ export default function AsistirPage() {
                                     {votoPropioDelegado && votoUnidadPregunta?.opcion_id && (
                                       <button
                                         type="button"
-                                        className="text-[11px] px-2 py-0.5 rounded-full border border-indigo-300 text-indigo-700 dark:text-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                                        className="text-xs px-2 py-0.5 rounded-full border border-indigo-300 text-indigo-700 dark:text-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
                                         onClick={(e) => {
                                           e.preventDefault()
                                           setSelVotacion(new Set([u.id]))
@@ -1397,8 +1397,8 @@ export default function AsistirPage() {
                     <p className="text-sm font-semibold text-gray-900 dark:text-white line-clamp-2">
                       {preg.texto_pregunta}
                     </p>
-                    <div className="h-[280px] min-h-[200px] w-full overflow-x-auto overflow-y-hidden -mx-1 px-1">
-                      <div className="h-full min-w-[260px] w-full">
+                    <div className="w-full pt-1">
+                      <div className="w-full">
                         <VotacionBarChart
                           data={data}
                           umbral={umbral}

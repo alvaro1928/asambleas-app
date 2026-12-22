@@ -501,17 +501,18 @@ function UnidadesPageContent() {
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
               <Link
                 href={volverAsambleaId ? `/dashboard/asambleas/${volverAsambleaId}` : '/dashboard'}
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
                 title={volverAsambleaId ? 'Volver a la asamblea' : 'Volver al dashboard'}
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                   Gestión de Unidades
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -519,7 +520,7 @@ function UnidadesPageContent() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <AdminThemeToggle />
               {volverAsambleaId && (
                 <Link href={`/dashboard/asambleas/${volverAsambleaId}`}>
@@ -542,7 +543,7 @@ function UnidadesPageContent() {
                 ) : (
                   <Printer className="w-4 h-4 sm:mr-2" />
                 )}
-                <span className="hidden sm:inline">{generandoListaPdf ? 'Generando PDF…' : 'Lista para firmas (PDF)'}</span>
+                <span className="ml-1.5 sm:ml-0">{generandoListaPdf ? 'Generando…' : 'Lista de firmas'}</span>
               </Button>
               <Button
                 variant="outline"
@@ -550,7 +551,7 @@ function UnidadesPageContent() {
                 className="border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400"
               >
                 <Plus className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Añadir unidad</span>
+                <span className="ml-1.5 sm:ml-0">Añadir</span>
               </Button>
               {whatsappHabilitado && (
                 <Button
@@ -560,13 +561,13 @@ function UnidadesPageContent() {
                   title="Enviar enlace de votación por WhatsApp a las unidades seleccionadas (se descontarán tokens (créditos))"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span className="hidden sm:inline">Notificar vía WhatsApp</span>
+                  <span>WhatsApp</span>
                 </Button>
               )}
               <Link href="/dashboard/unidades/importar">
                 <Button className="bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
                   <Upload className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Importar Unidades</span>
+                  <span className="ml-1.5 sm:ml-0">Importar</span>
                 </Button>
               </Link>
             </div>
@@ -653,8 +654,69 @@ function UnidadesPageContent() {
               </div>
             </div>
 
+            {/* Celular: una tarjeta por unidad */}
+            <ul className="space-y-3 md:hidden">
+              {filteredUnidades.map((unidad) => (
+                <li
+                  key={unidad.id}
+                  className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div className="flex items-start gap-3">
+                    {whatsappHabilitado && (unidad.telefono ?? '').trim() && !unidad.is_demo && (
+                      <input
+                        type="checkbox"
+                        checked={selectedUnidadIds.has(unidad.id)}
+                        onChange={() => toggleUnidadSelection(unidad.id)}
+                        aria-label={`Incluir ${unidad.torre ?? ''} ${unidad.numero} en el envío por WhatsApp`}
+                        className="mt-1 h-5 w-5 rounded-sm border-gray-300 dark:border-gray-600"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-gray-900 dark:text-white">
+                        {unidad.torre ? `Torre ${unidad.torre} · ` : ''}
+                        {unidad.numero}
+                      </p>
+                      <p className="wrap-break-word text-sm text-gray-700 dark:text-gray-300">
+                        {unidad.nombre_propietario || 'Sin propietario'}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                        Coef. {unidad.coeficiente.toFixed(4)}% · <span className="capitalize">{unidad.tipo}</span>
+                        {(unidad.poderes_asignados ?? 0) > 0 && ` · ${unidad.poderes_asignados} poder(es)`}
+                      </p>
+                      {(unidad.email || unidad.telefono) && (
+                        <p className="mt-1 text-xs wrap-anywhere text-gray-600 dark:text-gray-400">
+                          {[unidad.email, unidad.telefono].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                    {!unidad.is_demo && (
+                      <div className="flex shrink-0 gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleEditClick(unidad)}
+                          aria-label={`Editar unidad ${unidad.numero}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleDeleteClick(unidad)}
+                          className="text-red-600 dark:text-red-400"
+                          aria-label={`Eliminar unidad ${unidad.numero}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
             {/* Tabla */}
-            <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="hidden md:block bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>

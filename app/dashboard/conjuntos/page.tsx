@@ -161,16 +161,17 @@ export default function ConjuntosPage() {
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
               <Link
                 href="/dashboard"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                   Mis Conjuntos
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -178,7 +179,7 @@ export default function ConjuntosPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
               <AdminThemeToggle />
               <Link href="/dashboard/nuevo-conjunto">
                 <Button className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
@@ -274,19 +275,6 @@ export default function ConjuntosPage() {
                       </div>
                     </div>
 
-                    {/* ID conjunto (copiar) */}
-                    <div
-                      className="flex items-center gap-1.5 text-xs font-mono text-gray-400 dark:text-gray-500 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors pt-1"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        navigator.clipboard.writeText(conjunto.id)
-                        toast.success('ID del conjunto copiado')
-                      }}
-                      title={`ID: ${conjunto.id} (clic para copiar)`}
-                    >
-                      <Copy className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{conjunto.id}</span>
-                    </div>
                   </div>
 
                   {/* Divider */}

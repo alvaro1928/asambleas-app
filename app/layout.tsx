@@ -82,7 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={`${inter.className} min-w-0 overflow-x-hidden`}>
+      <body className={`${inter.className} min-w-0 overflow-x-clip`}>
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{var k='asambleas_ui_theme';var a='acceso_visual_theme';var v=localStorage.getItem(k)||localStorage.getItem(a);if(v==='light'){document.documentElement.classList.remove('dark');return;}if(v==='dark'){document.documentElement.classList.add('dark');return;}if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');}catch(e){}})();`}
         </Script>

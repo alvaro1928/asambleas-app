@@ -32,7 +32,7 @@ export function AdminThemeToggle({
         "inline-flex items-center justify-center gap-1.5 rounded-3xl border px-3 py-2 text-sm font-medium transition-colors shrink-0",
         "border-slate-200 bg-white/90 text-slate-800 hover:bg-slate-50",
         "dark:border-white/20 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:bg-slate-800/80",
-        showLabel ? "min-w-0" : "p-2",
+        showLabel ? "min-w-0 min-h-10" : "size-10 p-0",
         className,
       )}
       aria-label={isDark ? "Activar modo claro" : "Activar modo oscuro"}

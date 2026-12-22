@@ -166,6 +166,8 @@ export default function VotacionPublicaPage() {
   /** Unidades del censo (conjunto); para mostrar X/Y y sin votar por pregunta (mismo criterio que Acceso). */
   const [totalUnidadesConjunto, setTotalUnidadesConjunto] = useState<number | null>(null)
   const [votando, setVotando] = useState<string | null>(null)
+  /** Opción elegida para votar igual con todas las unidades pendientes, a la espera de confirmar. */
+  const [votoConjunto, setVotoConjunto] = useState<{ preguntaId: string; opcionId: string } | null>(null)
   const [recargando, setRecargando] = useState(false)
   const [mostrarHistorial, setMostrarHistorial] = useState(false)
   const [descargandoCertificado, setDescargandoCertificado] = useState(false)
@@ -1183,61 +1185,85 @@ export default function VotacionPublicaPage() {
     }
   }
 
-  const handleVotar = async (preguntaId: string, unidadId: string, opcionId: string) => {
-    setVotando(preguntaId)
+  const enviarVoto = async (preguntaId: string, unidadId: string, opcionId: string) => {
+    const unidad = unidades.find((u) => u.id === unidadId)
+    if (!unidad) throw new Error('Unidad no encontrada')
 
+    const res = await fetch('/api/votar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        codigo,
+        pregunta_id: preguntaId,
+        opcion_id: opcionId,
+        unidad_id: unidadId,
+        votante_email: email.toLowerCase().trim(),
+        votante_nombre: unidad.nombre_otorgante || 'Votante',
+      }),
+    })
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      throw new Error(body.error || 'No se pudo registrar el voto')
+    }
+    return unidad
+  }
+
+  // Si votó y aún no tenía asistencia verificada, marcarla automáticamente.
+  // Cuando la verificación está cerrada, se registra en la última sesión cerrada.
+  const marcarAsistenciaTrasVotar = async () => {
+    if (yaVerifico || !asamblea?.asamblea_id) return
     try {
-      const unidad = unidades.find(u => u.id === unidadId)
-      if (!unidad) throw new Error('Unidad no encontrada')
-
-      const res = await fetch('/api/votar', {
+      const res = await fetch('/api/votar/auto-verificar-asistencia', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          codigo,
-          pregunta_id: preguntaId,
-          opcion_id: opcionId,
-          unidad_id: unidadId,
-          votante_email: email.toLowerCase().trim(),
-          votante_nombre: unidad.nombre_otorgante || 'Votante',
-        }),
+        body: JSON.stringify({ asamblea_id: asamblea.asamblea_id, identificador: email.trim() }),
       })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string }
-        throw new Error(body.error || 'No se pudo registrar el voto')
-      }
+      const json = await res.json().catch(() => ({}))
+      if (res.ok && json?.ok) setYaVerifico(true)
+    } catch {
+      // No bloquear el voto por un fallo de la auto-verificación.
+    }
+  }
 
-      // Si votó y aún no tenía asistencia verificada, marcarla automáticamente.
-      // Cuando la verificación está cerrada, se registra en la última sesión cerrada.
-      try {
-        if (!yaVerifico && asamblea?.asamblea_id) {
-          const verifyRes = await fetch('/api/votar/auto-verificar-asistencia', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              asamblea_id: asamblea.asamblea_id,
-              identificador: email.trim(),
-            }),
-          })
-          const verifyJson = await verifyRes.json().catch(() => ({}))
-          if (verifyRes.ok && verifyJson?.ok) {
-            setYaVerifico(true)
-          }
-        }
-      } catch {
-        // No bloquear voto por fallo de auto-verificación.
-      }
-
-      // Recargar votos actuales y estadísticas
+  const handleVotar = async (preguntaId: string, unidadId: string, opcionId: string) => {
+    setVotando(preguntaId)
+    try {
+      const unidad = await enviarVoto(preguntaId, unidadId, opcionId)
+      await marcarAsistenciaTrasVotar()
       await cargarVotosActuales([preguntaId], unidades)
       await cargarEstadisticas([preguntaId])
-
       toast.success(`Voto registrado para ${unidad.torre} - ${unidad.numero}`)
-
     } catch (error: any) {
       console.error('Error al votar:', error)
       toast.error('Error al registrar el voto: ' + error.message)
     } finally {
+      setVotando(null)
+    }
+  }
+
+  /** Mismo voto para todas las unidades que aún no han votado; nunca cambia votos ya emitidos. */
+  const handleVotarPendientes = async (preguntaId: string, opcionId: string) => {
+    const pendientes = unidades.filter(
+      (u) => !votosActuales.some((v) => v.pregunta_id === preguntaId && v.unidad_id === u.id)
+    )
+    setVotoConjunto(null)
+    setVotando(preguntaId)
+    let registrados = 0
+    try {
+      for (const unidad of pendientes) {
+        await enviarVoto(preguntaId, unidad.id, opcionId)
+        registrados += 1
+      }
+      toast.success(`Voto registrado para ${registrados} unidades`)
+    } catch (error: any) {
+      console.error('Error al votar por varias unidades:', error)
+      toast.error(`Se registraron ${registrados} de ${pendientes.length} votos. ${error.message}`)
+    } finally {
+      if (registrados > 0) {
+        await marcarAsistenciaTrasVotar()
+        await cargarVotosActuales([preguntaId], unidades)
+        await cargarEstadisticas([preguntaId])
+      }
       setVotando(null)
     }
   }
@@ -2090,7 +2116,7 @@ export default function VotacionPublicaPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setTabActivo(tab.id)}
-                  className={`flex-1 min-w-0 py-2 px-1 text-xs sm:text-sm font-semibold transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 overflow-hidden flex items-center justify-center gap-1 ${
+                  className={`flex-1 min-w-0 min-h-11 py-2 px-1 text-xs sm:text-sm font-semibold transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 overflow-hidden flex items-center justify-center gap-1 ${
                     tabActivo === tab.id
                       ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-xs'
                       : 'text-gray-800 dark:text-gray-200 hover:bg-white/70 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
@@ -2099,13 +2125,13 @@ export default function VotacionPublicaPage() {
                   <span className="hidden sm:inline truncate">{tab.label}</span>
                   <span className="sm:hidden truncate">{tab.short}</span>
                   {tab.id === 'votacion' && preguntas.length > 0 && (
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-green-500 text-white text-[9px] font-bold shrink-0">{preguntas.length}</span>
+                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-green-500 text-white text-xs font-bold shrink-0">{preguntas.length}</span>
                   )}
                   {tab.id === 'avance' && todasVotadas && (
                     <span className="text-green-500 shrink-0">✓</span>
                   )}
                   {tab.id === 'poderes' && misPoderesPendientes.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold shrink-0">
+                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-xs font-bold shrink-0">
                       {misPoderesPendientes.length}
                     </span>
                   )}
@@ -2257,7 +2283,7 @@ export default function VotacionPublicaPage() {
                       </div>
                     </div>
 
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6">
                       {/* Resumen de votación */}
                       {(() => {
                         const votosDeEstaPregunta = votosActuales.filter(v => v.pregunta_id === pregunta.id)
@@ -2286,6 +2312,74 @@ export default function VotacionPublicaPage() {
                                 <CheckCircle2 className="w-3 h-3 mr-1" />
                                 ¡Has votado con todas tus unidades!
                               </p>
+                            )}
+                          </div>
+                        )
+                      })()}
+
+                      {/* Votar una sola vez por todas las unidades pendientes */}
+                      {(() => {
+                        const pendientes = unidades.filter(
+                          (u) => !votosActuales.some((v) => v.pregunta_id === pregunta.id && v.unidad_id === u.id)
+                        )
+                        if (pendientes.length < 2) return null
+                        const elegida =
+                          votoConjunto?.preguntaId === pregunta.id
+                            ? pregunta.opciones.find((o) => o.id === votoConjunto.opcionId)
+                            : undefined
+                        return (
+                          <div className="mb-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
+                            {elegida ? (
+                              <div role="alert">
+                                <p className="text-sm text-indigo-950 dark:text-indigo-100">
+                                  Vas a votar <strong>«{elegida.texto}»</strong> por {pendientes.length} unidades:{' '}
+                                  {pendientes.map((u) => `${u.torre}-${u.numero}${u.es_poder ? ' (poder)' : ''}`).join(', ')}.
+                                </p>
+                                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleVotarPendientes(pregunta.id, elegida.id)}
+                                    disabled={votando === pregunta.id}
+                                    className="min-h-11 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                  >
+                                    Confirmar {pendientes.length} votos
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setVotoConjunto(null)}
+                                    className="min-h-11 rounded-xl border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-900 dark:border-indigo-700 dark:text-indigo-100"
+                                  >
+                                    Volver
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <p className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
+                                  Votar igual por mis {pendientes.length} unidades pendientes
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {pregunta.opciones.map((opcion) => (
+                                    <button
+                                      key={opcion.id}
+                                      type="button"
+                                      onClick={() => setVotoConjunto({ preguntaId: pregunta.id, opcionId: opcion.id })}
+                                      disabled={votando === pregunta.id}
+                                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 disabled:opacity-50 dark:border-indigo-700 dark:bg-gray-800 dark:text-white"
+                                    >
+                                      <span
+                                        className="h-3 w-3 shrink-0 rounded-full"
+                                        style={{ backgroundColor: opcion.color }}
+                                        aria-hidden
+                                      />
+                                      {opcion.texto}
+                                    </button>
+                                  ))}
+                                </div>
+                                <p className="mt-2 text-xs text-indigo-900 dark:text-indigo-200">
+                                  O vota unidad por unidad más abajo.
+                                </p>
+                              </>
                             )}
                           </div>
                         )
@@ -2360,7 +2454,7 @@ export default function VotacionPublicaPage() {
                                             {opcion.texto}
                                           </span>
                                           {esVotoActual && (
-                                            <span className="text-[11px] sm:text-xs bg-green-700 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0 self-start sm:self-center">
+                                            <span className="text-xs sm:text-xs bg-green-700 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0 self-start sm:self-center">
                                               ✓ Seleccionada
                                             </span>
                                           )}
@@ -2549,7 +2643,7 @@ export default function VotacionPublicaPage() {
                                         <span className="tabular-nums">{pct.toFixed(2)}%{pasaUmbral ? ' ✓' : ''}</span>
                                       </span>
                                     </div>
-                                    <div className="flex justify-end text-[10px] text-gray-500 dark:text-gray-400 leading-tight">
+                                    <div className="flex justify-end text-xs text-gray-500 dark:text-gray-400 leading-tight">
                                       {nUnid} {nUnid === 1 ? 'unidad' : 'unidades'}
                                     </div>
                                     <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden relative">

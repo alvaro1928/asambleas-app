@@ -2588,6 +2588,7 @@ Tu participacion es importante. 🏠`
                 className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors shrink-0"
               >
                 <ArrowLeft className="w-6 h-6" />
+                <span className="sr-only">Volver</span>
               </Link>
               <div className="min-w-0">
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
@@ -2597,7 +2598,7 @@ Tu participacion es importante. 🏠`
                   {preguntas.length} pregunta{preguntas.length !== 1 ? 's' : ''}
                 </p>
                 <p
-                  className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors w-fit max-w-full"
+                  className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-1 hidden sm:flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors w-fit max-w-full"
                   onClick={() => {
                     navigator.clipboard.writeText(asamblea.id)
                     toast.success('ID de asamblea copiado')
@@ -2827,11 +2828,11 @@ Tu participacion es importante. 🏠`
                     ? 'Última pregunta abierta, Quórum y participación'
                     : 'Quórum y Participación'}
                 </h3>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center justify-end gap-2">
                   {quorum?.quorum_alcanzado && (
                     <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
                       <CheckCircle2 className="w-4 h-4 mr-1" />
-                      Quórum Alcanzado
+                      Quórum<span className="hidden sm:inline">&nbsp;alcanzado</span>
                     </span>
                   )}
                   {statsVerificacion?.quorum_alcanzado && (
@@ -2863,7 +2864,7 @@ Tu participacion es importante. 🏠`
                       />
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {quorum.porcentaje_participacion_nominal}% participación
+                      {quorum.porcentaje_participacion_nominal.toFixed(2)}% participación
                     </p>
                   </div>
 
@@ -2884,7 +2885,7 @@ Tu participacion es importante. 🏠`
                       />
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {quorum.porcentaje_participacion_coeficiente}% del total
+                      {quorum.porcentaje_participacion_coeficiente.toFixed(2)}% del total
                     </p>
                   </div>
 
@@ -3252,7 +3253,7 @@ Tu participacion es importante. 🏠`
                       Modificar orden del día
                     </Button>
                     <div className="pt-2 border-t border-violet-200/90 dark:border-violet-800/80">
-                      <p className="text-[10px] font-semibold text-violet-800 dark:text-violet-200 uppercase tracking-wide mb-2">
+                      <p className="text-xs font-semibold text-violet-800 dark:text-violet-200 uppercase tracking-wide mb-2">
                         Punto actual de la sesión
                       </p>
                       <div className="flex flex-col gap-2">
@@ -3871,7 +3872,7 @@ Tu participacion es importante. 🏠`
                               </div>
                               {estadisticasMeta[pregunta.id] && (
                                 <div className="mb-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/40 px-3 py-2.5">
-                                  <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-200 mb-1">
+                                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-200 mb-1">
                                     Total en esta pregunta
                                   </p>
                                   <p className="text-sm text-gray-800 dark:text-gray-200 leading-snug">
@@ -3954,7 +3955,7 @@ Tu participacion es importante. 🏠`
                                             <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
                                               {stat.porcentaje_coeficiente}%
                                             </span>
-                                            <div className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+                                            <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
                                               {stat.votos_count} {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta opción)
                                             </div>
                                           </div>
@@ -3963,7 +3964,7 @@ Tu participacion es importante. 🏠`
                                             <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
                                               {stat.porcentaje_nominal}%
                                             </span>
-                                            <div className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+                                            <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
                                               {stat.votos_count} {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta opción)
                                             </div>
                                           </div>
@@ -5152,7 +5153,7 @@ Tu participacion es importante. 🏠`
                       </AlertTitle>
                       <AlertDescription className="space-y-2 text-xs text-gray-700 dark:text-gray-300">
                         {resultadoEnvioCorreo.errores?.length ? (
-                          <div className="max-h-36 overflow-y-auto rounded-md border border-amber-200/80 bg-white/60 dark:border-amber-900/50 dark:bg-gray-900/40 p-2 font-mono text-[11px] leading-relaxed">
+                          <div className="max-h-36 overflow-y-auto rounded-md border border-amber-200/80 bg-white/60 dark:border-amber-900/50 dark:bg-gray-900/40 p-2 font-mono text-xs leading-relaxed">
                             {resultadoEnvioCorreo.errores.map((line, i) => (
                               <p key={i} className="break-all">
                                 {line}

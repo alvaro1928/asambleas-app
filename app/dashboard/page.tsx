@@ -410,7 +410,7 @@ export default function DashboardPage() {
                 {!billeteraColapsada && (
                   <div className="px-3.5 py-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo</p>
+                      <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo</p>
                       <button
                         type="button"
                         onClick={handleActualizarSaldo}
@@ -428,12 +428,12 @@ export default function DashboardPage() {
                     </div>
                     {costoOperacion > 0 && (
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Costo al activar asamblea</p>
+                        <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Costo al activar asamblea</p>
                         <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{costoOperacion} tokens (créditos)</p>
                       </div>
                     )}
                     {precioProCop != null && precioProCop > 0 && (
-                      <p className="text-[10px] text-slate-500">Paga solo {formatPrecioCop(precioProCop)}/unidad</p>
+                      <p className="text-xs text-slate-500">Paga solo {formatPrecioCop(precioProCop)}/unidad</p>
                     )}
                     <button
                       type="button"
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                   {user?.email}
                 </p>
                 <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm sm:text-base">
-                  Estás listo para gestionar tus asambleas
+                  Aquí tienes el resumen de tus conjuntos y asambleas
                 </p>
                 {selectedConjuntoId && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -632,7 +632,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Action Card */}
-          <div className="rounded-3xl shadow-lg p-8 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60">
+          <div className="rounded-3xl shadow-lg p-5 sm:p-8 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60">
             <div className="text-center space-y-6">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-indigo-100 dark:bg-indigo-900/30 rounded-full">
                 <svg
@@ -652,18 +652,20 @@ export default function DashboardPage() {
 
               <div>
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                  Comienza ahora
+                  {conjuntosCount > 0 ? 'Accesos rápidos' : 'Comienza ahora'}
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400">
-                  Crea tu primer conjunto residencial y empieza a gestionar tus asambleas
+                  {conjuntosCount > 0
+                    ? 'Lo que más se usa al preparar una asamblea'
+                    : 'Crea tu primer conjunto residencial y empieza a gestionar tus asambleas'}
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <UiTooltip content="Crear un nuevo conjunto residencial para gestionar sus asambleas y unidades">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3 sm:gap-4 justify-center">
+                <UiTooltip className="w-full sm:w-auto" content="Crear un nuevo conjunto residencial para gestionar sus asambleas y unidades">
                   <Link
                     href="/dashboard/nuevo-conjunto"
-                    className="inline-flex items-center justify-center px-8 py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
+                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
                     style={{ backgroundColor: colorPrincipalHex }}
                   >
                     <svg
@@ -682,10 +684,10 @@ export default function DashboardPage() {
                     <span>Registrar Conjunto</span>
                   </Link>
                 </UiTooltip>
-                <UiTooltip content="Cargar unidades desde Excel o CSV con coeficientes y datos de propietarios">
+                <UiTooltip className="w-full sm:w-auto" content="Cargar unidades desde Excel o CSV con coeficientes y datos de propietarios">
                   <Link
                     href="/dashboard/unidades/importar"
-                    className="inline-flex items-center justify-center px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-3xl shadow-lg hover:shadow-xl transition-all duration-200 space-x-2"
+                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-3xl shadow-lg hover:shadow-xl transition-all duration-200 space-x-2"
                   >
                     <svg
                       className="w-5 h-5"
@@ -703,10 +705,10 @@ export default function DashboardPage() {
                     <span>Importar Unidades</span>
                   </Link>
                 </UiTooltip>
-                <UiTooltip content="Ver y crear asambleas, preguntas y votaciones del conjunto. Los tokens (créditos) solo se consumen al activar una asamblea.">
+                <UiTooltip className="w-full sm:w-auto" content="Ver y crear asambleas, preguntas y votaciones del conjunto. Los tokens (créditos) solo se consumen al activar una asamblea.">
                   <Link
                     href="/dashboard/asambleas"
-                    className="inline-flex items-center justify-center px-8 py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
+                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
                     style={{ backgroundColor: colorPrincipalHex }}
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -715,10 +717,10 @@ export default function DashboardPage() {
                     <span>Asambleas</span>
                   </Link>
                 </UiTooltip>
-                <UiTooltip content="Crear una asamblea de prueba con datos de ejemplo, sin consumir tokens (créditos)">
+                <UiTooltip className="w-full sm:w-auto" content="Crear una asamblea de prueba con datos de ejemplo, sin consumir tokens (créditos)">
                   <Link
                     href="/dashboard/asambleas?demo=1"
-                    className="inline-flex items-center justify-center px-6 py-4 border-2 border-amber-500 text-amber-800 hover:bg-amber-50 dark:border-amber-400/80 dark:text-amber-200 dark:hover:bg-amber-400/20 font-semibold rounded-3xl transition-all duration-200 space-x-2"
+                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:py-4 border-2 border-amber-500 text-amber-800 hover:bg-amber-50 dark:border-amber-400/80 dark:text-amber-200 dark:hover:bg-amber-400/20 font-semibold rounded-3xl transition-all duration-200 space-x-2"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
@@ -734,8 +736,8 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-full items-stretch">
             {/* Total Unidades */}
             <div className="min-w-0 w-full flex flex-col">
-              <UiTooltip content="Ver listado de unidades, editar y gestionar coeficientes">
-                <Link href="/dashboard/unidades" className="flex flex-col flex-1 min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 hover:shadow-xl hover:border-green-400/50 transition-all cursor-pointer overflow-hidden">
+              <UiTooltip className="flex w-full flex-1" content="Ver listado de unidades, editar y gestionar coeficientes">
+                <Link href="/dashboard/unidades" className="flex flex-col flex-1 sm:min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 hover:shadow-xl hover:border-green-400/50 transition-all cursor-pointer overflow-hidden">
                   <div className="flex items-center justify-between mb-2 shrink-0">
                     <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center shrink-0">
                       <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -753,7 +755,7 @@ export default function DashboardPage() {
 
             {/* Suma Coeficientes */}
             <div className="min-w-0 w-full flex flex-col">
-              <div className="flex flex-col flex-1 min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border overflow-hidden border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60" title="Ley 675: la suma debe ser 100% (se acepta un pequeño margen por redondeo). Verde = dentro del rango.">
+              <div className="flex flex-col flex-1 sm:min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border overflow-hidden border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60" title="Ley 675: la suma debe ser 100% (se acepta un pequeño margen por redondeo). Verde = dentro del rango.">
                 <div className="flex items-center justify-between mb-2 shrink-0">
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${sumaCoeficientesValida(metrics.sumaCoeficientes) ? 'bg-green-500/20' : 'bg-yellow-500/20'}`}>
                     <svg className={`w-6 h-6 ${sumaCoeficientesValida(metrics.sumaCoeficientes) ? 'text-green-400' : 'text-yellow-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -773,8 +775,8 @@ export default function DashboardPage() {
 
             {/* Conjuntos Registrados */}
             <div className="min-w-0 w-full flex flex-col">
-              <UiTooltip content="Ver y editar los conjuntos residenciales que gestionas">
-                <Link href="/dashboard/conjuntos" className="flex flex-col flex-1 min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 hover:shadow-xl hover:border-purple-400/50 transition-all cursor-pointer overflow-hidden">
+              <UiTooltip className="flex w-full flex-1" content="Ver y editar los conjuntos residenciales que gestionas">
+                <Link href="/dashboard/conjuntos" className="flex flex-col flex-1 sm:min-h-[180px] min-w-0 rounded-3xl shadow-lg p-5 border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 hover:shadow-xl hover:border-purple-400/50 transition-all cursor-pointer overflow-hidden">
                   <div className="flex items-center justify-between mb-2 shrink-0">
                     <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center shrink-0">
                       <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

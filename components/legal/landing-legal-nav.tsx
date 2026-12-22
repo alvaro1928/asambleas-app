@@ -15,12 +15,12 @@ export function LandingLegalNav({ highlight = 'inicio' }: LandingLegalNavProps) 
   return (
     <nav
       aria-label="Principal"
-      className="fixed left-0 top-0 z-50 flex w-full items-center justify-between border-none bg-white/80 px-6 py-5 shadow-[0_20px_40px_rgba(11,28,48,0.05)] backdrop-blur-md md:px-12"
+      className="fixed left-0 top-0 z-50 flex w-full items-center justify-between border-none bg-white/80 px-4 py-3 sm:px-6 sm:py-5 shadow-[0_20px_40px_rgba(11,28,48,0.05)] backdrop-blur-md md:px-12"
     >
       <Link
         href="/"
         className={cn(
-          'font-inter text-xl font-extrabold tracking-tighter text-indigo-700',
+          'font-inter text-lg whitespace-nowrap sm:text-xl font-extrabold tracking-tighter text-indigo-700',
           landingLegalFocusRing,
           'rounded-md'
         )}

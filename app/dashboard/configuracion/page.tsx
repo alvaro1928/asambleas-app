@@ -526,7 +526,7 @@ Tu participacion es importante. 🏠`
             <div className="flex items-center space-x-4 min-w-0">
               <Link
                 href="/dashboard"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
                 <svg
                   className="w-6 h-6"
@@ -552,7 +552,7 @@ Tu participacion es importante. 🏠`
                   Volver a la asamblea
                 </Link>
               )}
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 Configuración
               </h1>
             </div>

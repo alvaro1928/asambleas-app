@@ -32,7 +32,7 @@ export default function PoliticaPrivacidadPage() {
             <Link
               href="/"
               className={cn(
-                'mb-6 inline-flex text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
+                'mb-6 inline-flex py-2 text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
                 landingLegalFocusRing,
                 'rounded-md'
               )}
@@ -192,7 +192,7 @@ export default function PoliticaPrivacidadPage() {
               <Link
                 href="/"
                 className={cn(
-                  'inline-flex text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
+                  'inline-flex py-2 text-sm font-medium text-[#4338ca] transition-colors hover:text-indigo-800',
                   landingLegalFocusRing,
                   'rounded-md'
                 )}

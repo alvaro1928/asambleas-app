@@ -205,12 +205,12 @@ export default function NuevaAsambleaPage() {
             <div className="flex items-center space-x-4">
               <Link
                 href="/dashboard/asambleas"
-              className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+              className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="w-6 h-6" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                 Nueva Asamblea
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">

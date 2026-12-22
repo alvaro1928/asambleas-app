@@ -1046,8 +1046,8 @@ export default function PoderesPage() {
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
               <Link
                 href={`/dashboard/asambleas/${params.id}`}
                 className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -1055,7 +1055,7 @@ export default function PoderesPage() {
                 <ArrowLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white flex items-center">
                   <Users className="w-6 h-6 mr-2 text-indigo-600 dark:text-indigo-400" />
                   Gestión de Poderes
                 </h1>
@@ -1064,7 +1064,7 @@ export default function PoderesPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <AdminThemeToggle />
               <button
                 type="button"
@@ -1429,10 +1429,9 @@ export default function PoderesPage() {
             </div>
           ) : (
             <div
-              className="max-h-[min(70vh,42rem)] overflow-auto overscroll-contain border-t border-gray-100 dark:border-gray-700/80"
-              title="Desplazamiento horizontal en la barra inferior de este recuadro"
+              className="md:max-h-[min(70vh,42rem)] md:overflow-auto md:overscroll-contain border-t border-gray-100 dark:border-gray-700/80"
             >
-              <table className="w-full min-w-[960px]">
+              <table className="tabla-tarjetas w-full md:min-w-[960px]">
                 <thead className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 shadow-xs [&_th]:bg-gray-50 dark:[&_th]:bg-gray-700">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
@@ -1488,12 +1487,12 @@ export default function PoderesPage() {
                 <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                   {sortedPoderes.map((poder) => (
                     <tr key={poder.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Unidad que otorga" className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
                           {poder.unidad_otorgante_torre} - {poder.unidad_otorgante_numero}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-etiqueta="Propietario" className="px-6 py-4">
                         <Link
                           href={`/dashboard/unidades?volver_asamblea=${params.id}&conjunto_id=${asamblea.organization_id}&editar_unidad_id=${poder.unidad_otorgante_id}`}
                           className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
@@ -1502,7 +1501,7 @@ export default function PoderesPage() {
                           {poder.nombre_otorgante}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 min-w-[200px]">
+                      <td data-etiqueta="Apoderado" className="px-6 py-4 min-w-[200px]">
                         {poder.unidad_receptor_id ? (
                           <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                             Unidad del apoderado
@@ -1525,12 +1524,12 @@ export default function PoderesPage() {
                           {(poder.email_receptor && String(poder.email_receptor).trim()) || 'Sin identificador registrado'}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Coeficiente" className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-bold text-green-600 dark:text-green-400">
                           {poder.coeficiente_delegado.toFixed(4)}%
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td data-etiqueta="Documento" className="px-6 py-4">
                         <div className="flex flex-col gap-1">
                           {poder.archivo_poder ? (
                             <>
@@ -1572,7 +1571,7 @@ export default function PoderesPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Registrado" className="px-6 py-4 whitespace-nowrap">
                         <span className="text-xs text-gray-600 dark:text-gray-400" title="Fecha y hora de registro del poder">
                           {poder.created_at
                             ? new Date(poder.created_at).toLocaleString('es-CO', {
@@ -1586,7 +1585,7 @@ export default function PoderesPage() {
                             : '—'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Estado" className="px-6 py-4 whitespace-nowrap">
                         {poder.estado === 'activo' ? (
                           <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
                             Activo
@@ -1605,7 +1604,7 @@ export default function PoderesPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td data-etiqueta="Acciones" className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         {poder.estado === 'activo' && (
                           <div className="flex flex-wrap gap-2 justify-end">
                             <Button
