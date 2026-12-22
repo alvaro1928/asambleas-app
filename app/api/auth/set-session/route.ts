@@ -1,6 +1,5 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { createSessionWriteClient } from '@/lib/server-auth'
 
 // Cabeceras para que el navegador no cachee y persista las cookies de sesión
 const noCacheHeaders = {
@@ -26,33 +25,7 @@ export async function POST(request: Request) {
     if (code && !access_token) {
       console.log('🔍 [API SET-SESSION] Intercambiando code por sesión...')
       
-      const cookieStore = await cookies()
-      
-      const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-          cookies: {
-            get(name: string) {
-              return cookieStore.get(name)?.value
-            },
-            set(name: string, value: string, options: CookieOptions) {
-              try {
-                cookieStore.set({ name, value, ...options })
-              } catch (error) {
-                // Ignorar errores
-              }
-            },
-            remove(name: string, options: CookieOptions) {
-              try {
-                cookieStore.set({ name, value: '', ...options })
-              } catch (error) {
-                // Ignorar errores
-              }
-            },
-          },
-        }
-      )
+      const supabase = await createSessionWriteClient()
 
       const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
@@ -72,33 +45,7 @@ export async function POST(request: Request) {
       return jsonError('Tokens o code faltantes', 400)
     }
 
-    const cookieStore = await cookies()
-    
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set(name: string, value: string, options: CookieOptions) {
-            try {
-              cookieStore.set({ name, value, ...options })
-            } catch (error) {
-              // Ignorar errores de cookies en headers ya enviados
-            }
-          },
-          remove(name: string, options: CookieOptions) {
-            try {
-              cookieStore.set({ name, value: '', ...options })
-            } catch (error) {
-              // Ignorar errores de cookies en headers ya enviados
-            }
-          },
-        },
-      }
-    )
+    const supabase = await createSessionWriteClient()
 
     // Establecer la sesión con las cookies del servidor
     const { data, error } = await supabase.auth.setSession({

@@ -1,9 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 const MIN_TOKENS = 20
 
@@ -48,10 +46,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Solo permitir comprar tokens para la cuenta de la sesión actual
-    const cookieStore = await cookies()
-    const supabaseSession = createServerClient(supabaseUrl, anonKey, {
-      cookies: { get: (n: string) => cookieStore.get(n)?.value, set: () => {}, remove: () => {} },
-    })
+    const supabaseSession = await createSessionClient()
     const session = await getVerifiedSession(supabaseSession)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Debes iniciar sesión para recargar' }, { status: 401 })

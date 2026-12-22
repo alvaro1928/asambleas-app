@@ -1,27 +1,12 @@
-import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 /** GET: lista todos los planes (solo super admin) */
 export async function GET() {
   try {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = await createSessionClient()
 
     const session = await getVerifiedSession(supabase)
 
@@ -63,20 +48,7 @@ export async function GET() {
 /** PATCH: actualizar nombre o precio de un plan (solo super admin) */
 export async function PATCH(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = await createSessionClient()
 
     const session = await getVerifiedSession(supabase)
 

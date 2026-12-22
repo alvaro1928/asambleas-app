@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import Papa from 'papaparse'
@@ -179,7 +179,8 @@ function pickSheetName(sheetNames: string[]): string {
   return sheetNames[0] ?? 'Sheet1'
 }
 
-export default function ImportarPoderesPage({ params }: { params: { id: string } }) {
+export default function ImportarPoderesPage() {
+  const params = useParams<{ id: string }>()
   const toast = useToast()
   const router = useRouter()
   const [loading, setLoading] = useState(false)

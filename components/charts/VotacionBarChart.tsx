@@ -54,7 +54,7 @@ export default function VotacionBarChart({
           <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 18, fill: '#94a3b8' }} />
           <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 18, fill: '#94a3b8' }} />
           <Tooltip
-            formatter={(value: number | undefined, _n?: string, props?: unknown) => {
+            formatter={(value: unknown, _n?: unknown, props?: unknown) => {
               const payload = (props as { payload?: { votosCantidad?: number } })?.payload
               const unidades = payload?.votosCantidad ?? 0
               const labelTipo =
@@ -138,7 +138,7 @@ export default function VotacionBarChart({
           tick={{ fontSize: esMobile ? 11 : 13, fill: '#94a3b8' }}
         />
         <Tooltip
-          formatter={(value: number | undefined, _name?: string, props?: unknown) => {
+          formatter={(value: unknown, _name?: unknown, props?: unknown) => {
             const payload = (props as { payload?: { votosCantidad?: number } })?.payload
             const unidades = payload?.votosCantidad ?? 0
             const labelTipo =

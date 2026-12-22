@@ -1,8 +1,6 @@
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { sendDashboardEmail } from '@/lib/dashboard-email'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -25,20 +23,7 @@ function esc(s: string): string {
  */
 export async function POST(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = await createSessionClient()
 
     const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {

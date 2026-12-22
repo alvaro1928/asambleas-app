@@ -1,9 +1,7 @@
-import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
-import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,20 +11,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET() {
   try {
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = await createSessionClient()
 
     const session = await getVerifiedSession(supabase)
 

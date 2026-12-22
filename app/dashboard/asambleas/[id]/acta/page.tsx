@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import JSZip from 'jszip'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { ArrowLeft, Download, FileText, Loader2, X } from 'lucide-react'
@@ -146,7 +146,8 @@ function totalUnidadesConjuntoFromSnapshots(
   return Number(fallbackTotal ?? 0)
 }
 
-export default function ActaPage({ params }: { params: { id: string } }) {
+export default function ActaPage() {
+  const params = useParams<{ id: string }>()
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [asamblea, setAsamblea] = useState<Asamblea | null>(null)

@@ -1,10 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { acreditarPago } from '@/lib/billetera'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,20 +14,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function POST(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const supabaseAuth = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabaseAuth = await createSessionClient()
     const session = await getVerifiedSession(supabaseAuth)
     if (!session?.user?.email || !(await canAccessSuperAdminEmail(supabaseAuth, session.user.email))) {
       return NextResponse.json({ error: 'Solo super administrador' }, { status: 403 })

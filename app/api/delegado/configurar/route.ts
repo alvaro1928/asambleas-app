@@ -1,9 +1,7 @@
-import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
-import { getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 /**
  * POST /api/delegado/configurar  → genera un nuevo token_delegado
@@ -19,21 +17,6 @@ async function getAdminClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } })
 }
 
-async function getSession(cookieStore: Awaited<ReturnType<typeof cookies>>) {
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) { return cookieStore.get(name)?.value },
-        set() {},
-        remove() {},
-      },
-    }
-  )
-  return getVerifiedSession(supabase)
-}
-
 async function verificarPermiso(adminClient: Awaited<ReturnType<typeof getAdminClient>>, userId: string, asambleaId: string) {
   const { data } = await adminClient.from('asambleas').select('id, organization_id').eq('id', asambleaId).maybeSingle()
   const asamblea = data as { id: string; organization_id: string } | null
@@ -46,8 +29,7 @@ async function verificarPermiso(adminClient: Awaited<ReturnType<typeof getAdminC
 
 export async function POST(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const session = await getSession(cookieStore)
+    const session = await getVerifiedSession(await createSessionClient())
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
     const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }
@@ -70,8 +52,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const cookieStore = await cookies()
-    const session = await getSession(cookieStore)
+    const session = await getVerifiedSession(await createSessionClient())
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
     const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }

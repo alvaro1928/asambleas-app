@@ -1,11 +1,9 @@
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { shouldUseDemoUnits } from '@/lib/demo-sandbox'
 import { getEmailConfig } from '@/lib/dashboard-email'
 import nodemailer from 'nodemailer'
 import { Resend } from 'resend'
-import { getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * POST /api/dashboard/enviar-enlace-votacion
@@ -27,20 +25,7 @@ export async function POST(request: NextRequest) {
 
     const fromAddress = emailConfig.from
 
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = await createSessionClient()
 
     const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {

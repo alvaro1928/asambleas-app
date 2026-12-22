@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -189,7 +189,8 @@ interface QuorumPresenceData {
   quorumMet: boolean
 }
 
-export default function AsambleaDetailPage({ params }: { params: { id: string } }) {
+export default function AsambleaDetailPage() {
+  const params = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
   const toast = useToast()

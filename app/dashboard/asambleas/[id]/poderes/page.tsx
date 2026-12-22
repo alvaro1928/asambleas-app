@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -176,7 +176,8 @@ type PoderSortKey =
   | 'estado'
   | 'acciones'
 
-export default function PoderesPage({ params }: { params: { id: string } }) {
+export default function PoderesPage() {
+  const params = useParams<{ id: string }>()
   const router = useRouter()
   const toast = useToast()
   const [asamblea, setAsamblea] = useState<Asamblea | null>(null)

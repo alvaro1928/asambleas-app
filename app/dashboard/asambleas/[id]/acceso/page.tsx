@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { supabase } from '@/lib/supabase'
@@ -195,7 +195,8 @@ function ResumenLineaAvanceGrafica({
   )
 }
 
-export default function AsambleaAccesoPage({ params }: { params: { id: string } }) {
+export default function AsambleaAccesoPage() {
+  const params = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
   const toast = useToast()
