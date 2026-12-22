@@ -19,9 +19,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL
   : "https://asambleas.online";
 
 const DEFAULT_TITLE =
-  "Asambleas Online Colombia | Votaci?n Ley 675, qu?rum, poderes y acta digital";
+  "Asambleas Online Colombia | Votación Ley 675, quórum, poderes y acta digital";
 const DEFAULT_DESCRIPTION =
-  "Software para asambleas de copropiedad: votaci?n por coeficiente o nominal, verificaci?n de asistencia y qu?rum en vivo, poderes de representaci?n con auditor?a, invitaciones por WhatsApp y QR, acta con sellado en blockchain (OpenTimestamps) y certificados de voto. Pensado para administradores y consejos en Colombia.";
+  "Software para asambleas de copropiedad: votación por coeficiente o nominal, verificación de asistencia y quórum en vivo, poderes de representación con auditoría, invitaciones por WhatsApp y QR, acta con sellado en blockchain (OpenTimestamps) y certificados de voto. Pensado para administradores y consejos en Colombia.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,15 +32,15 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   keywords: [
     "asambleas virtuales Colombia",
-    "votaci?n propiedad horizontal",
-    "Ley 675 votaci?n online",
-    "qu?rum asamblea copropiedad",
-    "poderes representaci?n asamblea",
+    "votación propiedad horizontal",
+    "Ley 675 votación online",
+    "quórum asamblea copropiedad",
+    "poderes representación asamblea",
     "acta asamblea digital",
-    "votaci?n por coeficiente",
+    "votación por coeficiente",
     "asambleas de copropietarios",
     "WhatsApp asamblea",
-    "verificaci?n asistencia asamblea",
+    "verificación asistencia asamblea",
     "OpenTimestamps acta",
   ],
   openGraph: {
@@ -101,7 +101,7 @@ export default function RootLayout({
           </ToastProvider>
         </ThemeProvider>
         <Analytics />
-        {/* Piloto: retirar SpeedInsights cuando ya no haga falta la m?trica */}
+        {/* Piloto: retirar SpeedInsights cuando ya no haga falta la métrica */}
         <SpeedInsights />
       </body>
     </html>

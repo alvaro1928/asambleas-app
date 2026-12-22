@@ -55,86 +55,30 @@ function buildApprovedPayload(amountInCents: number) {
   }
 }
 
-const mockRegistrarTransaccionPago = vi.fn<[], Promise<{ error: Error | null }>>().mockResolvedValue({ error: null })
+/** Lecturas que hace el webhook antes de acreditar (precio, perfil y conjunto). */
+const TABLAS: Record<string, unknown> = {
+  configuracion_global: { precio_por_token_cop: 100 },
+  profiles: [{ id: TEST_USER_ID, tokens_disponibles: 50, organization_id: 'org-123' }],
+}
 
-const createChain = (config: {
-  maybeSingleData?: unknown
-  selectEqData?: unknown
-  updateError?: Error | null
-}) => {
-  const chain: Record<string, unknown> = {
-    select: vi.fn(function (this: Record<string, unknown>) {
-      return this
-    }),
-    eq: vi.fn(function (this: Record<string, unknown>) {
-      return this
-    }),
-    limit: vi.fn(function (this: Record<string, unknown>) {
-      return this
-    }),
-    maybeSingle: vi.fn(() =>
-      Promise.resolve({
-        data: config.maybeSingleData ?? null,
-        error: null,
-      })
-    ),
-    update: vi.fn(() => {
-      const afterFilter = {
-        select: vi.fn(() =>
-          Promise.resolve({
-            data: [{ id: 'profile-row' }],
-            error: config.updateError ?? null,
-          })
-        ),
-      }
-      return {
-        eq: vi.fn(() => afterFilter),
-        or: vi.fn(() => afterFilter),
-      }
-    }),
-  }
-  if (config.selectEqData !== undefined) {
-    chain.then = (resolve: (v: unknown) => void) => {
-      resolve({ data: config.selectEqData, error: null })
-    }
-  }
+function consulta(data: unknown) {
+  const chain: Record<string, unknown> = {}
+  for (const m of ['select', 'eq', 'or', 'not', 'limit']) chain[m] = () => chain
+  chain.maybeSingle = async () => ({ data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null), error: null })
+  chain.then = (resolve: (v: unknown) => void) => resolve({ data, error: null })
   return chain
 }
 
-const mockFrom = vi.fn((table: string) => {
-  if (table === 'pagos_log') {
-    return createChain({ maybeSingleData: null })
-  }
-  if (table === 'planes') {
-    return createChain({ maybeSingleData: { precio_por_asamblea_cop: 10000 } })
-  }
-  if (table === 'configuracion_global') {
-    return createChain({ maybeSingleData: { precio_por_token_cop: 100 } })
-  }
-  if (table === 'profiles') {
-    return createChain({
-      maybeSingleData: null,
-      selectEqData: [
-        { id: TEST_USER_ID, tokens_disponibles: 50, organization_id: 'org-123' },
-      ],
-      updateError: null,
-    })
-  }
-  return createChain({})
-})
+const mockRpc = vi.fn()
 
 vi.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({ from: mockFrom }),
-}))
-
-vi.mock('@/lib/super-admin', () => ({
-  registrarTransaccionPago: (...args: unknown[]) => mockRegistrarTransaccionPago(...(args as [])),
+  createClient: () => ({ from: (tabla: string) => consulta(TABLAS[tabla] ?? null), rpc: mockRpc }),
 }))
 
 describe('POST /api/pagos/webhook', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockRegistrarTransaccionPago.mockResolvedValue({ error: null })
+    mockRpc.mockResolvedValue({ data: [{ acreditado: true, saldo: 51 }], error: null })
     process.env.WEBHOOK_PAGOS_SECRET = TEST_SECRET
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co'
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key'
@@ -171,7 +115,7 @@ describe('POST /api/pagos/webhook', () => {
     expect(json.error).toMatch(/Firma|integridad/i)
   })
 
-  it('con firma válida y monto correcto: aumenta tokens del gestor y registra en pagos_log', async () => {
+  it('con firma válida y monto correcto: acredita en una sola operación', async () => {
     const { POST } = await import('@/app/api/pagos/webhook/route')
     const payload = buildApprovedPayload(10000)
     const req = new Request('http://localhost/api/pagos/webhook', {
@@ -186,15 +130,13 @@ describe('POST /api/pagos/webhook', () => {
     expect(json.user_id).toBe(TEST_USER_ID)
     expect(json.tokens_disponibles).toBe(51)
     expect(json.tokens_comprados).toBe(1)
-    expect(mockRegistrarTransaccionPago).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({
-        organization_id: 'org-123',
-        monto: 10000,
-        wompi_transaction_id: TEST_TX_ID,
-        estado: 'APPROVED',
-      })
-    )
+    expect(mockRpc).toHaveBeenCalledWith('acreditar_pago_wompi', {
+      p_transaction_id: TEST_TX_ID,
+      p_user_id: TEST_USER_ID,
+      p_monto: 10000,
+      p_tokens: 1,
+      p_organization_id: 'org-123',
+    })
   })
 
   it('ignora evento que no es transaction.updated', async () => {
@@ -212,50 +154,25 @@ describe('POST /api/pagos/webhook', () => {
     expect(json.event).toBe('payment.created')
   })
 
-  it('idempotencia: si la transacción ya está en pagos_log como APPROVED, devuelve already_processed sin acreditar de nuevo', async () => {
-    const defaultFrom = mockFrom.getMockImplementation()
-    mockFrom.mockImplementation((table: string) => {
-      if (table === 'pagos_log') {
-        return createChain({ maybeSingleData: { id: 'log-1', estado: 'APPROVED' } })
-      }
-      if (table === 'planes') {
-        return createChain({ maybeSingleData: { precio_por_asamblea_cop: 10000 } })
-      }
-      if (table === 'configuracion_global') {
-        return createChain({ maybeSingleData: { precio_por_token_cop: 100 } })
-      }
-      if (table === 'profiles') {
-        const chain = createChain({
-          maybeSingleData: { tokens_disponibles: 51 },
-          selectEqData: [
-            { id: TEST_USER_ID, tokens_disponibles: 50, organization_id: 'org-123' },
-          ],
-          updateError: null,
-        })
-        chain.then = (resolve: (v: unknown) => void) => {
-          resolve({ data: [{ tokens_disponibles: 50, organization_id: 'org-123' }], error: null })
-        }
-        return chain
-      }
-      return createChain({})
-    })
-
+  const enviarAprobado = async () => {
     const { POST } = await import('@/app/api/pagos/webhook/route')
-    const payload = buildApprovedPayload(10000)
     const req = new Request('http://localhost/api/pagos/webhook', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(buildApprovedPayload(10000)),
       headers: { 'Content-Type': 'application/json' },
     })
-    const res = await POST(req as import('next/server').NextRequest)
-    expect(res.status).toBe(200)
-    const json = await res.json()
-    expect(json.received).toBe(true)
-    expect(json.skipped).toBe('already_processed')
-    expect(json.user_id).toBe(TEST_USER_ID)
-    expect(json.tokens_disponibles).toBe(51)
-    expect(mockRegistrarTransaccionPago).not.toHaveBeenCalled()
+    return POST(req as import('next/server').NextRequest)
+  }
 
-    if (defaultFrom) mockFrom.mockImplementation(defaultFrom as (table: string) => unknown)
+  it('idempotencia: un pago ya registrado responde already_processed', async () => {
+    mockRpc.mockResolvedValue({ data: [{ acreditado: false, saldo: 51 }], error: null })
+    const res = await enviarAprobado()
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ skipped: 'already_processed', tokens_disponibles: 51 })
+  })
+
+  it('si la base de datos falla responde 500 para que Wompi reintente', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'connection refused' } })
+    expect((await enviarAprobado()).status).toBe(500)
   })
 })

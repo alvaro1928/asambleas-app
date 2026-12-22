@@ -2,6 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { getDefaultLegalDocs, LEGAL_DOC_ORDER, LEGAL_DOCS_DEFAULT, type LegalDocKey, type LegalDocument } from '@/lib/legal-docs'
 
+// Sin esto Next.js congela la respuesta en el build y los cambios de Super Admin no se ven hasta redesplegar.
+export const dynamic = 'force-dynamic'
+
 interface LegalRow {
   doc_key: LegalDocKey
   titulo: string | null

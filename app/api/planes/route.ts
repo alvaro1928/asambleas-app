@@ -1,6 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 
+// Sin esto Next.js congela la respuesta en el build y los cambios de Super Admin no se ven hasta redesplegar.
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/planes
  * Lista planes activos (nombre, key, precio_cop_anual) para mostrar en landing/dashboard.

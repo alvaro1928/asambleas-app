@@ -1,6 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 
+// Sin esto Next.js congela la respuesta en el build y los cambios de Super Admin no se ven hasta redesplegar.
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/config/public
  * Configuración pública para la Landing (sin autenticación).
