@@ -337,13 +337,13 @@ Tu participacion es importante. 🏠`
     setError('')
 
     try {
-      const { error } = await supabase.from('profiles').upsert({
-        id: user!.id,
-        user_id: user!.id,
-        email: user!.email,
-        full_name: fullName,
-        updated_at: new Date().toISOString(),
-      })
+      // Un usuario tiene una fila por conjunto: el nombre se actualiza en todas.
+      const cambios = { full_name: fullName, updated_at: new Date().toISOString() }
+      const { data: actualizados, error } = await supabase
+        .from('profiles')
+        .update(cambios)
+        .eq('user_id', user!.id)
+        .select('id')
 
       if (error) throw error
       if (!actualizados?.length) {
@@ -721,7 +721,7 @@ Tu participacion es importante. 🏠`
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Alvaro Contreras"
+                    placeholder="Tu nombre y apellido"
                     className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
