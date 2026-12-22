@@ -29,7 +29,7 @@ En producción, evitar desactivar la votación salvo emergencia durante el acto.
 
 La aplicación usa **una sola verificación general por asamblea** (no por pregunta), para que al abrir/cerrar preguntas no se pierda el contexto ni el conteo de “ya verificaron”.
 
-Si en base de datos quedó `verificacion_pregunta_id` antiguo, se puede limpiar con el script `supabase/VERIFICACION-SOLO-GENERAL.sql`.
+Si en base de datos quedó `verificacion_pregunta_id` antiguo, se puede limpiar con el script `supabase/historico/VERIFICACION-SOLO-GENERAL.sql`.
 
 ## Poderes — filtrar en pantalla
 

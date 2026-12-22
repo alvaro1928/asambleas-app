@@ -53,7 +53,7 @@ Aplicación SaaS para asambleas de propiedades horizontales: votaciones, quórum
 
 Notas recientes:
 - Guía operativa de modales y legal: **[docs/guias/GUIA-MODALES-Y-LEGAL.md](docs/guias/GUIA-MODALES-Y-LEGAL.md)**.
-- Script de documentos legales editables (Super Admin): **[supabase/CONFIGURACION-LEGAL-DOCUMENTOS.sql](supabase/CONFIGURACION-LEGAL-DOCUMENTOS.sql)**.
+- Script de documentos legales editables (Super Admin): **[supabase/historico/CONFIGURACION-LEGAL-DOCUMENTOS.sql](supabase/historico/CONFIGURACION-LEGAL-DOCUMENTOS.sql)**.
 
 ## Licencia
 

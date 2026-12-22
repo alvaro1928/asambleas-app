@@ -74,7 +74,7 @@ Este documento relaciona las **funcionalidades de la aplicación** con los **req
 | IP y dispositivo (auditoría) | `ip_address`, `user_agent` en historial; `/api/client-info` y envío al registrar voto | ✅ |
 | Acta con resultados y detalle auditable | Acta descargable con resultados por pregunta, quórum y detalle de auditoría (quién, cuándo, IP, dispositivo) | ✅ |
 
-**Archivos:** `supabase/AGREGAR-TRAZABILIDAD-VOTOS.sql`, `registrar_voto_con_trazabilidad`, `app/api/client-info`, `app/dashboard/asambleas/[id]/acta/page.tsx`, `reporte_auditoria_pregunta`.
+**Archivos:** `supabase/historico/AGREGAR-TRAZABILIDAD-VOTOS.sql`, `registrar_voto_con_trazabilidad`, `app/api/client-info`, `app/dashboard/asambleas/[id]/acta/page.tsx`, `reporte_auditoria_pregunta`.
 
 ---
 
@@ -149,8 +149,8 @@ Este documento relaciona las **funcionalidades de la aplicación** con los **req
 ## 4. Documentos de referencia en el proyecto
 
 - **Ley 675:** Guías que citan Art. 15, 18, 23, 24, 39: `GUIA-SISTEMA-VOTACION-PUBLICA.md`, `GUIA-MODULO-VOTACIONES.md`, `GUIA-ESTADISTICAS-QUORUM-PODERES.md`, `GUIA-MODULO-PODERES.md`, `GUIA-IMPORTACION-UNIDADES.md`.
-- **Estadísticas y quórum:** `supabase/MEJORAR-ESTADISTICAS-COEFICIENTE.sql`, `SCRIPT-FINAL-LEY-675.sql`.
-- **Auditoría:** [docs/supabase/AUDITORIA-Y-BLOCKCHAIN.md](../supabase/AUDITORIA-Y-BLOCKCHAIN.md); script SQL: `supabase/ACTUALIZAR-REPORTE-AUDITORIA-USER-AGENT.sql` (si existe).
+- **Estadísticas y quórum:** `supabase/historico/MEJORAR-ESTADISTICAS-COEFICIENTE.sql`, `SCRIPT-FINAL-LEY-675.sql`.
+- **Auditoría:** [docs/supabase/AUDITORIA-Y-BLOCKCHAIN.md](../supabase/AUDITORIA-Y-BLOCKCHAIN.md); script SQL: `supabase/historico/ACTUALIZAR-REPORTE-AUDITORIA-USER-AGENT.sql` (si existe).
 
 ---
 

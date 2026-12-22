@@ -247,7 +247,7 @@ git status
 
 - 📖 `DEPLOYMENT-GUIDE.md` - Guía completa de despliegue
 - 📝 `CAMBIOS-PRODUCCION.md` - Resumen técnico de cambios
-- 🔧 `supabase/SCRIPT-FINAL-LEY-675.sql` - Script de base de datos
+- 🔧 `supabase/historico/SCRIPT-FINAL-LEY-675.sql` - Script de base de datos
 
 ---
 

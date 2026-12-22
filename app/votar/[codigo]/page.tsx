@@ -1058,7 +1058,7 @@ export default function VotacionPublicaPage() {
 
   /**
    * Cuando el admin abre/cierra/archiva una pregunta, refrescar al instante (no solo cada POLL_MS_LIVE).
-   * Requiere que `preguntas` esté en la publicación supabase_realtime (ver supabase/REALTIME-PREGUNTAS-VOTACION.sql).
+   * Requiere que `preguntas` esté en la publicación supabase_realtime (ver supabase/historico/REALTIME-PREGUNTAS-VOTACION.sql).
    */
   useEffect(() => {
     if (!asamblea?.asamblea_id) return

@@ -9,7 +9,7 @@ Objetivo: validar que el sistema mantenga **latencia < 200 ms** por voto con 500
 | Elemento | Estado |
 |----------|--------|
 | **Scripts** | `scripts/stress-test.js` y `k6/stress-test-votos.js` usan `DURATION_MS` y `TARGET_VOTES`. |
-| **Función SQL** | `registrar_voto_con_trazabilidad` en Supabase implementa `SELECT ... FOR UPDATE` (ver `supabase/OPTIMIZAR-REGISTRO-VOTO-CONCURRENCY.sql`). |
+| **Función SQL** | `registrar_voto_con_trazabilidad` en Supabase implementa `SELECT ... FOR UPDATE` (ver `supabase/historico/OPTIMIZAR-REGISTRO-VOTO-CONCURRENCY.sql`). |
 | **Monitoreo** | El route handler de `/api/votar` inyecta el header `X-Response-Time-Ms` y registra logs cuando latencia > 200 ms. |
 | **Reset** | `POST /api/stress-test/reset` protegido por `NODE_ENV=development` o `STRESS_TEST_SECRET`. |
 | **NPM** | `package.json` incluye `"test:stress": "node scripts/stress-test.js"`. |
@@ -68,7 +68,7 @@ Si solo tienes una unidad, pásala en `UNIDAD_IDS` y se reutilizará para los 50
 
 El endpoint `/api/votar` llama a la función `registrar_voto_con_trazabilidad` en Supabase. Para evitar condiciones de carrera y bloqueos con muchos votos simultáneos:
 
-1. **Migración aplicada:** `supabase/OPTIMIZAR-REGISTRO-VOTO-CONCURRENCY.sql`  
+1. **Migración aplicada:** `supabase/historico/OPTIMIZAR-REGISTRO-VOTO-CONCURRENCY.sql`  
    - Usa `SELECT ... FOR UPDATE` sobre la fila `(pregunta_id, unidad_id)` antes de INSERT/UPDATE.  
    - Ejecútala en el **SQL Editor** de Supabase si aún no está aplicada.
 

@@ -243,7 +243,7 @@ Ya explicado en `GUIA-SISTEMA-VOTACION-PUBLICA.md`
    - Busca poderes activos (por email del receptor).
    - Retorna lista completa de unidades que puede representar.
 
-**Si la votación con teléfono/celular no funciona:** en Supabase SQL Editor ejecuta el script `supabase/VALIDAR-VOTANTE-EMAIL-O-TELEFONO-UNIFICADO.sql`. Así la función validará por email o teléfono usando todas las columnas posibles en `unidades`.
+**Si la votación con teléfono/celular no funciona:** en Supabase SQL Editor ejecuta el script `supabase/historico/VALIDAR-VOTANTE-EMAIL-O-TELEFONO-UNIFICADO.sql`. Así la función validará por email o teléfono usando todas las columnas posibles en `unidades`.
 
 ---
 

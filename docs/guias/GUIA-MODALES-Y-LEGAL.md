@@ -26,7 +26,7 @@ Buenas prácticas UX (implementadas en el componente):
 - Texto directo; jerarquía por tarjetas y, con contexto de asamblea, contenido extendido bajo «Ver más».
 - Mensajes de costo sin ambigüedad; en móvil el modal es desplazable (`max-h` + scroll).
 
-Referencia de reglas técnicas LOPD/sesión: `supabase/SESION-Y-TOKENS-CONSENTIMIENTO.sql` y APIs de consentimiento asociadas.
+Referencia de reglas técnicas LOPD/sesión: `supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql` y APIs de consentimiento asociadas.
 
 ## 2) Modal de registro de asistencia manual
 
@@ -57,7 +57,7 @@ Esto evita ruido visual (muchas filas de 1 token) y facilita auditoría operativ
 
 ## 3) Configuración legal editable
 
-Script base: `supabase/CONFIGURACION-LEGAL-DOCUMENTOS.sql`
+Script base: `supabase/historico/CONFIGURACION-LEGAL-DOCUMENTOS.sql`
 
 Crea la tabla `configuracion_legal` para administrar:
 - `terminos_condiciones`

@@ -318,7 +318,7 @@ SELECT * FROM reporte_auditoria_pregunta('uuid-pregunta');
 
 ### Archivos implementados en el proyecto:
 
-1. **`supabase/AGREGAR-TRAZABILIDAD-VOTOS.sql`** ✅ (Ya creado)
+1. **`supabase/historico/AGREGAR-TRAZABILIDAD-VOTOS.sql`** ✅ (Ya creado)
    - Tabla `historial_votos`
    - Función `registrar_voto_con_trazabilidad`
    - Función `obtener_votos_votante`

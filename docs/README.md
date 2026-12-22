@@ -63,8 +63,8 @@
 | [supabase/PLANTILLAS-EMAIL-SUPABASE.md](supabase/PLANTILLAS-EMAIL-SUPABASE.md) | Plantillas de email (Supabase Auth). |
 | [supabase/PLANTILLAS-EMAIL-RECOVERY.md](supabase/PLANTILLAS-EMAIL-RECOVERY.md) | Plantillas de recuperación de contraseña. |
 | [supabase/AUDITORIA-Y-BLOCKCHAIN.md](supabase/AUDITORIA-Y-BLOCKCHAIN.md) | Auditoría y trazabilidad de votos. |
-| [../supabase/CONFIGURACION-LEGAL-DOCUMENTOS.sql](../supabase/CONFIGURACION-LEGAL-DOCUMENTOS.sql) | Script para crear configuración legal editable (términos, EULA, privacidad y cookies). |
-| [../supabase/ADD-COLUMN-USER-AGENT-VOTOS.sql](../supabase/ADD-COLUMN-USER-AGENT-VOTOS.sql) | Script opcional para trazabilidad de `user_agent` en `votos`. |
+| [../supabase/historico/CONFIGURACION-LEGAL-DOCUMENTOS.sql](../supabase/historico/CONFIGURACION-LEGAL-DOCUMENTOS.sql) | Script para crear configuración legal editable (términos, EULA, privacidad y cookies). |
+| [../supabase/historico/ADD-COLUMN-USER-AGENT-VOTOS.sql](../supabase/historico/ADD-COLUMN-USER-AGENT-VOTOS.sql) | Script opcional para trazabilidad de `user_agent` en `votos`. |
 
 ---
 

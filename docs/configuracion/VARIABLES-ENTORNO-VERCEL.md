@@ -62,7 +62,7 @@ El botón **"Enviar enlace por correo"** envía los correos desde el servidor po
 
 El super administrador configura el correo desde **Super Admin → Ajustes**, sección **Correo (SMTP)**. Los datos se guardan en la tabla `configuracion_smtp` y tienen **prioridad** sobre las variables de entorno. No hace falta redesplegar para cambiar servidor, usuario o contraseña.
 
-**Requisito:** Ejecutar en Supabase el script **`supabase/CONFIGURACION-SMTP-SUPER-ADMIN.sql`** una vez.
+**Requisito:** Ejecutar en Supabase el script **`supabase/historico/CONFIGURACION-SMTP-SUPER-ADMIN.sql`** una vez.
 
 ### 2. SMTP por variables de entorno (ej. Hostinger)
 

@@ -72,7 +72,7 @@ import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph'
 import { ModalRegistroAsistencia } from '@/components/ModalRegistroAsistencia'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
 
-/** Confirmación al activar acceso público (cobro LOPD: lib/legal-docs, supabase/SESION-Y-TOKENS-CONSENTIMIENTO.sql). */
+/** Confirmación al activar acceso público (cobro LOPD: lib/legal-docs, supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql). */
 function mensajeConfirmacionActivarVotacionPublica(isDemo: boolean, sessionSeq: number): string {
   const base = isDemo
     ? 'En esta asamblea de demostración no se descuentan créditos por aceptación LOPD.\n\n'

@@ -9,7 +9,7 @@ Página restringida para gestionar conjuntos (cuentas), planes, tokens por cuent
 - Solo puede acceder el usuario cuyo **email** coincida con **`NEXT_PUBLIC_ADMIN_EMAIL`** (página) o **`SUPER_ADMIN_EMAIL`** (API). Configura al menos `NEXT_PUBLIC_ADMIN_EMAIL` en `.env.local` para entrar a `/super-admin`; si la API usa `SUPER_ADMIN_EMAIL`, pon el mismo correo en ambas.
 - Si no hay sesión o el email no es el configurado, se redirige a `/login`.
 - En código se usa **`isSuperAdmin(email)`** de `@/lib/super-admin`.
-- Para acceso total a todas las tablas desde Supabase (RLS) sin depender de `organization_id`, ejecuta `supabase/ROL-SUPER-ADMIN.sql` y actualiza el correo en la tabla `app_config`.
+- Para acceso total a todas las tablas desde Supabase (RLS) sin depender de `organization_id`, ejecuta `supabase/historico/ROL-SUPER-ADMIN.sql` y actualiza el correo en la tabla `app_config`.
 
 ---
 
@@ -125,7 +125,7 @@ La URL de Plan Pro y planes se leen de la tabla **planes** y de esta configuraci
 
 ### Acceso total del super admin (RLS)
 
-Ejecuta `supabase/ROL-SUPER-ADMIN.sql` y luego:
+Ejecuta `supabase/historico/ROL-SUPER-ADMIN.sql` y luego:
 
 ```sql
 UPDATE app_config SET value = 'tu@correo.com' WHERE key = 'super_admin_email';

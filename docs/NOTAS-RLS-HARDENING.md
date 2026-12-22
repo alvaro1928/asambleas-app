@@ -17,7 +17,7 @@ Tras endurecer políticas RLS en Supabase, las lecturas con el **cliente JS** (`
 
 ## Realtime (preguntas en `/votar`)
 
-Si ejecutaste `supabase/REALTIME-PREGUNTAS-VOTACION.sql`, el cliente puede suscribirse a cambios en `preguntas`. Sigue siendo compatible con APIs que usan `service_role`; el tema principal aquí es la **sesión cruzada** descrita arriba (otra org autenticada), no Realtime en sí.
+Si ejecutaste `supabase/historico/REALTIME-PREGUNTAS-VOTACION.sql`, el cliente puede suscribirse a cambios en `preguntas`. Sigue siendo compatible con APIs que usan `service_role`; el tema principal aquí es la **sesión cruzada** descrita arriba (otra org autenticada), no Realtime en sí.
 
 ## Qué sigue usando el cliente en `/votar` (revisar si hay incidencias)
 

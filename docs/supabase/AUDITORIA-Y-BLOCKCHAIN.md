@@ -11,7 +11,7 @@
 - En el **acta** (página Descargar acta): resultados por pregunta + tabla de auditoría (quién votó, cuándo, IP, dispositivo).
 
 Ejecuta el SQL que añade `user_agent` al reporte si aún no lo tienes:
-`supabase/ACTUALIZAR-REPORTE-AUDITORIA-USER-AGENT.sql`
+`supabase/historico/ACTUALIZAR-REPORTE-AUDITORIA-USER-AGENT.sql`
 
 ---
 

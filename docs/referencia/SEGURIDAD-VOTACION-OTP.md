@@ -421,7 +421,7 @@ CREATE TABLE auditoria_otp (
 
 **Archivos a crear:**
 
-1. `supabase/AGREGAR-SISTEMA-OTP.sql` (funciones SQL)
+1. `supabase/historico/AGREGAR-SISTEMA-OTP.sql` (funciones SQL)
 2. `app/api/enviar-otp/route.ts` (envío de emails)
 3. Actualizar `app/votar/[codigo]/page.tsx` (UI de OTP)
 

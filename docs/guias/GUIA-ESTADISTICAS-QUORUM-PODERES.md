@@ -507,7 +507,7 @@ Al votar "A favor":
 
 ```bash
 # En Supabase SQL Editor:
-supabase/CREAR-SISTEMA-VOTOS-PODERES.sql
+supabase/historico/CREAR-SISTEMA-VOTOS-PODERES.sql
 ```
 
 **Recarga la app** y verás:

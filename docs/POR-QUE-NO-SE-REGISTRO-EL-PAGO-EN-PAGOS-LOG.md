@@ -7,7 +7,7 @@ El webhook de Wompi **sí acreditó los tokens** (80 → 500) pero **no insertó
 ## Causa
 
 1. **La tabla `pagos_log` tiene `organization_id` NOT NULL**  
-   (definido en `supabase/WOMPI-CONJUNTOS-Y-PAGOS-LOG.sql`).
+   (definido en `supabase/historico/WOMPI-CONJUNTOS-Y-PAGOS-LOG.sql`).
 
 2. **En ese momento el webhook no tenía un conjunto para el usuario** (`orgIdForLog` era `null`):
    - Se obtiene de los perfiles del usuario (id o user_id) y de organizations.owner_id.
@@ -20,7 +20,7 @@ Resumen: **no se guardó el log porque `organization_id` era null y la tabla no 
 
 ## Solución para que no vuelva a pasar
 
-Ejecutar en Supabase → SQL Editor el script **`supabase/ADD-USER-ID-PAGOS-LOG.sql`**:
+Ejecutar en Supabase → SQL Editor el script **`supabase/historico/ADD-USER-ID-PAGOS-LOG.sql`**:
 
 - Añade la columna `user_id` a `pagos_log`.
 - Hace **nullable** `organization_id` (`DROP NOT NULL`).
@@ -36,4 +36,4 @@ Después de eso:
 Para ese pago concreto (420 tokens, ID Wompi `12026427-1770172113-90443`):
 
 - Opción A: En Super Admin → Transacciones, usar **Reprocesar** con ese ID. Si el saldo ya está correcto (500), solo se insertará la fila en `pagos_log` sin sumar tokens de nuevo (si ya ejecutaste ADD-USER-ID-PAGOS-LOG).
-- Opción B: Insertar manualmente la fila con el script `supabase/INSERTAR-PAGO-420-TOKENS.sql` (solo si no ejecutaste la migración y no puedes usar Reprocesar con user_id).
+- Opción B: Insertar manualmente la fila con el script `supabase/historico/INSERTAR-PAGO-420-TOKENS.sql` (solo si no ejecutaste la migración y no puedes usar Reprocesar con user_id).

@@ -31,7 +31,7 @@ La URL de votación muestra "Acceso Denegado" porque **las funciones SQL no exis
 
 1. En VS Code/Cursor, abre el archivo:
    ```
-   supabase/AGREGAR-CODIGO-ACCESO-ASAMBLEAS.sql
+   supabase/historico/AGREGAR-CODIGO-ACCESO-ASAMBLEAS.sql
    ```
 
 2. Selecciona **TODO el contenido** del archivo (Ctrl+A)

@@ -84,7 +84,7 @@ Son las que sí puedes mejorar con índices y/o caché.
 - **% tiempo:** **1,3**  
 - **Cache hit:** 100 %
 
-**Recomendación:** Índice en `opciones_pregunta(pregunta_id)` (y si sueles ordenar por `orden`, un índice compuesto `(pregunta_id, orden)` puede ayudar). El script `supabase/OPTIMIZAR-INDICES-SLOW-QUERIES.sql` incluye estas opciones.
+**Recomendación:** Índice en `opciones_pregunta(pregunta_id)` (y si sueles ordenar por `orden`, un índice compuesto `(pregunta_id, orden)` puede ayudar). El script `supabase/historico/OPTIMIZAR-INDICES-SLOW-QUERIES.sql` incluye estas opciones.
 
 ---
 
@@ -133,7 +133,7 @@ Son muchas llamadas con tiempo bajo; típico de auth. No requieren acción salvo
 ## 6. Checklist de acciones
 
 1. **Ejecutar en Supabase (SQL Editor)** el script de índices:
-   - `supabase/OPTIMIZAR-INDICES-SLOW-QUERIES.sql`
+   - `supabase/historico/OPTIMIZAR-INDICES-SLOW-QUERIES.sql`
 2. **Revisar en el código** la frecuencia de llamadas a:
    - `calcular_quorum_asamblea`
    - `calcular_estadisticas_pregunta`  

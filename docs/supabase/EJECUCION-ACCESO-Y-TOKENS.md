@@ -6,7 +6,7 @@ Esta guia describe exactamente que ejecutar en Supabase y como validar que el fl
 
 Ejecuta en SQL Editor el contenido completo de:
 
-- `supabase/SESION-Y-TOKENS-CONSENTIMIENTO.sql`
+- `supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql`
 
 Si prefieres aplicar solo lo critico, ejecuta al menos los bloques:
 

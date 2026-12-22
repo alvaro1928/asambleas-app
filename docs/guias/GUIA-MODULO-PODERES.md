@@ -119,7 +119,7 @@ SELECT * FROM resumen_poderes_asamblea('asamblea-uuid');
    - En el modal de registro y en la tabla: cargar documento PDF o Word (.doc, .docx), máximo 2MB
    - Se puede reemplazar en cualquier momento con el botón "Reemplazar" o "Cargar documento"
    - **Checklist manual (Ley 675):** Lista desplegable con lo que debe contener el documento según normativa, para que el gestor verifique antes de subir
-   - Requiere ejecutar `supabase/STORAGE-BUCKET-PODERES-DOCS.sql` una vez
+   - Requiere ejecutar `supabase/historico/STORAGE-BUCKET-PODERES-DOCS.sql` una vez
 
 6. **Documentos de poder como anexos en la descarga del acta**
    - En la página del acta (`/dashboard/asambleas/[id]/acta`), al descargar el PDF el administrador puede elegir **incluir documentos de poder como anexos** (checkbox en el modal de descarga, visible solo si hay poderes con documento cargado).
@@ -392,7 +392,7 @@ WHERE v.pregunta_id = p_pregunta_id;
 1. **Ejecutar el SQL:**
    ```bash
    # En Supabase Dashboard > SQL Editor
-   # Ejecutar: supabase/AGREGAR-CONFIG-PODERES.sql
+   # Ejecutar: supabase/historico/AGREGAR-CONFIG-PODERES.sql
    ```
 
 2. **Probar el Módulo:**

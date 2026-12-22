@@ -72,4 +72,4 @@
 - [RESUMEN-TOKENS.md](../RESUMEN-TOKENS.md) — Resumen técnico y flujo del webhook.
 - [GUIA-MODALES-Y-LEGAL.md](GUIA-MODALES-Y-LEGAL.md) — Modal de guía unificada en dashboard.
 - [integracion-Wompi.md](../integracion-Wompi.md) — Configuración de la pasarela de pagos.
-- `supabase/SESION-Y-TOKENS-CONSENTIMIENTO.sql` — Sesión LOPD y consumos.
+- `supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql` — Sesión LOPD y consumos.

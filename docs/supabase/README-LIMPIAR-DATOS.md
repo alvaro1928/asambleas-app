@@ -62,7 +62,7 @@ Este directorio contiene scripts SQL para limpiar datos de prueba de la aplicaci
 
 ```bash
 # Asegúrate de tener psql instalado y configurado
-psql -h YOUR_SUPABASE_HOST -U postgres -d postgres -f supabase/LIMPIAR-TODO.sql
+psql -h YOUR_SUPABASE_HOST -U postgres -d postgres -f supabase/historico/LIMPIAR-TODO.sql
 ```
 
 ---

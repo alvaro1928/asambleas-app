@@ -1,13 +1,14 @@
-# Supabase – Scripts SQL
+# Base de datos
 
-En esta carpeta están los **scripts SQL** que se ejecutan en el SQL Editor de Supabase.
+| Carpeta | Qué es |
+| --- | --- |
+| `migrations/` | Cambios vigentes, en orden de fecha. **Todo cambio nuevo va aquí.** |
+| `schema/restore/public-schema.sql` | Estructura completa de respaldo (junio de 2026). Base nueva = este archivo + `migrations/`. |
+| `tests/` | Pruebas de permisos, votos, pagos y poderes sobre un Postgres local. Ver su README. |
+| `historico/` | Scripts sueltos anteriores a las migraciones. **No ejecutar:** varios desactivan la seguridad. |
 
-**Documentación** (orden de ejecución, RLS, plantillas de email, etc.): [docs/supabase/](../docs/supabase/).
+Antes de publicar un cambio: `PGHOST=... PGUSER=postgres supabase/tests/ejecutar.sh`.
 
-Resumen rápido: [docs/supabase/RESUMEN-SCRIPTS-A-EJECUTAR.md](../docs/supabase/RESUMEN-SCRIPTS-A-EJECUTAR.md).
-
-Scripts destacados:
-- `SESION-Y-TOKENS-CONSENTIMIENTO.sql`: modo de sesión (`session_mode` / `session_seq`), consumo de tokens al aceptar LOPD con umbral de 5 unidades por sesión, RPC `registrar_consentimiento_y_consumo_sesion` (bloqueo `FOR UPDATE` en la fila de `asambleas` por código y en `profiles` del gestor al descontar, para idempotencia multi-dispositivo y evitar condiciones de carrera entre asambleas), y cierre de sesión. Ejecutar después de `CONSENTIMIENTO-TRATAMIENTO-DATOS.sql` y de las funciones `validar_votante_asamblea` / `validar_codigo_acceso`.
-- `CONFIGURACION-LEGAL-DOCUMENTOS.sql`: tabla y políticas para documentos legales editables.
-- `ADD-COLUMN-USER-AGENT-VOTOS.sql`: columna opcional para trazabilidad de `user_agent` en `votos`.
-- `CONFIGURAR-SUPER-ADMINS-MULTIPLES.sql`: tabla de super admins adicionales gestionables desde `/super-admin/superadmins`.
+La estructura de permisos es una sola: quien administra un conjunto (`profiles.organization_id`) ve y edita lo de
+ese conjunto. Las funciones `es_miembro_org` y `es_miembro_asamblea` concentran esa regla. Votar, cobrar y firmar
+poderes solo lo hace el servidor.

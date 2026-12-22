@@ -208,7 +208,7 @@ Esta sección destaca los desafíos encontrados y las soluciones implementadas, 
 
 **Soluciones Implementadas:**
 
-1. **Migración de Base de Datos (`supabase/ADD-USER-ID-PAGOS-LOG.sql`):**
+1. **Migración de Base de Datos (`supabase/historico/ADD-USER-ID-PAGOS-LOG.sql`):**
    - Añade la columna `user_id` a `pagos_log`.
    - Hace **nullable** la columna `organization_id` en `pagos_log`.
    - **Prompt preciso:** "Asegurar que la tabla `pagos_log` pueda registrar transacciones sin `organization_id` y permita asociarlas a un `user_id` para auditoría y visualización en el historial del usuario."
@@ -304,11 +304,11 @@ Esta sección destaca los desafíos encontrados y las soluciones implementadas, 
 
 Los siguientes scripts son fundamentales para la configuración y el mantenimiento de la base de datos de Supabase:
 
-- **`supabase/ADD-USER-ID-PAGOS-LOG.sql`**: Añade `user_id` a `pagos_log` y permite `organization_id` NULL. **Esencial ejecutarlo para el correcto registro de pagos.**
-- **`supabase/INSERTAR-PAGO-420-TOKENS.sql`**: Script de un solo uso para insertar manualmente el pago de 420 tokens que no se registró inicialmente.
-- **`supabase/VER-PAGOS-LOG.sql`**: Consultas para revisar el historial de pagos en la base de datos.
-- `supabase/RESETEAR-TOKENS-A-80.sql`: Script para resetear los tokens de todos los perfiles a 80.
-- `supabase/WOMPI-CONJUNTOS-Y-PAGOS-LOG.sql`: Define las tablas `pagos_log`.
+- **`supabase/historico/ADD-USER-ID-PAGOS-LOG.sql`**: Añade `user_id` a `pagos_log` y permite `organization_id` NULL. **Esencial ejecutarlo para el correcto registro de pagos.**
+- **`supabase/historico/INSERTAR-PAGO-420-TOKENS.sql`**: Script de un solo uso para insertar manualmente el pago de 420 tokens que no se registró inicialmente.
+- **`supabase/historico/VER-PAGOS-LOG.sql`**: Consultas para revisar el historial de pagos en la base de datos.
+- `supabase/historico/RESETEAR-TOKENS-A-80.sql`: Script para resetear los tokens de todos los perfiles a 80.
+- `supabase/historico/WOMPI-CONJUNTOS-Y-PAGOS-LOG.sql`: Define las tablas `pagos_log`.
 
 ---
 
