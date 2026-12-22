@@ -1145,7 +1145,7 @@ export default function ActaPage() {
         </div>
       )}
       {/* Barra de acciones: oculta al imprimir */}
-      <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <div className="sm:sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <AdminThemeToggle />
           <Link href={`/dashboard/asambleas/${params.id}`}>
@@ -1277,7 +1277,7 @@ export default function ActaPage() {
           .acta-doc th,
           .acta-doc td {
             padding: 5px 4px;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
           }
           .acta-section {
             padding: 10px;
@@ -1831,13 +1831,13 @@ export default function ActaPage() {
                             <th className="border border-gray-300 px-3 py-1.5 text-left font-semibold text-gray-800">
                               Opción
                             </th>
-                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-24">
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-14 sm:w-24">
                               Votos
                             </th>
-                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-20 sm:w-28">
                               % del conjunto
                             </th>
-                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-20 sm:w-28">
                               % de lo votado
                             </th>
                           </tr>

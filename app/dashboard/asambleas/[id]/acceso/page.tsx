@@ -1657,7 +1657,7 @@ export default function AsambleaAccesoPage() {
           {preguntasConResultados.length > 0 && (
             <div className="w-full lg:col-span-3 mt-6">
               <Card className="w-full rounded-3xl border border-slate-200 dark:border-white/10 overflow-hidden bg-white/95 dark:bg-slate-900/60">
-                <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-[rgba(255,255,255,0.1)] py-4 px-6">
+                <CardHeader className="flex flex-col items-start justify-between gap-3 border-b border-[rgba(255,255,255,0.1)] px-6 py-4 sm:flex-row sm:gap-4">
                   <div>
                     <CardTitle className="text-lg flex items-center gap-2">
                       <Vote className="w-5 h-5 text-emerald-500" />
