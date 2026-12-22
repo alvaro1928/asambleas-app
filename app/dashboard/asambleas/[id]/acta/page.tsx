@@ -1273,6 +1273,16 @@ export default function ActaPage() {
           padding: 14px;
           margin-bottom: 14px;
         }
+        @media screen and (max-width: 639px) {
+          .acta-doc th,
+          .acta-doc td {
+            padding: 5px 4px;
+            overflow-wrap: anywhere;
+          }
+          .acta-section {
+            padding: 10px;
+          }
+        }
         @media print {
           .acta-doc {
             font-size: 11.5px;
