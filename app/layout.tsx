@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
@@ -10,7 +10,11 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 const GA_MEASUREMENT_ID = "G-LNT6X43H6Z";
 
-const inter = Inter({ subsets: ["latin"] });
+// Fuente incluida en el proyecto: el build no depende de Google Fonts.
+const inter = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL
   ? (process.env.NEXT_PUBLIC_SITE_URL.startsWith("http")

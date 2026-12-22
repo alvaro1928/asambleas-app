@@ -197,9 +197,9 @@ export default function NuevaAsambleaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-4">
@@ -241,7 +241,7 @@ export default function NuevaAsambleaPage() {
           {!statusLoading && statusError && statusCode === 403 && (
             <div className="mb-6 rounded-2xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-6">
               <div className="flex items-start gap-3">
-                <ShieldAlert className="w-10 h-10 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                <ShieldAlert className="w-10 h-10 text-amber-600 dark:text-amber-400 shrink-0" />
                 <div>
                   <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                     No tienes permiso para este conjunto
@@ -424,7 +424,7 @@ export default function NuevaAsambleaPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 {loading ? (
                   <>

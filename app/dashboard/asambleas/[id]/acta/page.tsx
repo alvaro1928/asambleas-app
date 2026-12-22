@@ -1004,7 +1004,7 @@ export default function ActaPage() {
       {/* Watermark para asamblea de demostración (visible en pantalla y al imprimir/PDF) */}
       {isDemo && (
         <div
-          className="pointer-events-none fixed inset-0 z-[5] flex items-center justify-center print:flex"
+          className="pointer-events-none fixed inset-0 z-5 flex items-center justify-center print:flex"
           aria-hidden
         >
           <div
@@ -1112,7 +1112,7 @@ export default function ActaPage() {
         }
       `}</style>
 
-      <main ref={actaContentRef} className="acta-doc max-w-5xl mx-auto px-10 py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-sm print:shadow-none rounded-lg print:rounded-none">
+      <main ref={actaContentRef} className="acta-doc max-w-5xl mx-auto px-10 py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-xs print:shadow-none rounded-lg print:rounded-none">
 
         {/* ── ENCABEZADO ── */}
         <header className="mb-5 break-inside-avoid">
@@ -1420,7 +1420,7 @@ export default function ActaPage() {
                 <div key={pregunta.id} className="break-inside-avoid">
                   {/* Título de pregunta */}
                   <div className="flex items-start gap-2 mb-2">
-                    <span className="flex-shrink-0 text-sm font-semibold text-gray-800">{idx + 1}.</span>
+                    <span className="shrink-0 text-sm font-semibold text-gray-800">{idx + 1}.</span>
                     <div>
                       <h3 className="font-bold text-base text-gray-900 leading-snug">{pregunta.texto_pregunta}</h3>
                       {pregunta.descripcion && <p className="text-xs text-gray-500 mt-0.5">{pregunta.descripcion}</p>}
@@ -1737,7 +1737,7 @@ export default function ActaPage() {
                 type="checkbox"
                 checked={incluirAnexosPoderes}
                 onChange={(e) => setIncluirAnexosPoderes(e.target.checked)}
-                className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                className="rounded-sm border-gray-300 text-indigo-600 focus:ring-indigo-500"
               />
               <span className="text-sm text-gray-700 dark:text-gray-200">
                 Incluir documentos de poder como anexos ({poderesConDocumento.length} documento{poderesConDocumento.length !== 1 ? 's' : ''})

@@ -2042,7 +2042,7 @@ export default function AsambleaDetailPage() {
     const badge = badges[estado as keyof typeof badges]
     const Icon = badge.icon
     return (
-      <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${badge.className}`}>
+      <span className={`inline-flex items-center px-2 py-1 rounded-sm text-xs font-medium ${badge.className}`}>
         <Icon className="w-3 h-3 mr-1" />
         {badge.text}
       </span>
@@ -2568,10 +2568,10 @@ Tu participacion es importante. 🏠`
   const timerEnabled = asamblea.participacion_timer_enabled ?? true
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {isDemo && <StickyBanner />}
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 overflow-hidden">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 min-w-0">
           <Breadcrumbs
             items={[
@@ -2666,7 +2666,7 @@ Tu participacion es importante. 🏠`
                 <button
                   type="button"
                   onClick={() => setGuiaModalOpen(true)}
-                  className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm"
+                  className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-xs"
                   title="Guía: acceso público, tokens (créditos) y cobro"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-inner">
@@ -2813,7 +2813,7 @@ Tu participacion es importante. 🏠`
 
         {/* Panel de Quórum (colapsable; y Asistencia verificada cuando no hay preguntas abiertas y verificación activa) — visible según Config → Asamblea */}
         {prefsAsamblea.mostrar_quorum !== false && (
-        <div className="mb-6 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden">
+        <div className="mb-6 bg-linear-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden">
           {quorum || soloVerificacionActiva ? (
             <>
               <button
@@ -3062,7 +3062,7 @@ Tu participacion es importante. 🏠`
               <Button
                 variant="outline"
                 onClick={handleAbrirRegistroVotoAdmin}
-                className="rounded-full min-h-[2.5rem] border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 dark:hover:bg-blue-950/40"
+                className="rounded-full min-h-10 border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 dark:hover:bg-blue-950/40"
                 title="Registrar votos en lote para residentes que no pueden votar en línea"
               >
                 <UserPlus className="w-4 h-4 mr-2" />
@@ -3212,10 +3212,10 @@ Tu participacion es importante. 🏠`
                     <button
                       type="button"
                       onClick={() => setGuiaModalOpen(true)}
-                      className="w-full sm:w-auto inline-flex items-center gap-2.5 pl-2 pr-4 py-2.5 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm text-left"
+                      className="w-full sm:w-auto inline-flex items-center gap-2.5 pl-2 pr-4 py-2.5 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-xs text-left"
                       title="Abrir guía: acceso público, LOPD y cobro de tokens"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xs">
                         <HelpCircle className="w-4 h-4" aria-hidden />
                       </span>
                       <span className="leading-snug">
@@ -3243,7 +3243,7 @@ Tu participacion es importante. 🏠`
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="w-full min-h-[2.5rem] rounded-xl border-violet-300 dark:border-violet-700 bg-white/80 dark:bg-violet-950/40 text-violet-900 dark:text-violet-100 hover:bg-violet-100/80 dark:hover:bg-violet-900/50 justify-center gap-2 font-medium"
+                      className="w-full min-h-10 rounded-xl border-violet-300 dark:border-violet-700 bg-white/80 dark:bg-violet-950/40 text-violet-900 dark:text-violet-100 hover:bg-violet-100/80 dark:hover:bg-violet-900/50 justify-center gap-2 font-medium"
                       onClick={() => setModalOrdenDiaOpen(true)}
                       disabled={isReadOnlyStructure}
                       title="Crear, editar, reordenar o eliminar puntos del orden del día"
@@ -3322,7 +3322,7 @@ Tu participacion es importante. 🏠`
                             Para abrir el acceso a la votación primero debes <strong>activar la asamblea</strong> con el botón verde de arriba. Así se genera el código y el enlace para compartir con los residentes.
                           </AlertDescription>
                         </Alert>
-                        <Button disabled className="w-full rounded-full min-h-[2.75rem] bg-gray-400 dark:bg-gray-600 cursor-not-allowed" title="Activa primero la asamblea (arriba)">
+                        <Button disabled className="w-full rounded-full min-h-11 bg-gray-400 dark:bg-gray-600 cursor-not-allowed" title="Activa primero la asamblea (arriba)">
                           <Unlock className="w-4 h-4 mr-2" />
                           Activar Votación Pública
                         </Button>
@@ -3334,7 +3334,7 @@ Tu participacion es importante. 🏠`
                         </p>
                         <Button
                           onClick={handleActivarVotacion}
-                          className="w-full rounded-full min-h-[2.75rem] bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-md"
+                          className="w-full rounded-full min-h-11 bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-md"
                         >
                           <Unlock className="w-4 h-4 mr-2" />
                           Activar Votación Pública
@@ -3350,7 +3350,7 @@ Tu participacion es importante. 🏠`
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/40 pl-1.5 pr-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-emerald-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm" aria-hidden>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs" aria-hidden>
                           <Unlock className="w-3.5 h-3.5" />
                         </span>
                         Votación pública activa
@@ -3391,8 +3391,8 @@ Tu participacion es importante. 🏠`
                           size="sm"
                           className={
                             asamblea.verificacion_asistencia_activa
-                              ? 'w-full min-h-[2.75rem] rounded-full h-auto py-2.5 justify-center gap-2 px-4 border-2 border-emerald-500/90 dark:border-emerald-400/75 bg-emerald-500/[0.08] dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 hover:bg-emerald-500/15 dark:hover:bg-emerald-950/55 whitespace-normal text-center leading-snug font-medium'
-                              : 'w-full min-h-[2.75rem] rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium'
+                              ? 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border-2 border-emerald-500/90 dark:border-emerald-400/75 bg-emerald-500/8 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 hover:bg-emerald-500/15 dark:hover:bg-emerald-950/55 whitespace-normal text-center leading-snug font-medium'
+                              : 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium'
                           }
                         >
                           {togglingVerif ? (
@@ -3408,7 +3408,7 @@ Tu participacion es importante. 🏠`
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="w-full sm:w-auto min-h-[2.75rem] rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium"
+                          className="w-full sm:w-auto min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium"
                           onClick={() => setShowModalAsistencia(true)}
                         >
                           <CheckCircle2 className="w-4 h-4 shrink-0" /> Registrar asistencia
@@ -3429,8 +3429,8 @@ Tu participacion es importante. 🏠`
                       {openEnlaceAcceso && (
                         <div className="px-3 pb-3 pt-0 border-t border-gray-200 dark:border-gray-600 space-y-2">
                           <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                            <input type="text" value={asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || '')} readOnly className="flex-1 min-w-0 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-xs text-gray-700 dark:text-gray-300" />
-                            <Button onClick={() => handleCopiarTexto(asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || ''), 'URL')} variant="outline" size="sm" title="Copiar enlace" className="shrink-0 rounded-full min-h-[2.5rem]">
+                            <input type="text" value={asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || '')} readOnly className="flex-1 min-w-0 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-sm px-3 py-2 text-xs text-gray-700 dark:text-gray-300" />
+                            <Button onClick={() => handleCopiarTexto(asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || ''), 'URL')} variant="outline" size="sm" title="Copiar enlace" className="shrink-0 rounded-full min-h-10">
                               <Copy className="w-4 h-4 sm:mr-1" /> <span className="hidden sm:inline">Copiar</span>
                             </Button>
                           </div>
@@ -3442,13 +3442,13 @@ Tu participacion es importante. 🏠`
                               size="sm"
                               title="Envía el enlace por WhatsApp o correo, un contacto a la vez"
                               aria-label="Enviar enlace de votación por WhatsApp o correo a cada contacto"
-                              className="w-full min-h-[2.75rem] rounded-full h-auto py-2.5 border-2 border-green-500/80 dark:border-green-500/60 bg-transparent text-green-800 dark:text-green-200 hover:bg-green-500/10 dark:hover:bg-green-950/40 justify-center gap-2 px-4 whitespace-normal text-center leading-snug font-medium"
+                              className="w-full min-h-11 rounded-full h-auto py-2.5 border-2 border-green-500/80 dark:border-green-500/60 bg-transparent text-green-800 dark:text-green-200 hover:bg-green-500/10 dark:hover:bg-green-950/40 justify-center gap-2 px-4 whitespace-normal text-center leading-snug font-medium"
                             >
                               <WhatsAppGlyph className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400" />
                               <span>Enviar enlace a contactos</span>
                             </Button>
                             <Link href={`/dashboard/asambleas/${params.id}/acceso`} className="w-full" title="Ver código QR del enlace de votación">
-                              <Button variant="outline" size="sm" className="w-full min-h-[2.75rem] rounded-full border border-indigo-400/70 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 justify-center gap-2 font-medium">
+                              <Button variant="outline" size="sm" className="w-full min-h-11 rounded-full border border-indigo-400/70 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 justify-center gap-2 font-medium">
                                 <QrCode className="w-4 h-4 shrink-0" /> Ver QR
                               </Button>
                             </Link>
@@ -3487,7 +3487,7 @@ Tu participacion es importante. 🏠`
                           </div>
                           {asamblea.token_delegado && urlDelegado && (
                             <div className="flex flex-col sm:flex-row gap-2">
-                              <input type="text" readOnly value={urlDelegado} className="flex-1 min-w-0 px-3 py-2 text-xs bg-white dark:bg-gray-900 border rounded font-mono" aria-label="Enlace delegado" />
+                              <input type="text" readOnly value={urlDelegado} className="flex-1 min-w-0 px-3 py-2 text-xs bg-white dark:bg-gray-900 border rounded-sm font-mono" aria-label="Enlace delegado" />
                               <Button type="button" onClick={copiarEnlaceDelegado} size="sm" variant="outline" className="w-full sm:w-auto shrink-0">
                                 <Copy className="w-4 h-4 mr-1" /> {copiadoToken ? '¡Copiado!' : 'Copiar'}
                               </Button>
@@ -3517,7 +3517,7 @@ Tu participacion es importante. 🏠`
                             onClick={handleDesactivarVotacion}
                             variant="outline"
                             size="sm"
-                            className="w-full min-h-[2.75rem] rounded-full border-2 border-red-400/90 dark:border-red-600/80 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 font-medium"
+                            className="w-full min-h-11 rounded-full border-2 border-red-400/90 dark:border-red-600/80 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 font-medium"
                           >
                             <Lock className="w-4 h-4 mr-1.5 shrink-0" /> Desactivar votación
                           </Button>
@@ -3554,7 +3554,7 @@ Tu participacion es importante. 🏠`
                     <Link href={`/dashboard/asambleas/${params.id}/poderes`} className="block" title="Administrar poderes y representación">
                       <Button
                         variant="outline"
-                        className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white border-0"
+                        className="w-full bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white border-0"
                         size="lg"
                       >
                         <Users className="w-4 h-4 mr-2" />
@@ -3611,7 +3611,7 @@ Tu participacion es importante. 🏠`
                   asamblea.estado === 'activa' ? (
                     <Button
                       onClick={() => setShowNewPregunta(true)}
-                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                      className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
                       title="Añadir una nueva pregunta de votación a esta asamblea"
                     >
                       <Plus className="w-4 h-4 mr-2" />
@@ -3764,7 +3764,7 @@ Tu participacion es importante. 🏠`
                             </span>
                             {pregunta.punto_orden_dia_id && (
                               <span
-                                className="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 max-w-[12rem] truncate"
+                                className="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 max-w-48 truncate"
                                 title={
                                   puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)?.titulo ??
                                   'Punto del orden del día'
@@ -3773,16 +3773,16 @@ Tu participacion es importante. 🏠`
                                 {puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)?.titulo ?? 'Punto'}
                               </span>
                             )}
-                            <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded capitalize">
+                            <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm capitalize">
                               {pregunta.tipo_votacion}
                             </span>
                             {getEstadoPreguntaBadge(pregunta.estado)}
                           </div>
-                          <h3 className="font-semibold text-gray-900 dark:text-white mb-1 break-words">
+                          <h3 className="font-semibold text-gray-900 dark:text-white mb-1 wrap-break-word">
                             {pregunta.texto_pregunta}
                           </h3>
                           {pregunta.descripcion && (
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 break-words">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 wrap-break-word">
                               {pregunta.descripcion}
                             </p>
                           )}
@@ -4168,7 +4168,7 @@ Tu participacion es importante. 🏠`
                       </span>
                       <span className="text-sm font-medium text-gray-900 dark:text-white">{p.titulo}</span>
                       {p.descripcion && (
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 break-words">{p.descripcion}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 wrap-break-word">{p.descripcion}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -4401,7 +4401,7 @@ Tu participacion es importante. 🏠`
                       type="color"
                       value={opcion.color}
                       onChange={(e) => updateOpcion(index, 'color', e.target.value)}
-                      className="w-10 h-10 rounded border border-gray-300 dark:border-gray-600 cursor-pointer"
+                      className="w-10 h-10 rounded-sm border border-gray-300 dark:border-gray-600 cursor-pointer"
                       title="Color de la opción"
                     />
                     {opciones.length > 2 && (
@@ -4449,7 +4449,7 @@ Tu participacion es importante. 🏠`
               <Button
                 onClick={handleCreatePregunta}
                 disabled={savingPregunta}
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 {savingPregunta ? (
                   <>
@@ -4615,7 +4615,7 @@ Tu participacion es importante. 🏠`
                               type="color"
                               value={opcion.color}
                               onChange={(e) => updateEditOpcion(index, 'color', e.target.value)}
-                              className="w-10 h-10 rounded border border-gray-300 dark:border-gray-600 cursor-pointer disabled:opacity-50"
+                              className="w-10 h-10 rounded-sm border border-gray-300 dark:border-gray-600 cursor-pointer disabled:opacity-50"
                               title="Color de la opción"
                               disabled={opcionBloqueada}
                             />
@@ -4665,7 +4665,7 @@ Tu participacion es importante. 🏠`
               <Button
                 onClick={handleSaveEdit}
                 disabled={savingEdit}
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 {savingEdit ? (
                   <>
@@ -4736,7 +4736,7 @@ Tu participacion es importante. 🏠`
       {/* Dialog: Registrar voto a nombre de residentes (mismo flujo que asistente delegado) */}
       <Dialog open={showRegistroVotoAdmin} onOpenChange={setShowRegistroVotoAdmin}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-0 gap-0">
-          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-4 rounded-t-3xl">
+          <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-5 py-4 rounded-t-3xl">
             <DialogHeader className="space-y-1 text-left">
               <DialogTitle className="flex items-center gap-2 text-white text-lg font-bold">
                 <Vote className="w-5 h-5 shrink-0" />
@@ -5340,7 +5340,7 @@ Tu participacion es importante. 🏠`
                   type="checkbox"
                   checked={noVolverMostrarAvisoQuorum}
                   onChange={(e) => setNoVolverMostrarAvisoQuorum(e.target.checked)}
-                  className="rounded border-gray-300"
+                  className="rounded-sm border-gray-300"
                 />
                 No volver a mostrar este mensaje
               </label>
@@ -5419,7 +5419,7 @@ Tu participacion es importante. 🏠`
                       setCheckoutLoadingSinTokens(false)
                     }
                   }}
-                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-3xl text-white text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-70 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-3xl text-white text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-70 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
                 >
                   {checkoutLoadingSinTokens ? 'Generando enlace...' : `Comprar ${Math.max(MIN_TOKENS_COMPRA, cantidadCompraSinTokens)} tokens (créditos) ahora`}
                 </button>

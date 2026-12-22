@@ -16,7 +16,7 @@ const Dialog = ({ open, onOpenChange, children }: {
     <DialogContext.Provider value={onOpenChange}>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs"
           onClick={() => onOpenChange(false)}
           aria-hidden
         />
@@ -50,7 +50,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 z-10 rounded-full p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400"
+            className="absolute top-4 right-4 z-10 rounded-full p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 focus:outline-hidden focus:ring-2 focus:ring-gray-400"
             aria-label="Cerrar"
           >
             <X className="w-5 h-5" />

@@ -1540,7 +1540,7 @@ export default function VotacionPublicaPage() {
 
   if (step === 'validando') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400">Validando código de acceso...</p>
@@ -1551,7 +1551,7 @@ export default function VotacionPublicaPage() {
 
   if (step === 'error') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-red-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
         <div className="max-w-md w-full min-w-0 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-red-200 dark:border-red-800">
           <div className="text-center min-w-0">
             <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-3 sm:mb-4">
@@ -1560,7 +1560,7 @@ export default function VotacionPublicaPage() {
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Acceso Denegado
             </h2>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 break-words">
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 wrap-break-word">
               {error}
             </p>
             <div className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
@@ -1585,7 +1585,7 @@ export default function VotacionPublicaPage() {
 
   if (step === 'email') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
         <div className="max-w-md w-full min-w-0 bg-surface dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-border dark:border-gray-700">
           {participationTimerEnabled && (
             <div className="mt-3 flex items-center justify-center">
@@ -1597,7 +1597,7 @@ export default function VotacionPublicaPage() {
           )}
           {/* Header */}
           <div className="text-center mb-6 sm:mb-8 min-w-0">
-            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <Vote className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -1610,7 +1610,7 @@ export default function VotacionPublicaPage() {
 
           {/* Información de la Asamblea */}
           {asamblea && (
-            <div className="bg-gradient-to-r from-primary-light to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 mb-6 border border-border dark:border-indigo-800">
+            <div className="bg-linear-to-r from-primary-light to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 mb-6 border border-border dark:border-indigo-800">
               {sessionModeLive === 'inactive' && (
                 <Alert className="mb-3 border-amber-200 dark:border-amber-800 bg-amber-50/90 dark:bg-amber-950/30">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
@@ -1664,7 +1664,7 @@ export default function VotacionPublicaPage() {
             <Button
               onClick={handleValidarEmail}
               disabled={loading || !email.trim()}
-              className="w-full min-w-0 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6"
+              className="w-full min-w-0 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6"
               title="Continuar para ver tus unidades y votar"
             >
               {loading ? (
@@ -1694,7 +1694,7 @@ export default function VotacionPublicaPage() {
 
   if (step === 'consentimiento') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
         {/* Sin aceptar el EULA no se puede verificar quórum: el popup de verificación solo aparece en step 'votar' */}
         <div className="max-w-md w-full min-w-0 bg-surface dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-border dark:border-gray-700">
           {participationTimerEnabled && (
@@ -1706,7 +1706,7 @@ export default function VotacionPublicaPage() {
             </div>
           )}
           <div className="text-center mb-4 sm:mb-6">
-            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <Vote className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
@@ -1748,9 +1748,9 @@ export default function VotacionPublicaPage() {
               type="checkbox"
               checked={consentimientoAceptado}
               onChange={(e) => setConsentimientoAceptado(e.target.checked)}
-              className="mt-1 shrink-0 rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary"
+              className="mt-1 shrink-0 rounded-sm border-gray-300 dark:border-gray-600 text-primary focus:ring-primary"
             />
-            <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 break-words">
+            <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 wrap-break-word">
               Acepto el tratamiento de mis datos personales conforme a lo indicado anteriormente y según la Ley 1581 de 2012.
             </span>
           </label>
@@ -1758,14 +1758,14 @@ export default function VotacionPublicaPage() {
           {error && (
             <Alert className="mb-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 min-w-0">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-              <AlertDescription className="text-red-800 dark:text-red-200 break-words">{error}</AlertDescription>
+              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">{error}</AlertDescription>
             </Alert>
           )}
 
           <Button
             onClick={handleAceptarConsentimiento}
             disabled={!consentimientoAceptado || guardandoConsentimiento}
-            className="w-full min-w-0 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6 px-4"
+            className="w-full min-w-0 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6 px-4"
           >
             {guardandoConsentimiento ? (
               <>
@@ -1797,25 +1797,25 @@ export default function VotacionPublicaPage() {
 
   if (step === 'rechazo_consentimiento') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-slate-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-gray-50 to-slate-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
         <div className="max-w-md w-full min-w-0 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700">
           <div className="text-center min-w-0 space-y-6">
-            <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center">
+            <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-linear-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center">
               <span className="text-3xl sm:text-4xl" aria-hidden>🙏</span>
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 ¡Gracias por usar nuestra aplicación!
               </h2>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 break-words">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 wrap-break-word">
                 Valoramos que hayas visitado nuestra plataforma de votaciones en línea para asambleas.
               </p>
             </div>
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800 text-left">
-              <p className="text-sm text-amber-900 dark:text-amber-200 break-words">
+              <p className="text-sm text-amber-900 dark:text-amber-200 wrap-break-word">
                 <strong>Sin aceptar el tratamiento de tus datos personales</strong> no es posible participar en la votación en línea. Esto es requerido por la Ley 1581 de 2012 (Colombia) para proteger tu información.
               </p>
-              <p className="text-sm text-amber-800 dark:text-amber-300 mt-2 break-words">
+              <p className="text-sm text-amber-800 dark:text-amber-300 mt-2 wrap-break-word">
                 Si cambias de opinión, puedes volver atrás y aceptar para continuar con tu voto.
               </p>
             </div>
@@ -1855,14 +1855,6 @@ export default function VotacionPublicaPage() {
       pct >= 30 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' :
       'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
 
-    const QuorumChip = ({ pct, total, small }: { pct: number; total: number; small?: boolean }) => (
-      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(pct)}`}>
-        <UserCheck className={`${small ? 'w-3 h-3' : 'w-3.5 h-3.5'} shrink-0 ${pctColor(pct)}`} />
-        <span className={pctColor(pct)}>{pct.toFixed(1)}%</span>
-        {!small && <span className="text-gray-500 dark:text-gray-400">({total} verif.)</span>}
-      </span>
-    )
-
     const TABS = [
       { id: 'votacion' as const, label: 'Votación', short: 'Votar' },
       { id: 'avance' as const, label: 'Avance', short: 'Avance' },
@@ -1871,7 +1863,7 @@ export default function VotacionPublicaPage() {
     ]
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen bg-linear-to-br from-green-50 to-emerald-50 dark:from-gray-900 dark:to-gray-800">
         {/* Popup de Verificación de Quórum */}
         <Dialog open={verificacionActiva && !yaVerifico} onOpenChange={() => {}}>
           <DialogContent className="max-w-sm rounded-2xl" showCloseButton={false}>
@@ -1916,7 +1908,7 @@ export default function VotacionPublicaPage() {
 
         {ordenDiaPublico && ordenDiaPublico.puntos.length > 0 && (
           <div className="max-w-3xl mx-auto px-4 pt-4">
-            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white/95 dark:bg-gray-800/95 backdrop-blur px-4 py-3 shadow-sm">
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm px-4 py-3 shadow-xs">
               {ordenDiaPublico.punto_actual ? (
                 <p className="text-sm text-gray-800 dark:text-gray-100 leading-snug">
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300">
@@ -2031,7 +2023,7 @@ export default function VotacionPublicaPage() {
         </Dialog>
 
         {/* Header fijo con indicador de quórum */}
-        <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-b border-gray-200 dark:border-gray-700 shadow-sm">
+        <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-xs">
           <div className="max-w-2xl mx-auto px-4 py-2">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="min-w-0">
@@ -2070,7 +2062,11 @@ export default function VotacionPublicaPage() {
                   </span>
                 )}
                 {statsVerificacion && (
-                  <QuorumChip pct={statsVerificacion.porcentaje_verificado} total={statsVerificacion.total_verificados} />
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(statsVerificacion.porcentaje_verificado)}`}>
+                    <UserCheck className={`w-3.5 h-3.5 shrink-0 ${pctColor(statsVerificacion.porcentaje_verificado)}`} />
+                    <span className={pctColor(statsVerificacion.porcentaje_verificado)}>{statsVerificacion.porcentaje_verificado.toFixed(1)}%</span>
+                    <span className="text-gray-500 dark:text-gray-400">({statsVerificacion.total_verificados} verif.)</span>
+                  </span>
                 )}
                 {(verificacionActiva || !!statsVerificacion) && (
                   <span
@@ -2094,9 +2090,9 @@ export default function VotacionPublicaPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setTabActivo(tab.id)}
-                  className={`flex-1 min-w-0 py-2 px-1 text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 overflow-hidden flex items-center justify-center gap-1 ${
+                  className={`flex-1 min-w-0 py-2 px-1 text-xs sm:text-sm font-semibold transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 overflow-hidden flex items-center justify-center gap-1 ${
                     tabActivo === tab.id
-                      ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-sm'
+                      ? 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-xs'
                       : 'text-gray-800 dark:text-gray-200 hover:bg-white/70 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -2109,7 +2105,7 @@ export default function VotacionPublicaPage() {
                     <span className="text-green-500 shrink-0">✓</span>
                   )}
                   {tab.id === 'poderes' && misPoderesPendientes.length > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[1rem] h-4 px-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold shrink-0">
+                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-[9px] font-bold shrink-0">
                       {misPoderesPendientes.length}
                     </span>
                   )}
@@ -2231,7 +2227,7 @@ export default function VotacionPublicaPage() {
                 return (
                   <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                     {/* Header de la Pregunta */}
-                    <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 sm:p-6">
+                    <div className="bg-linear-to-r from-indigo-600 to-purple-600 p-4 sm:p-6">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -2249,7 +2245,7 @@ export default function VotacionPublicaPage() {
                               </span>
                             )}
                           </div>
-                          <h3 className="text-lg sm:text-xl font-bold text-white mb-1 break-words">
+                          <h3 className="text-lg sm:text-xl font-bold text-white mb-1 wrap-break-word">
                             {pregunta.texto_pregunta}
                           </h3>
                           {pregunta.descripcion && (
@@ -2320,7 +2316,7 @@ export default function VotacionPublicaPage() {
                                     <span className="text-xs bg-green-500 text-white px-2 py-1 rounded-full whitespace-nowrap">
                                       ✓ Votado
                                     </span>
-                                    <p className="text-xs text-green-600 dark:text-green-400 break-words line-clamp-2">
+                                    <p className="text-xs text-green-600 dark:text-green-400 wrap-break-word line-clamp-2">
                                       {votoUnidad.opcion_texto}
                                     </p>
                                   </div>
@@ -2345,7 +2341,7 @@ export default function VotacionPublicaPage() {
                                       className={`
                                         w-full min-w-0 text-left p-3.5 rounded-xl border-2 transition-all relative
                                         ${esVotoActual 
-                                          ? 'border-green-500 bg-green-100 dark:bg-green-900/40 ring-2 ring-inset ring-green-400/80 dark:ring-green-600/80 shadow-sm' 
+                                          ? 'border-green-500 bg-green-100 dark:bg-green-900/40 ring-2 ring-inset ring-green-400/80 dark:ring-green-600/80 shadow-xs' 
                                           : 'border-gray-300 dark:border-gray-600 hover:border-indigo-400 dark:hover:border-indigo-500 bg-white dark:bg-gray-800'
                                         }
                                         ${votando === pregunta.id ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
@@ -2360,7 +2356,7 @@ export default function VotacionPublicaPage() {
                                           }}
                                         />
                                         <div className="min-w-0 flex-1 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                                          <span className="text-sm font-medium text-gray-900 dark:text-white break-words text-left">
+                                          <span className="text-sm font-medium text-gray-900 dark:text-white wrap-break-word text-left">
                                             {opcion.texto}
                                           </span>
                                           {esVotoActual && (
@@ -2450,7 +2446,7 @@ export default function VotacionPublicaPage() {
                     const stats = estadisticas[pregunta.id]
                     if (!stats) {
                       return (
-                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm px-4 py-3">
+                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs px-4 py-3">
                           <p className="font-semibold text-gray-900 dark:text-white text-sm">
                             P{index + 1}: {pregunta.texto_pregunta}
                           </p>
@@ -2468,7 +2464,7 @@ export default function VotacionPublicaPage() {
                     const resultados = stats.resultados ?? []
                     const algunaAprobada = evaluarResultados(resultados, tipoVot, umbral).aprobado
                     return (
-                      <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                      <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
                         <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-sm truncate max-w-[65%]">
                             P{index + 1}: {pregunta.texto_pregunta}
@@ -2603,7 +2599,7 @@ export default function VotacionPublicaPage() {
                       const stats = estadisticasCerradas[pregunta.id]
                       const misVotos = votosHistorico.filter(v => v.pregunta_id === pregunta.id)
                       return (
-                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
                           <div className="px-4 py-3 bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 flex flex-wrap items-center justify-between gap-2">
                             <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm truncate max-w-[70%]">
                               P{index + 1}: {pregunta.texto_pregunta}
@@ -2683,7 +2679,7 @@ export default function VotacionPublicaPage() {
           {/* ── TAB: PODERES (delegación y solicitudes) ── */}
           {tabActivo === 'poderes' && (
             <div className="space-y-4">
-              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs">
                 <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   Poderes y delegación
@@ -2699,7 +2695,7 @@ export default function VotacionPublicaPage() {
               </div>
 
               {unidades.length > 0 && (
-                <div className="bg-white dark:bg-gray-800 rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 p-4 shadow-sm space-y-3">
+                <div className="bg-white dark:bg-gray-800 rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 p-4 shadow-xs space-y-3">
                   <h3 className="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
                     <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                     Registrar poder que te otorgaron
@@ -2781,7 +2777,7 @@ export default function VotacionPublicaPage() {
                         type="button"
                         onClick={() => void enviarDeclaracionPoder()}
                         disabled={enviandoPoderPendiente || !poderOtorganteId}
-                        className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm shadow-sm"
+                        className="w-full bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm shadow-xs"
                       >
                         {enviandoPoderPendiente ? (
                           <span className="flex items-center justify-center gap-2">
@@ -2867,10 +2863,10 @@ export default function VotacionPublicaPage() {
           {tabActivo === 'misdatos' && (
             <div className="space-y-4">
               {/* Header usuario */}
-              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 bg-gradient-to-r from-green-600 to-emerald-600 rounded-full flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 bg-linear-to-r from-green-600 to-emerald-600 rounded-full flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0">
@@ -2891,7 +2887,7 @@ export default function VotacionPublicaPage() {
               </div>
 
               {/* Unidades */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-800">
+              <div className="bg-linear-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-800">
                 <h3 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center text-sm">
                   <Users className="w-4 h-4 mr-2 text-green-600 dark:text-green-400" />
                   Estás votando por:
@@ -3067,7 +3063,7 @@ export default function VotacionPublicaPage() {
                       return (
                         <div key={pregunta.id} className="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                           {/* Header */}
-                          <div className="bg-gradient-to-r from-gray-600 to-gray-700 p-4">
+                          <div className="bg-linear-to-r from-gray-600 to-gray-700 p-4">
                             <div className="flex items-center gap-2 mb-2">
                               <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-bold">
                                 Pregunta {index + 1}

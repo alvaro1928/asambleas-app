@@ -269,7 +269,7 @@ export default function SuperAdminTransaccionesPage() {
         </div>
 
         {/* Filtros */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <Filter className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             Filtros
@@ -399,7 +399,7 @@ export default function SuperAdminTransaccionesPage() {
                         type="checkbox"
                         checked={transacciones.length > 0 && selectedIds.size === transacciones.length}
                         onChange={selectAll}
-                        className="rounded border-gray-300 dark:border-gray-600"
+                        className="rounded-sm border-gray-300 dark:border-gray-600"
                         title="Seleccionar todas"
                       />
                     </th>
@@ -418,7 +418,7 @@ export default function SuperAdminTransaccionesPage() {
                           type="checkbox"
                           checked={selectedIds.has(t.id)}
                           onChange={() => toggleSelect(t.id)}
-                          className="rounded border-gray-300 dark:border-gray-600"
+                          className="rounded-sm border-gray-300 dark:border-gray-600"
                           title="Seleccionar para exportar"
                         />
                       </td>

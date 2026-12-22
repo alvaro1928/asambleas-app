@@ -284,7 +284,7 @@ export default function RegistrarPoderPublicoPage() {
 
   if (step === 'validando') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4" />
           <p className="text-gray-600 dark:text-gray-400">Validando código…</p>
@@ -295,7 +295,7 @@ export default function RegistrarPoderPublicoPage() {
 
   if (step === 'error') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700">
           <AlertTriangle className="w-10 h-10 text-red-500 mx-auto mb-3" />
           <h1 className="text-xl font-bold text-center text-gray-900 dark:text-white mb-2">No se pudo continuar</h1>
@@ -307,10 +307,10 @@ export default function RegistrarPoderPublicoPage() {
 
   if (step === 'email') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4 overflow-x-hidden">
         <div className="max-w-md w-full min-w-0 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-gray-200 dark:border-gray-700">
           <div className="text-center mb-6 sm:mb-8 min-w-0">
-            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <FileText className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Registro de poderes</h1>
@@ -331,7 +331,7 @@ export default function RegistrarPoderPublicoPage() {
             <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-3">
               <input
                 type="checkbox"
-                className="mt-0.5 rounded border-indigo-400 text-indigo-600"
+                className="mt-0.5 rounded-sm border-indigo-400 text-indigo-600"
                 checked={modoRegistroExterno}
                 onChange={(e) => {
                   const on = e.target.checked
@@ -445,7 +445,7 @@ export default function RegistrarPoderPublicoPage() {
                   ? !cedulaExterna.trim() && !celularExterna.trim()
                   : !email.trim())
               }
-              className="w-full min-w-0 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6"
+              className="w-full min-w-0 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6"
             >
               {loading ? (
                 <>
@@ -467,10 +467,10 @@ export default function RegistrarPoderPublicoPage() {
 
   if (step === 'consentimiento') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4 overflow-x-hidden">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4 overflow-x-hidden">
         <div className="max-w-md w-full min-w-0 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-gray-200 dark:border-gray-700">
           <div className="text-center mb-4 sm:mb-6">
-            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <Vote className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">Tratamiento de datos personales</h1>
@@ -497,9 +497,9 @@ export default function RegistrarPoderPublicoPage() {
               type="checkbox"
               checked={consentimientoAceptado}
               onChange={(e) => setConsentimientoAceptado(e.target.checked)}
-              className="mt-1 shrink-0 rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-600"
+              className="mt-1 shrink-0 rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-600"
             />
-            <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 break-words">
+            <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 wrap-break-word">
               Acepto el tratamiento de mis datos personales conforme a lo indicado y según la Ley 1581 de 2012.
             </span>
           </label>
@@ -507,14 +507,14 @@ export default function RegistrarPoderPublicoPage() {
           {error && (
             <Alert className="mb-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 min-w-0">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-              <AlertDescription className="text-red-800 dark:text-red-200 break-words">{error}</AlertDescription>
+              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">{error}</AlertDescription>
             </Alert>
           )}
 
           <Button
             onClick={() => void handleAceptarConsentimiento()}
             disabled={!consentimientoAceptado || guardandoConsentimiento}
-            className="w-full min-w-0 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6 px-4"
+            className="w-full min-w-0 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6 px-4"
           >
             {guardandoConsentimiento ? (
               <>
@@ -534,7 +534,7 @@ export default function RegistrarPoderPublicoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 py-6 px-4">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 py-6 px-4">
       <div className="max-w-lg mx-auto">
         <div className="text-center mb-4">
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">Registro de poderes</h1>

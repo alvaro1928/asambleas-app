@@ -28,6 +28,10 @@ GRANT ALL ON SCHEMA public TO public;
 3. Pegar y ejecutar **todo** el contenido de `public-schema.sql`
 4. Verificar (ver `MANIFEST.json`): 34 tablas, RLS activo, funciones clave (`is_super_admin`, etc.)
 
+## Después de restaurar
+
+Ejecutar en orden los archivos de `supabase/migrations/`. La restauración y las migraciones se prueban juntas con `supabase/tests/ejecutar.sh`.
+
 ## Regenerar el backup (cuando cambies el esquema)
 
 Opción A — pipeline completo (recomendado):

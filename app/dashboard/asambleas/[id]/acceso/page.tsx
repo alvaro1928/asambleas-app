@@ -958,7 +958,7 @@ export default function AsambleaAccesoPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-[#0B0E14]">
-      <header className="shadow-sm border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0E14]">
+      <header className="shadow-xs border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0E14]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-4">
@@ -1013,7 +1013,7 @@ export default function AsambleaAccesoPage() {
               <div className="flex items-center gap-2 min-w-0">
                 <Link2 className="w-4 h-4 shrink-0 text-slate-400" />
                 <span className="text-sm font-semibold text-slate-200">Enlace de votación</span>
-                <span className="text-xs text-slate-500 truncate max-w-[12rem] sm:max-w-xs" title={urlPublica}>{urlPublica.replace(/^https?:\/\//, '').split('/')[0]}/…</span>
+                <span className="text-xs text-slate-500 truncate max-w-48 sm:max-w-xs" title={urlPublica}>{urlPublica.replace(/^https?:\/\//, '').split('/')[0]}/…</span>
               </div>
               {openEnlace ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
             </button>
@@ -1069,7 +1069,7 @@ export default function AsambleaAccesoPage() {
                   <Button
                     type="button"
                     onClick={() => setShowModalAsistencia(true)}
-                    className="rounded-2xl font-semibold text-sm w-full sm:w-auto min-h-[2.5rem] h-auto py-2 px-4 justify-center bg-slate-700 hover:bg-slate-600 text-white whitespace-normal text-center leading-snug"
+                    className="rounded-2xl font-semibold text-sm w-full sm:w-auto min-h-10 h-auto py-2 px-4 justify-center bg-slate-700 hover:bg-slate-600 text-white whitespace-normal text-center leading-snug"
                   >
                     <CheckCircle2 className="w-4 h-4 mr-1.5" /> Registrar respaldo manual
                   </Button>
@@ -1201,7 +1201,7 @@ export default function AsambleaAccesoPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-[calc(100vh-12rem)] min-h-[480px]">
                 {/* Ya verificaron asistencia */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60">
-                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] flex-shrink-0 bg-emerald-50 dark:bg-emerald-900/20">
+                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0 bg-emerald-50 dark:bg-emerald-900/20">
                     <CardTitle className="text-sm flex items-center gap-1.5 text-emerald-800 dark:text-emerald-200">
                       <UserCheck className="w-4 h-4 text-emerald-600" />
                       Presencia confirmada
@@ -1252,7 +1252,7 @@ export default function AsambleaAccesoPage() {
 
                 {/* Faltan por verificar */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-amber-500/50 border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60">
-                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] flex-shrink-0 bg-amber-50 dark:bg-amber-900/20">
+                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0 bg-amber-50 dark:bg-amber-900/20">
                     <CardTitle className="text-sm flex items-center gap-1.5 text-amber-800 dark:text-amber-200">
                       <UserX className="w-4 h-4" />
                       Pendientes de confirmar
@@ -1300,7 +1300,7 @@ export default function AsambleaAccesoPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-h-[480px]">
                 {/* Pendientes (Faltantes) */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-amber-500/50 border-slate-200 dark:border-white/10 md:row-span-2 bg-white/95 dark:bg-slate-900/60">
-                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] flex-shrink-0 bg-amber-50 dark:bg-amber-900/20">
+                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0 bg-amber-50 dark:bg-amber-900/20">
                     <CardTitle className="text-sm flex items-center gap-1.5 text-amber-800 dark:text-amber-200">
                       <UserX className="w-4 h-4" />
                       Pendientes (Faltantes)
@@ -1346,7 +1346,7 @@ export default function AsambleaAccesoPage() {
 
                 {/* Ya Votaron */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60">
-                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] flex-shrink-0">
+                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0">
                     <CardTitle className="text-sm flex items-center gap-1.5 text-slate-200">
                       <UserCheck className="w-4 h-4 text-emerald-500" />
                       Ya Votaron
@@ -1389,7 +1389,7 @@ export default function AsambleaAccesoPage() {
 
                 {/* Sesión Activa: unidades con ping de quórum activo (ocultable) */}
                 <Card className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60">
-                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] flex-shrink-0 bg-green-50 dark:bg-green-900/20">
+                  <CardHeader className="py-3 px-4 border-b border-[rgba(255,255,255,0.1)] shrink-0 bg-green-50 dark:bg-green-900/20">
                     <div className="flex items-center justify-between gap-2">
                       <CardTitle className="text-sm flex items-center gap-1.5">
                         <Radio className="w-4 h-4 text-green-600" />
@@ -1584,7 +1584,7 @@ export default function AsambleaAccesoPage() {
                   type="checkbox"
                   checked={noVolverMostrarAvisoQuorum}
                   onChange={(e) => setNoVolverMostrarAvisoQuorum(e.target.checked)}
-                  className="rounded border-slate-500 bg-slate-800"
+                  className="rounded-sm border-slate-500 bg-slate-800"
                 />
                 No volver a mostrar este mensaje
               </label>
@@ -1693,7 +1693,7 @@ export default function AsambleaAccesoPage() {
               className="order-1 xl:order-2 w-full shrink-0 xl:w-[min(100%,300px)] xl:sticky xl:top-4 rounded-2xl border border-amber-500/45 bg-slate-900/80 flex flex-col overflow-hidden max-h-[min(42vh,380px)] xl:max-h-[min(calc(95vh-7rem),820px)]"
               aria-label="Unidades pendientes de votar"
             >
-              <div className="py-3 px-4 border-b border-amber-500/25 flex-shrink-0 bg-amber-950/35">
+              <div className="py-3 px-4 border-b border-amber-500/25 shrink-0 bg-amber-950/35">
                 <h3 className="text-sm font-semibold flex items-center gap-1.5 text-amber-100">
                   <UserX className="w-4 h-4 shrink-0" />
                   Pendientes (Faltantes)

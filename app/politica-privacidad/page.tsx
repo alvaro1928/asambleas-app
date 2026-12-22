@@ -18,7 +18,7 @@ export default function PoliticaPrivacidadPage() {
       <a
         href="#contenido-principal"
         className={cn(
-          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
+          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
           landingLegalFocusRing
         )}
       >
@@ -53,7 +53,7 @@ export default function PoliticaPrivacidadPage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_rgba(11,28,48,0.05)] sm:p-10">
+          <div className="rounded-4xl border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_rgba(11,28,48,0.05)] sm:p-10">
             <div className="space-y-8 text-[#464554]">
               <section>
                 <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">

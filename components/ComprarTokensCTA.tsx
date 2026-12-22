@@ -100,7 +100,7 @@ export function ComprarTokensCTA({
         isModal
           ? `space-y-4 ${className}`
           : isBlocked
-            ? `rounded-3xl border-2 border-amber-200 dark:border-amber-800 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 p-6 sm:p-8 ${className}`
+            ? `rounded-3xl border-2 border-amber-200 dark:border-amber-800 bg-linear-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 p-6 sm:p-8 ${className}`
             : isLow
               ? `rounded-3xl border border-amber-200 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-900/20 p-5 ${className}`
               : `rounded-3xl bg-slate-100 dark:bg-slate-800/50 p-4 ${className}`
@@ -115,10 +115,10 @@ export function ComprarTokensCTA({
         <div
           className={
             isBlocked
-              ? 'flex-shrink-0 w-12 h-12 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center'
+              ? 'shrink-0 w-12 h-12 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center'
               : isLow
-                ? 'flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-800/50 flex items-center justify-center'
-                : 'flex-shrink-0 w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center'
+                ? 'shrink-0 w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-800/50 flex items-center justify-center'
+                : 'shrink-0 w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center'
           }
         >
           <Zap
@@ -147,7 +147,7 @@ export function ComprarTokensCTA({
             type="button"
             onClick={handleComprar}
             disabled={loading}
-            className="inline-flex items-center justify-center px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-3xl shadow-md hover:shadow-lg transition-all text-sm"
+            className="inline-flex items-center justify-center px-5 py-2.5 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-3xl shadow-md hover:shadow-lg transition-all text-sm"
           >
             <ShoppingCart className="w-4 h-4 mr-2" />
             {loading ? 'Generando enlace...' : 'Comprar más tokens'}

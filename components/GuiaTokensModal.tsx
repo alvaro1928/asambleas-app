@@ -66,12 +66,12 @@ export function GuiaTokensModal({
         </div>
 
         {showAcceso && ctx && (
-          <div className="px-4 sm:px-5 pb-4 border-b border-white/[0.08]">
-            <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent overflow-hidden">
+          <div className="px-4 sm:px-5 pb-4 border-b border-white/8">
+            <div className="rounded-2xl border border-white/10 bg-linear-to-b from-white/4 to-transparent overflow-hidden">
               {/* Cabecera de sección */}
-              <div className="flex items-center gap-3 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-b border-white/[0.06]">
+              <div className="flex items-center gap-3 px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-b border-white/6">
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06]"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/6"
                   aria-hidden
                 >
                   <LinkIcon className="h-5 w-5" style={{ color: colorPrincipalHex }} />
@@ -84,7 +84,7 @@ export function GuiaTokensModal({
 
               <div className="px-4 py-4 sm:px-5 space-y-4">
                 {ctx.estadoAsamblea === 'borrador' && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-3.5 py-3 flex gap-3">
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3.5 py-3 flex gap-3">
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                     <p className="text-sm text-amber-50/95 leading-relaxed">
                       Primero <strong className="text-amber-100">activa la asamblea</strong> con el botón verde del encabezado. Así podrás generar código y enlace para los residentes.
@@ -132,8 +132,8 @@ export function GuiaTokensModal({
                 )}
 
                 {/* Cobro: tarjeta con rejilla en lugar de lista larga */}
-                <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] overflow-hidden">
-                  <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-indigo-500/15 bg-indigo-500/[0.04]">
+                <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/6 overflow-hidden">
+                  <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-indigo-500/15 bg-indigo-500/4">
                     <Coins className="w-4 h-4 shrink-0 text-indigo-300" aria-hidden />
                     <span className="text-sm font-semibold text-slate-100">Cómo se cobran los créditos (tokens)</span>
                   </div>
@@ -168,10 +168,10 @@ export function GuiaTokensModal({
                           ].map((item) => (
                             <div
                               key={item.k}
-                              className="rounded-lg border border-white/[0.06] bg-black/20 px-3 py-2.5 text-left"
+                              className="rounded-lg border border-white/6 bg-black/20 px-3 py-2.5 text-left"
                             >
                               <span
-                                className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-md text-[10px] font-bold tabular-nums mb-1.5"
+                                className="inline-flex h-5 min-w-5 items-center justify-center rounded-md text-[10px] font-bold tabular-nums mb-1.5"
                                 style={{ backgroundColor: `${colorPrincipalHex}28`, color: colorPrincipalHex }}
                               >
                                 {item.k}
@@ -181,7 +181,7 @@ export function GuiaTokensModal({
                             </div>
                           ))}
                         </div>
-                        <p className="text-xs text-slate-400 mt-3 leading-relaxed border-t border-white/[0.06] pt-3">
+                        <p className="text-xs text-slate-400 mt-3 leading-relaxed border-t border-white/6 pt-3">
                           El código y el enlace no cobran por sí solos. Cerrar el acceso (panel → Desactivar votación) reinicia la privacidad para la próxima apertura.
                         </p>
                       </>
@@ -198,7 +198,7 @@ export function GuiaTokensModal({
             <button
               type="button"
               onClick={() => setVerMasExtras((v) => !v)}
-              className="w-full flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left hover:bg-white/[0.06] transition-colors"
+              className="w-full flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-left hover:bg-white/6 transition-colors"
               aria-expanded={verMasExtras}
             >
               <span className="min-w-0">
@@ -209,7 +209,7 @@ export function GuiaTokensModal({
                   Billetera, funciones de la app, acta y documentos legales
                 </span>
               </span>
-              <span className="shrink-0 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-400">
+              <span className="shrink-0 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-400">
                 {verMasExtras ? <ChevronUp className="w-4 h-4" aria-hidden /> : <ChevronDown className="w-4 h-4" aria-hidden />}
               </span>
             </button>

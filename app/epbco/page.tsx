@@ -21,7 +21,7 @@ export default function EPBCOPage() {
       <a
         href="#contenido-epbco"
         className={cn(
-          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
+          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
           landingLegalFocusRing
         )}
       >
@@ -43,7 +43,7 @@ export default function EPBCOPage() {
           </Link>
 
           <header className="mb-14 text-center">
-            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e3dfff] text-[#2a14b4] shadow-sm">
+            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e3dfff] text-[#2a14b4] shadow-xs">
               <Building2 className="h-8 w-8" aria-hidden />
             </div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2a14b4]">Empresa</p>
@@ -73,7 +73,7 @@ export default function EPBCOPage() {
             </div>
           </section>
 
-          <section className="mb-14 rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:p-8">
+          <section className="mb-14 rounded-4xl border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:p-8">
             <h2 className="mb-4 text-2xl font-bold tracking-tight text-[#0b1c30]">Nuestro producto</h2>
             <p className="mb-6 leading-relaxed text-[#464554]">
               <strong className="font-semibold text-[#0b1c30]">Asambleas App</strong> (VOTA TECH) es nuestra
@@ -99,7 +99,7 @@ export default function EPBCOPage() {
               <a
                 href={`tel:${TEL}`}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 text-[#464554] shadow-sm transition-colors hover:border-[#4338ca]/30 hover:bg-[#f8f9ff] hover:text-[#0b1c30]',
+                  'flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 text-[#464554] shadow-xs transition-colors hover:border-[#4338ca]/30 hover:bg-[#f8f9ff] hover:text-[#0b1c30]',
                   landingLegalFocusRing
                 )}
               >
@@ -109,7 +109,7 @@ export default function EPBCOPage() {
               <a
                 href={`mailto:${EMAIL}`}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 text-[#464554] shadow-sm transition-colors hover:border-[#4338ca]/30 hover:bg-[#f8f9ff] hover:text-[#0b1c30]',
+                  'flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 text-[#464554] shadow-xs transition-colors hover:border-[#4338ca]/30 hover:bg-[#f8f9ff] hover:text-[#0b1c30]',
                   landingLegalFocusRing
                 )}
               >

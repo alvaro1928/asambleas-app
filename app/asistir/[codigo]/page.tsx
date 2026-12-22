@@ -693,7 +693,7 @@ export default function AsistirPage() {
 
   if (step === 'validando') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-indigo-50 to-slate-100 dark:from-gray-900 dark:to-gray-800">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4" />
           <p className="text-gray-600 dark:text-gray-400">Validando acceso...</p>
@@ -704,7 +704,7 @@ export default function AsistirPage() {
 
   if (step === 'error') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-red-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-8 border border-red-200 dark:border-red-800 text-center">
           <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Acceso no válido</h1>
@@ -715,7 +715,7 @@ export default function AsistirPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-indigo-50 to-slate-100 dark:from-gray-900 dark:to-gray-800">
       {/* Modal de ayuda para asistente delegado */}
       <Dialog open={showAyudaDelegado} onOpenChange={setShowAyudaDelegado}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
@@ -758,7 +758,7 @@ export default function AsistirPage() {
       </Dialog>
 
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-b border-gray-200 dark:border-gray-700 shadow-sm">
+      <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-xs">
         <div className="max-w-2xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="min-w-0">
@@ -807,7 +807,7 @@ export default function AsistirPage() {
                   onClick={() => setTab(id)}
                   className={`flex-1 py-2 px-3 text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 ${
                     tab === id
-                      ? 'bg-white dark:bg-gray-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                      ? 'bg-white dark:bg-gray-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -828,7 +828,7 @@ export default function AsistirPage() {
         </div>
 
         {ordenDiaDelegado && ordenDiaDelegado.puntos.length > 0 && (
-          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-800 px-4 py-3 shadow-sm">
+          <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-800 px-4 py-3 shadow-xs">
             {ordenDiaDelegado.punto_actual ? (
               <p className="text-sm text-gray-800 dark:text-gray-100 leading-snug">
                 <span className="font-semibold text-indigo-700 dark:text-indigo-300">
@@ -888,7 +888,7 @@ export default function AsistirPage() {
 
         {/* Cargando preguntas / pestañas (evita mensaje “vacío” mientras llega estado-votacion) */}
         {cargandoPreguntas && tabsDisponibles.length === 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow border border-gray-200 dark:border-gray-700 p-8 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 text-center">
             <span className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-indigo-500 border-t-transparent mb-3" />
             <p className="text-gray-600 dark:text-gray-400 text-sm">Cargando estado de votación…</p>
           </div>
@@ -896,7 +896,7 @@ export default function AsistirPage() {
 
         {/* Sin pestañas disponibles */}
         {!cargandoPreguntas && tabsDisponibles.length === 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow border border-gray-200 dark:border-gray-700 p-6 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 text-center">
             <UserCheck className="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p className="text-gray-600 dark:text-gray-400 text-sm">
               Para registrar asistencia o votos, el administrador debe activar la verificación de asistencia o abrir al menos una pregunta de votación.
@@ -910,7 +910,7 @@ export default function AsistirPage() {
 
         {/* ── TAB ASISTENCIA ── */}
         {mostrarTabAsistencia && tab === 'asistencia' && (
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div className="bg-indigo-600 px-5 py-4">
               <h2 className="text-white font-bold flex items-center gap-2">
                 <UserCheck className="w-5 h-5" />
@@ -928,7 +928,7 @@ export default function AsistirPage() {
                   value={busqAsistencia}
                   onChange={(e) => setBusqAsistencia(e.target.value)}
                   placeholder="Torre+número, solo número, nombre o correo…"
-                  className="w-full pl-9 pr-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:border-indigo-500"
                 />
               </div>
 
@@ -1038,8 +1038,8 @@ export default function AsistirPage() {
 
         {/* ── TAB VOTACIÓN ── */}
         {mostrarTabVotacion && tab === 'votacion' && (
-          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-4">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-5 py-4">
               <h2 className="text-white font-bold flex items-center gap-2">
                 <Vote className="w-5 h-5" />
                 Registrar votos
@@ -1148,7 +1148,7 @@ export default function AsistirPage() {
                             value={busqVotacion}
                             onChange={(e) => setBusqVotacion(e.target.value)}
                             placeholder="Torre+número, solo número, nombre o correo…"
-                            className="w-full pl-9 pr-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+                            className="w-full pl-9 pr-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:border-indigo-500"
                           />
                         </div>
 
@@ -1365,7 +1365,7 @@ export default function AsistirPage() {
         {/* Avance de votaciones (gráfica como en Acceso / Votos) */}
         {avanceVotaciones.length > 0 && (
           <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-4">
+            <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-5 py-4">
               <h2 className="text-white font-bold flex items-center gap-2">
                 <Vote className="w-5 h-5" />
                 Avance de votaciones

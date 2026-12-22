@@ -213,7 +213,7 @@ export function ModalRegistroAsistencia({
         className="max-w-2xl w-[95vw] h-[85vh] sm:h-auto sm:max-h-[90vh] flex flex-col p-0 rounded-3xl border border-[rgba(255,255,255,0.15)] overflow-hidden"
         style={{ backgroundColor: '#0B0E14' }}
       >
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-[rgba(255,255,255,0.08)] flex-shrink-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-[rgba(255,255,255,0.08)] shrink-0">
           <div className="flex items-center justify-between pr-8">
             <DialogTitle className="flex items-center gap-2 text-lg text-slate-100">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
@@ -235,7 +235,7 @@ export function ModalRegistroAsistencia({
           </p>
         </DialogHeader>
 
-        <div className="px-6 py-3 border-b border-[rgba(255,255,255,0.08)] flex-shrink-0 space-y-2">
+        <div className="px-6 py-3 border-b border-[rgba(255,255,255,0.08)] shrink-0 space-y-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
@@ -243,7 +243,7 @@ export function ModalRegistroAsistencia({
               value={busquedaAsistencia}
               onChange={(e) => setBusquedaAsistencia(e.target.value)}
               placeholder="Torre+número, solo número (sin torre), propietario o correo…"
-              className="w-full pl-9 pr-4 py-2 rounded-2xl bg-white/5 border border-[rgba(255,255,255,0.1)] text-slate-200 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-4 py-2 rounded-2xl bg-white/5 border border-[rgba(255,255,255,0.1)] text-slate-200 text-sm placeholder-slate-500 focus:outline-hidden focus:border-indigo-500"
             />
           </div>
           {!cargandoUnidadesAsistencia && unidadesParaAsistencia.length > 0 && (
@@ -295,7 +295,7 @@ export function ModalRegistroAsistencia({
                         checked={checked}
                         disabled={disabled}
                         onChange={() => !disabled && toggleUnidad(u.id)}
-                        className="w-4 h-4 rounded accent-emerald-500 cursor-pointer"
+                        className="w-4 h-4 rounded-sm accent-emerald-500 cursor-pointer"
                       />
                       <div className="flex-1 min-w-0">
                         <span className="text-sm font-medium text-slate-200">
@@ -330,7 +330,7 @@ export function ModalRegistroAsistencia({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-[rgba(255,255,255,0.08)] flex-shrink-0 space-y-2">
+        <div className="px-6 py-4 border-t border-[rgba(255,255,255,0.08)] shrink-0 space-y-2">
           {mensajeAsistencia && (
             <p
               className={`text-xs font-medium px-3 py-2 rounded-xl ${

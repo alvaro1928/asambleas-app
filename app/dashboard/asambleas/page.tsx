@@ -440,9 +440,9 @@ function AsambleasPageContent() {
   const asambleasFiltradas = asambleasPorTab
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 overflow-x-hidden">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 overflow-x-hidden">
       {/* Header — responsive: columna en móvil, fila en desktop */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 overflow-hidden">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Asambleas' }]} className="mb-2" />
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
@@ -486,7 +486,7 @@ function AsambleasPageContent() {
                 <span className="sm:hidden">Pruebas</span>
               </Button>
               <Link href="/dashboard/asambleas/nueva" title="Crear una nueva asamblea para este conjunto" className="shrink-0">
-                <Button size="sm" className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 w-full sm:w-auto" title="Crear una nueva asamblea para este conjunto">
+                <Button size="sm" className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 w-full sm:w-auto" title="Crear una nueva asamblea para este conjunto">
                   <Plus className="w-4 h-4 sm:mr-2 shrink-0" />
                   <span className="hidden sm:inline">Nueva Asamblea</span>
                   <span className="sm:hidden">Nueva</span>
@@ -607,7 +607,7 @@ function AsambleasPageContent() {
             </p>
             {tabOrigen === 'mis' && (
               <Link href="/dashboard/asambleas/nueva" title="Crear tu primera asamblea">
-                <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700" title="Crear tu primera asamblea">
+                <Button className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700" title="Crear tu primera asamblea">
                   <Plus className="w-4 h-4 mr-2" />
                   Nueva Asamblea
                 </Button>
@@ -890,7 +890,7 @@ function AsambleasPageContent() {
                 onChange={(e) => setEditDescripcion(e.target.value)}
                 placeholder="Nota interna o contexto breve"
                 rows={3}
-                className="flex w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl min-h-[80px]"
+                className="flex w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl min-h-[80px]"
               />
             </div>
             <div className="space-y-2">

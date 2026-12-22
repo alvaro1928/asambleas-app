@@ -157,9 +157,9 @@ export default function ConjuntosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -181,7 +181,7 @@ export default function ConjuntosPage() {
             <div className="flex items-center gap-2 shrink-0">
               <AdminThemeToggle />
               <Link href="/dashboard/nuevo-conjunto">
-                <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
+                <Button className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
                   <Building2 className="w-4 h-4 mr-2" />
                   Nuevo Conjunto
                 </Button>
@@ -203,7 +203,7 @@ export default function ConjuntosPage() {
               Crea tu primer conjunto para comenzar a gestionar asambleas
             </p>
             <Link href="/dashboard/nuevo-conjunto">
-              <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
+              <Button className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
                 <Building2 className="w-4 h-4 mr-2" />
                 Registrar Primer Conjunto
               </Button>
@@ -217,10 +217,10 @@ export default function ConjuntosPage() {
                 className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-xl transition-shadow"
               >
                 {/* Header Card */}
-                <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 text-white">
+                <div className="bg-linear-to-r from-indigo-500 to-purple-600 p-6 text-white">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                      <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-xs">
                         <Building2 className="w-6 h-6" />
                       </div>
                       <div>
@@ -242,7 +242,7 @@ export default function ConjuntosPage() {
                   <div className="space-y-3">
                     {conjunto.nit && (
                       <div className="flex items-start space-x-3">
-                        <FileText className="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                        <FileText className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                         <div>
                           <p className="text-xs text-gray-500 dark:text-gray-400">NIT</p>
                           <p className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -254,7 +254,7 @@ export default function ConjuntosPage() {
 
                     {conjunto.address && (
                       <div className="flex items-start space-x-3">
-                        <MapPin className="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                        <MapPin className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                         <div>
                           <p className="text-xs text-gray-500 dark:text-gray-400">Dirección</p>
                           <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -265,7 +265,7 @@ export default function ConjuntosPage() {
                     )}
 
                     <div className="flex items-start space-x-3">
-                      <Home className="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                      <Home className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Unidades</p>
                         <p className="text-sm font-semibold text-gray-900 dark:text-white">

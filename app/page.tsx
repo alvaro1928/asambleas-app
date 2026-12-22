@@ -112,7 +112,7 @@ export default function Home() {
   }, [colorPrincipalHex])
 
   const focusRing =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338ca] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f9ff]'
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4338ca] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f9ff]'
 
   const primarySolid: CSSProperties = { backgroundColor: colorPrincipalHex, color: '#fff' }
 
@@ -124,7 +124,7 @@ export default function Home() {
       <a
         href="#inicio-landing"
         className={cn(
-          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
+          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
           focusRing
         )}
       >
@@ -255,7 +255,7 @@ export default function Home() {
 
             {/* Panel decorativo (sin datos reales ni métricas inventadas) */}
             <div className="relative lg:col-span-5" aria-hidden>
-              <div className="landing-dark-panel-gradient relative z-10 scale-100 rounded-[2rem] border border-white/10 p-6 shadow-2xl lg:scale-105">
+              <div className="landing-dark-panel-gradient relative z-10 scale-100 rounded-4xl border border-white/10 p-6 shadow-2xl lg:scale-105">
                 <div className="mb-8 flex items-center justify-between">
                   <div className="space-y-1">
                     <p className="text-[10px] uppercase tracking-widest text-white/40">Vista del panel</p>
@@ -293,13 +293,13 @@ export default function Home() {
                   </div>
                   <div className="flex gap-4 pt-2">
                     <span className="flex items-center gap-2 text-[9px] text-white/40">
-                      <span className="h-2 w-2 rounded-sm bg-[#4338ca]" /> Opción A
+                      <span className="h-2 w-2 rounded-xs bg-[#4338ca]" /> Opción A
                     </span>
                     <span className="flex items-center gap-2 text-[9px] text-white/40">
-                      <span className="h-2 w-2 rounded-sm bg-[#8f3400]" /> Opción B
+                      <span className="h-2 w-2 rounded-xs bg-[#8f3400]" /> Opción B
                     </span>
                     <span className="flex items-center gap-2 text-[9px] text-white/40">
-                      <span className="h-2 w-2 rounded-sm bg-white/20" /> Abstención
+                      <span className="h-2 w-2 rounded-xs bg-white/20" /> Abstención
                     </span>
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export default function Home() {
         {/* Valor (texto real ya usado en tests) */}
         <section className="px-6 py-10 lg:px-12">
           <div
-            className="mx-auto max-w-7xl rounded-[2rem] px-6 py-8 text-white shadow-xl sm:px-10"
+            className="mx-auto max-w-7xl rounded-4xl px-6 py-8 text-white shadow-xl sm:px-10"
             style={primarySolid}
           >
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
@@ -343,7 +343,7 @@ export default function Home() {
               </h2>
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="flex min-h-[380px] flex-col justify-between rounded-[2rem] bg-white p-10 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:col-span-2">
+              <div className="flex min-h-[380px] flex-col justify-between rounded-4xl bg-white p-10 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:col-span-2">
                 <div className="flex items-start justify-between">
                   <div className="rounded-2xl bg-[#e3dfff] p-4 text-[#2a14b4]">
                     <Vote className="h-8 w-8" aria-hidden />
@@ -362,7 +362,7 @@ export default function Home() {
               </div>
 
               <div
-                className="flex flex-col justify-between overflow-hidden rounded-[2rem] p-10 text-white shadow-xl"
+                className="flex flex-col justify-between overflow-hidden rounded-4xl p-10 text-white shadow-xl"
                 style={primarySolid}
               >
                 <div className="relative z-10">
@@ -381,7 +381,7 @@ export default function Home() {
                 />
               </div>
 
-              <div id="blockchain" className="space-y-6 rounded-[2rem] bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)]">
+              <div id="blockchain" className="space-y-6 rounded-4xl bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)]">
                 <div className="inline-block rounded-xl bg-[#ffdbcd] p-3 text-[#692400]">
                   <Link2 className="h-6 w-6" aria-hidden />
                 </div>
@@ -392,7 +392,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-10 overflow-hidden rounded-[2rem] bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:col-span-2">
+              <div className="flex items-center gap-10 overflow-hidden rounded-4xl bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)] md:col-span-2">
                 <div className="flex-1 space-y-4">
                   <h3 className="text-xl font-bold">Actas y documentos</h3>
                   <p className="text-sm text-[#464554]">

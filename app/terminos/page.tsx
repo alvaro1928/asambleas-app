@@ -66,7 +66,7 @@ export default function TerminosPublicosPage() {
       <a
         href="#contenido-legal"
         className={cn(
-          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
+          'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2.5 focus:text-[#0b1c30] focus:shadow-lg',
           landingLegalFocusRing
         )}
       >
@@ -92,7 +92,7 @@ export default function TerminosPublicosPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
-            <aside className="h-fit rounded-[2rem] border border-slate-200/80 bg-white p-2 shadow-[0_20px_40px_rgba(11,28,48,0.05)]">
+            <aside className="h-fit rounded-4xl border border-slate-200/80 bg-white p-2 shadow-[0_20px_40px_rgba(11,28,48,0.05)]">
               <nav className="space-y-1" aria-label="Seleccionar documento legal">
                 {LEGAL_DOC_ORDER.map((key) => {
                   const doc = docByKey.get(key)
@@ -107,7 +107,7 @@ export default function TerminosPublicosPage() {
                       className={cn(
                         'flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition-colors duration-200',
                         active
-                          ? 'border border-[#4338ca]/25 bg-[#e3dfff] font-semibold text-[#2a14b4] shadow-sm'
+                          ? 'border border-[#4338ca]/25 bg-[#e3dfff] font-semibold text-[#2a14b4] shadow-xs'
                           : 'border border-transparent text-[#464554] hover:bg-[#f8f9ff] hover:text-[#0b1c30]'
                       )}
                     >
@@ -119,7 +119,7 @@ export default function TerminosPublicosPage() {
               </nav>
             </aside>
 
-            <section className="rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_20px_40px_rgba(11,28,48,0.05)] sm:p-7">
+            <section className="rounded-4xl border border-slate-200/80 bg-white p-5 shadow-[0_20px_40px_rgba(11,28,48,0.05)] sm:p-7">
               {!docActiva ? (
                 <div className="text-sm text-[#464554]">No hay contenido legal disponible.</div>
               ) : (

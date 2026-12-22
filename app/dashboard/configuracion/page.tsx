@@ -518,9 +518,9 @@ Tu participacion es importante. 🏠`
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center space-x-4 min-w-0">
@@ -698,7 +698,7 @@ Tu participacion es importante. 🏠`
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Alvaro Contreras"
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -762,7 +762,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
                   minLength={6}
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                 />
               </div>
               <div>
@@ -775,7 +775,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repite la contraseña"
                   minLength={6}
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
                 />
               </div>
               <button
@@ -834,7 +834,7 @@ Tu participacion es importante. 🏠`
                   <select
                     value={selectedConjuntoId || ''}
                     onChange={(e) => setSelectedConjuntoId(e.target.value || null)}
-                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                   >
                     {conjuntosList.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -854,7 +854,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setOrgName(e.target.value)}
                   required
                   placeholder="Conjunto Residencial Los Cedros"
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
@@ -867,7 +867,7 @@ Tu participacion es importante. 🏠`
                   value={orgNit}
                   onChange={(e) => setOrgNit(e.target.value)}
                   placeholder="900.123.456-7"
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
@@ -880,7 +880,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setOrgAddress(e.target.value)}
                   placeholder="Calle 123 # 45-67"
                   rows={2}
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
@@ -893,7 +893,7 @@ Tu participacion es importante. 🏠`
                   value={orgCity}
                   onChange={(e) => setOrgCity(e.target.value)}
                   placeholder="Bogotá"
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
@@ -939,7 +939,7 @@ Tu participacion es importante. 🏠`
                   <select
                     value={selectedConjuntoId || ''}
                     onChange={(e) => setSelectedConjuntoId(e.target.value || null)}
-                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                   >
                     {conjuntosList.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -959,7 +959,7 @@ Tu participacion es importante. 🏠`
                   max={10}
                   value={maxPoderesPorApoderado}
                   onChange={(e) => setMaxPoderesPorApoderado(Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3)))}
-                  className="w-full max-w-xs px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full max-w-xs px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Según Ley 675, típico 2–3. Limita cuántos poderes puede recibir una misma persona.
@@ -970,7 +970,7 @@ Tu participacion es importante. 🏠`
                   type="checkbox"
                   checked={mostrarPoderes}
                   onChange={(e) => setMostrarPoderes(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="w-4 h-4 rounded-sm border-gray-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">Mostrar Gestión de Poderes en la página de asamblea</span>
               </label>
@@ -983,7 +983,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setPlantillaMensajeInvitacion(e.target.value)}
                   placeholder={'Ejemplo:\nVOTACION VIRTUAL ACTIVA\n\nAsamblea: {asamblea}\nFecha: {fecha}\n\nVota aqui:\n{url}\n\nTu participacion es importante.'}
                   rows={6}
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Variables disponibles: <code>{'{asamblea}'}</code>, <code>{'{fecha}'}</code>, <code>{'{url}'}</code>, <code>{'{conjunto}'}</code>. Si lo dejas vacío se usa el mensaje por defecto.
@@ -1002,7 +1002,7 @@ Tu participacion es importante. 🏠`
                   onChange={(e) => setPlantillaAdicionalCorreo(e.target.value)}
                   placeholder="Ej: Únete a la sesión por Teams: https://teams.microsoft.com/...&#10;&#10;O: Enlace a Google Meet: https://meet.google.com/..."
                   rows={4}
-                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Se añadirá al correo que envía el sistema al mandar el enlace de votación. Ideal para incluir enlace a sesión Teams, Google Meet, etc.
@@ -1050,7 +1050,7 @@ Tu participacion es importante. 🏠`
                   <select
                     value={selectedConjuntoId || ''}
                     onChange={(e) => setSelectedConjuntoId(e.target.value || null)}
-                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-violet-500"
                   >
                     {conjuntosList.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1067,7 +1067,7 @@ Tu participacion es importante. 🏠`
                     type="checkbox"
                     checked={mostrarQuorum}
                     onChange={(e) => setMostrarQuorum(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                    className="w-4 h-4 rounded-sm border-gray-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">Verificación de quórum</span>
                 </label>
@@ -1076,7 +1076,7 @@ Tu participacion es importante. 🏠`
                     type="checkbox"
                     checked={mostrarQuorumTarjetas}
                     onChange={(e) => setMostrarQuorumTarjetas(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                    className="w-4 h-4 rounded-sm border-gray-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">Tarjetas de quórum (participación, coeficiente, pendientes, asistencia verificada)</span>
                 </label>
@@ -1085,7 +1085,7 @@ Tu participacion es importante. 🏠`
                     type="checkbox"
                     checked={mostrarQuorumHistorico}
                     onChange={(e) => setMostrarQuorumHistorico(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                    className="w-4 h-4 rounded-sm border-gray-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">Historial de validaciones de quórum</span>
                 </label>
@@ -1094,7 +1094,7 @@ Tu participacion es importante. 🏠`
                     type="checkbox"
                     checked={mostrarDelegado}
                     onChange={(e) => setMostrarDelegado(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                    className="w-4 h-4 rounded-sm border-gray-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">Acceso de asistente delegado</span>
                 </label>
@@ -1103,7 +1103,7 @@ Tu participacion es importante. 🏠`
                     type="checkbox"
                     checked={mostrarCronometro}
                     onChange={(e) => setMostrarCronometro(e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+                    className="w-4 h-4 rounded-sm border-gray-300 text-violet-600 focus:ring-violet-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">Cronómetro de participación</span>
                 </label>
@@ -1118,7 +1118,7 @@ Tu participacion es importante. 🏠`
                   max={180}
                   value={participacionTimerDefaultMinutes}
                   onChange={(e) => setParticipacionTimerDefaultMinutes(Math.max(1, Math.min(180, parseInt(e.target.value, 10) || 5)))}
-                  className="w-full max-w-xs px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full max-w-xs px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-violet-500"
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Valor por defecto (minutos) del cronómetro de participación. Se usa al activar el cronómetro desde Acceso, Asistir o Votar.

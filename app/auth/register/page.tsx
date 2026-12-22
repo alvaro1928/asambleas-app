@@ -137,7 +137,7 @@ export default function RegisterPage() {
         </p>
 
         {/* Honeypot: no visible, no autocomplete */}
-        <div className="absolute -left-[9999px] opacity-0" aria-hidden="true">
+        <div className="absolute left-[-9999px] opacity-0" aria-hidden="true">
           <label htmlFor="website">No completar</label>
           <input
             id="website"
@@ -198,7 +198,7 @@ export default function RegisterPage() {
           />
           {password && (
             <div className="mt-2">
-              <div className="flex gap-1 h-1.5 rounded overflow-hidden bg-gray-700">
+              <div className="flex gap-1 h-1.5 rounded-sm overflow-hidden bg-gray-700">
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
 export const landingLegalFocusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338ca] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f9ff]'
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#4338ca] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8f9ff]'
 
 export type LandingLegalNavHighlight = 'inicio' | 'legal' | 'neutral'
 
@@ -29,7 +29,7 @@ export function LandingLegalNav({ highlight = 'inicio' }: LandingLegalNavProps) 
         Asambleas Online
       </Link>
       <div className="hidden items-center gap-8 md:flex">
-        <a
+        <Link
           href="/#funciones"
           className={cn(
             'text-sm font-medium tracking-tight transition-colors duration-200',
@@ -39,19 +39,19 @@ export function LandingLegalNav({ highlight = 'inicio' }: LandingLegalNavProps) 
           )}
         >
           Plataforma
-        </a>
-        <a
+        </Link>
+        <Link
           href="/#como-funciona"
           className="text-sm font-medium tracking-tight text-slate-600 transition-colors duration-200 hover:text-indigo-600"
         >
           Cómo funciona
-        </a>
-        <a
+        </Link>
+        <Link
           href="/#blockchain"
           className="text-sm font-medium tracking-tight text-slate-600 transition-colors duration-200 hover:text-indigo-600"
         >
           Blockchain
-        </a>
+        </Link>
         <Link
           href="/terminos"
           className={cn(

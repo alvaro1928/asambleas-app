@@ -150,7 +150,7 @@ export default function SuperAdminConjuntosPage() {
                 placeholder="Buscar por nombre..."
                 value={searchConjunto}
                 onChange={(e) => setSearchConjunto(e.target.value)}
-                className="pl-8 pr-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-full sm:w-48 sm:min-w-[12rem]"
+                className="pl-8 pr-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-full sm:w-48 sm:min-w-48"
               />
             </div>
             <Button variant="outline" size="sm" onClick={exportarCSV}>

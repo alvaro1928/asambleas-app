@@ -86,7 +86,7 @@ export default function RestablecerPage() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Nueva contraseña"
           minLength={6}
-          className="w-full p-2 rounded bg-gray-700 border border-gray-600"
+          className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
           required
         />
         <input
@@ -95,14 +95,14 @@ export default function RestablecerPage() {
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Confirmar contraseña"
           minLength={6}
-          className="w-full p-2 rounded bg-gray-700 border border-gray-600"
+          className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
           required
         />
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-amber-600 p-2 rounded font-bold hover:bg-amber-700 disabled:opacity-50"
+          className="w-full bg-amber-600 p-2 rounded-sm font-bold hover:bg-amber-700 disabled:opacity-50"
         >
           {loading ? 'Guardando...' : 'Guardar contraseña'}
         </button>

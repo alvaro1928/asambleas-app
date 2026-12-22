@@ -113,10 +113,10 @@ export default function SuperAdminWhatsAppPage() {
                 role="switch"
                 aria-checked={habilitado}
                 onClick={() => setHabilitado(v => !v)}
-                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${habilitado ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${habilitado ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}`}
               >
                 <span
-                  className={`pointer-events-none block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform ${habilitado ? 'translate-x-6' : 'translate-x-1'}`}
+                  className={`pointer-events-none block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform ${habilitado ? 'translate-x-6' : 'translate-x-1'}`}
                 />
               </button>
             </div>

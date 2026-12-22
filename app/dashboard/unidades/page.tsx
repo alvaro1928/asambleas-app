@@ -497,9 +497,9 @@ function UnidadesPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -564,7 +564,7 @@ function UnidadesPageContent() {
                 </Button>
               )}
               <Link href="/dashboard/unidades/importar">
-                <Button className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
+                <Button className="bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
                   <Upload className="w-4 h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Importar Unidades</span>
                 </Button>
@@ -577,7 +577,7 @@ function UnidadesPageContent() {
       {/* Sticky bar: suma de coeficientes (Ley 675 = 100%) */}
       {unidades.length > 0 && (
         <div
-          className={`sticky top-0 z-10 px-4 py-3 text-center text-sm font-medium shadow-sm ${
+          className={`sticky top-0 z-10 px-4 py-3 text-center text-sm font-medium shadow-xs ${
             coeficientesCorrecto
               ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200 border-b border-green-200 dark:border-green-800'
               : 'bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 border-b border-amber-200 dark:border-amber-800'
@@ -603,7 +603,7 @@ function UnidadesPageContent() {
               Importa tu base de datos de unidades para comenzar
             </p>
             <Link href="/dashboard/unidades/importar">
-              <Button className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
+              <Button className="bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
                 <Upload className="w-4 h-4 mr-2" />
                 Importar Unidades
               </Button>
@@ -666,7 +666,7 @@ function UnidadesPageContent() {
                             checked={unidadesConTelefono.length > 0 && selectedUnidadIds.size >= unidadesConTelefono.length}
                             onChange={toggleSelectAllWhatsApp}
                             title="Seleccionar todas las unidades con teléfono para WhatsApp"
-                            className="rounded border-gray-300 dark:border-gray-600"
+                            className="rounded-sm border-gray-300 dark:border-gray-600"
                           />
                         </TableHead>
                       )}
@@ -690,7 +690,7 @@ function UnidadesPageContent() {
                                 checked={selectedUnidadIds.has(unidad.id)}
                                 onChange={() => toggleUnidadSelection(unidad.id)}
                                 title="Incluir en envío WhatsApp"
-                                className="rounded border-gray-300 dark:border-gray-600"
+                                className="rounded-sm border-gray-300 dark:border-gray-600"
                               />
                             ) : null}
                           </TableCell>
@@ -707,7 +707,7 @@ function UnidadesPageContent() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs capitalize">
+                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs capitalize">
                             {unidad.tipo}
                           </span>
                         </TableCell>
@@ -850,7 +850,7 @@ function UnidadesPageContent() {
               <Button
                 onClick={handleSaveEdit}
                 disabled={saving}
-                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 {saving ? (
                   <>

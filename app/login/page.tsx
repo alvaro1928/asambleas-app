@@ -117,7 +117,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
-              className="w-full p-2 rounded bg-gray-700 border border-gray-600"
+              className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
               required
             />
             <div className="flex gap-2">
@@ -125,7 +125,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setShowForgotPassword(false)}
                 title="Volver al formulario de inicio de sesión"
-                className="flex-1 py-2 rounded border border-gray-500 text-gray-300 hover:bg-gray-700"
+                className="flex-1 py-2 rounded-sm border border-gray-500 text-gray-300 hover:bg-gray-700"
               >
                 Volver
               </button>
@@ -133,7 +133,7 @@ export default function LoginPage() {
             type="submit"
             disabled={loading}
             title="Se enviará un enlace a tu correo para restablecer la contraseña"
-            className="flex-1 py-2 rounded bg-primary font-bold hover:bg-primary-hover disabled:opacity-50"
+            className="flex-1 py-2 rounded-sm bg-primary font-bold hover:bg-primary-hover disabled:opacity-50"
           >
                 {loading ? 'Enviando...' : 'Enviar enlace de recuperación'}
               </button>
@@ -204,11 +204,11 @@ export default function LoginPage() {
               <p className="font-medium text-slate-100">¿Solo vas a votar o a marcar asistencia?</p>
               <p>
                 No hace falta entrar aquí. Usa el enlace que te envió el administrador: la dirección debería contener{' '}
-                <code className="rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
+                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
                   /votar/
                 </code>{' '}
                 o{' '}
-                <code className="rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
+                <code className="rounded-sm bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-slate-200">
                   /asistir/
                 </code>
                 .
@@ -263,7 +263,7 @@ export default function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tu@email.com"
           title="Correo electrónico con el que te registraste"
-          className="w-full p-2 rounded bg-gray-700 border border-gray-600"
+          className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
           required
         />
         
@@ -275,7 +275,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               title="Tu contraseña de la cuenta"
-              className="w-full p-2 rounded bg-gray-700 border border-gray-600"
+              className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
               required
             />
             <button
@@ -293,7 +293,7 @@ export default function LoginPage() {
           type="submit" 
           disabled={loading}
           title={useMagicLink ? 'Se enviará un enlace a tu correo para iniciar sesión' : 'Iniciar sesión con correo y contraseña'}
-          className="w-full bg-indigo-600 p-2 rounded font-bold hover:bg-indigo-700 disabled:opacity-50"
+          className="w-full bg-indigo-600 p-2 rounded-sm font-bold hover:bg-indigo-700 disabled:opacity-50"
         >
           {loading ? 'Procesando...' : useMagicLink ? '📧 Enviar Magic Link' : 'Entrar Ahora'}
         </button>
@@ -309,7 +309,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded font-medium bg-white text-gray-800 hover:bg-gray-100 disabled:opacity-50 border border-gray-300"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-sm font-medium bg-white text-gray-800 hover:bg-gray-100 disabled:opacity-50 border border-gray-300"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

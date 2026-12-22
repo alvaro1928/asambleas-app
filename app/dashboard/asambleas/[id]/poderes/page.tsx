@@ -1042,9 +1042,9 @@ export default function PoderesPage() {
   const gestionHabilitada = asamblea.estado !== 'finalizada'
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -1103,7 +1103,7 @@ export default function PoderesPage() {
               <Button
                 onClick={() => openCreatePoderModal()}
                 disabled={!gestionHabilitada}
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-60"
+                className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-60"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Registrar Poder
@@ -1170,7 +1170,7 @@ export default function PoderesPage() {
                   checked={!!asamblea.registro_poderes_publico}
                   disabled={!gestionHabilitada || guardandoRegistroPublico}
                   onChange={(e) => void toggleRegistroPoderesPublico(e.target.checked)}
-                  className="rounded border-amber-400 text-amber-700 focus:ring-amber-600"
+                  className="rounded-sm border-amber-400 text-amber-700 focus:ring-amber-600"
                 />
                 <span className="text-sm font-medium text-amber-900 dark:text-amber-100">
                   {guardandoRegistroPublico ? 'Guardando…' : 'Destacar / envío masivo'}
@@ -1433,7 +1433,7 @@ export default function PoderesPage() {
               title="Desplazamiento horizontal en la barra inferior de este recuadro"
             >
               <table className="w-full min-w-[960px]">
-                <thead className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 shadow-sm [&_th]:bg-gray-50 dark:[&_th]:bg-gray-700">
+                <thead className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 shadow-xs [&_th]:bg-gray-50 dark:[&_th]:bg-gray-700">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('unidad_otorgante')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
@@ -2000,7 +2000,7 @@ export default function PoderesPage() {
                       id="archivo-poder-input"
                     />
                     <label htmlFor="archivo-poder-input" className="cursor-pointer flex items-start sm:items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
                         <Upload className="w-5 h-5" aria-hidden />
                       </span>
                       {archivoPoder ? (
@@ -2083,7 +2083,7 @@ export default function PoderesPage() {
                       !nombreReceptor.trim() ||
                       (!apoderadoEsTercero && !selectedReceptor))
                 }
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 {savingPoder ? (
                   <>
@@ -2137,7 +2137,7 @@ export default function PoderesPage() {
                 id="archivo-reemplazo-input"
               />
               <label htmlFor="archivo-reemplazo-input" className="cursor-pointer flex items-start sm:items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
                   <Upload className="w-5 h-5" aria-hidden />
                 </span>
                 {archivoReemplazo ? (

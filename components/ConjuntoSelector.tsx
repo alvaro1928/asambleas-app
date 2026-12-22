@@ -113,7 +113,7 @@ export default function ConjuntoSelector({ onConjuntoChange }: ConjuntoSelectorP
   if (loading) {
     return (
       <div className="animate-pulse flex items-center space-x-2 bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2">
-        <div className="w-32 h-4 bg-gray-300 dark:bg-gray-600 rounded"></div>
+        <div className="w-32 h-4 bg-gray-300 dark:bg-gray-600 rounded-sm"></div>
       </div>
     )
   }
@@ -134,7 +134,7 @@ export default function ConjuntoSelector({ onConjuntoChange }: ConjuntoSelectorP
       <button
         ref={buttonRef}
         onClick={toggleDropdown}
-        className="flex items-center space-x-3 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/30 dark:to-purple-900/30 border-2 border-indigo-200 dark:border-indigo-700 rounded-xl px-4 py-2.5 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all shadow-sm hover:shadow-md"
+        className="flex items-center space-x-3 bg-linear-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/30 dark:to-purple-900/30 border-2 border-indigo-200 dark:border-indigo-700 rounded-xl px-4 py-2.5 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all shadow-xs hover:shadow-md"
       >
         <div className="flex items-center space-x-2">
           <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -163,13 +163,13 @@ export default function ConjuntoSelector({ onConjuntoChange }: ConjuntoSelectorP
         <>
           {/* Overlay */}
           <div 
-            className="fixed inset-0 z-[100]" 
+            className="fixed inset-0 z-100" 
             onClick={() => setShowDropdown(false)}
           />
           
           {/* Menu: fixed para evitar clipping por overflow en padres */}
           <div 
-            className="fixed w-72 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-[101]"
+            className="fixed w-72 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-101"
             style={{ top: menuPosition.top, right: menuPosition.right }}
           >
             <div className="p-2 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
@@ -189,7 +189,7 @@ export default function ConjuntoSelector({ onConjuntoChange }: ConjuntoSelectorP
                   }`}
                 >
                   <div className="flex items-start space-x-3">
-                    <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" />
+                    <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-900 dark:text-white truncate">
                         {conjunto.name}
@@ -220,7 +220,7 @@ export default function ConjuntoSelector({ onConjuntoChange }: ConjuntoSelectorP
                       </p>
                     </div>
                     {selectedConjunto.id === conjunto.id && (
-                      <div className="flex-shrink-0">
+                      <div className="shrink-0">
                         <div className="w-2 h-2 bg-indigo-600 rounded-full"></div>
                       </div>
                     )}

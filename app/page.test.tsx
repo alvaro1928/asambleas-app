@@ -17,18 +17,10 @@ describe('Home (landing)', () => {
     expect(links[0]).toHaveAttribute('href', '/login')
   })
 
-  it('muestra las secciones de features', () => {
+  it('muestra las secciones principales', () => {
     render(<Home />)
-    expect(screen.getAllByText(/Quórum y resultados en tiempo real/i).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Actas, certificados de voto y trazabilidad/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Datos por conjunto, consentimiento Ley 1581 y acceso seguro/i)).toBeInTheDocument()
-  })
-
-  it('muestra valor: acta, quórum y blockchain', () => {
-    render(<Home />)
-    expect(
-      screen.getByText(/Quórum, asistencia verificable y acta lista al cierre/i)
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Gobernanza clara para su copropiedad/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /¿Listo para organizar su próxima asamblea?/i })).toBeInTheDocument()
     expect(screen.getAllByText(/blockchain/i).length).toBeGreaterThan(0)
   })
 

@@ -341,10 +341,10 @@ export default function SuperAdminAjustesPage() {
                 aria-checked={actaBlockchainOtsEnabled}
                 disabled={savingBlockchain}
                 onClick={handleToggleBlockchain}
-                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${actaBlockchainOtsEnabled ? 'bg-emerald-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${actaBlockchainOtsEnabled ? 'bg-emerald-600' : 'bg-gray-300 dark:bg-gray-600'}`}
               >
                 <span
-                  className={`pointer-events-none block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform ${actaBlockchainOtsEnabled ? 'translate-x-6' : 'translate-x-1'}`}
+                  className={`pointer-events-none block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition-transform ${actaBlockchainOtsEnabled ? 'translate-x-6' : 'translate-x-1'}`}
                 />
               </button>
             </div>
@@ -393,7 +393,7 @@ export default function SuperAdminAjustesPage() {
                   id="smtpSecure"
                   checked={smtpSecure}
                   onChange={(e) => setSmtpSecure(e.target.checked)}
-                  className="rounded border-gray-300 dark:border-gray-600"
+                  className="rounded-sm border-gray-300 dark:border-gray-600"
                 />
                 <label htmlFor="smtpSecure" className="text-sm text-gray-700 dark:text-gray-300">Conexión segura (SSL)</label>
               </div>

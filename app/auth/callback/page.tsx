@@ -134,7 +134,7 @@ export default function CallbackPage() {
           <p className="text-red-300 mb-4">{error}</p>
           <button
             onClick={() => window.location.href = '/login'}
-            className="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700"
+            className="bg-indigo-600 px-4 py-2 rounded-sm hover:bg-indigo-700"
           >
             Volver al Login
           </button>

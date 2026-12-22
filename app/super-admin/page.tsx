@@ -85,7 +85,7 @@ export default function SuperAdminPage() {
           Resumen
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 shrink-0">
                 <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -97,7 +97,7 @@ export default function SuperAdminPage() {
             </div>
           </div>
           {estadoSistema != null && (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 shrink-0">
                   <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -111,7 +111,7 @@ export default function SuperAdminPage() {
             </div>
           )}
           {resumen != null && (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 shrink-0">
                   <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -125,7 +125,7 @@ export default function SuperAdminPage() {
           )}
           {estadoSistema != null && (
             <>
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 shrink-0">
                     <Coins className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -137,7 +137,7 @@ export default function SuperAdminPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30 shrink-0">
                     <Gift className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -152,7 +152,7 @@ export default function SuperAdminPage() {
             </>
           )}
           {resumen != null && (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 shrink-0">
                   <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />

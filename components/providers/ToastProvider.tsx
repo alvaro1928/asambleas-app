@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ success, error, info }}>
       {children}
       <div
-        className="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+        className="fixed top-4 right-4 z-100 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
         aria-live="polite"
         aria-label="Notificaciones"
       >
@@ -105,11 +105,11 @@ function Toast({ item, onClose }: { item: ToastItem; onClose: () => void }) {
       role="status"
     >
       {icons[item.type]}
-      <p className="flex-1 text-sm font-medium leading-snug break-words">{item.message}</p>
+      <p className="flex-1 text-sm font-medium leading-snug wrap-break-word">{item.message}</p>
       <button
         type="button"
         onClick={onClose}
-        className="shrink-0 rounded-md p-1 hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-offset-1"
+        className="shrink-0 rounded-md p-1 hover:opacity-80 focus:outline-hidden focus:ring-2 focus:ring-offset-1"
         aria-label="Cerrar notificación"
       >
         <X className="w-4 h-4" />

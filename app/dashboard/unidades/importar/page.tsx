@@ -374,9 +374,9 @@ export default function ImportarUnidadesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col space-y-4 lg:flex-row lg:items-center lg:justify-between lg:space-y-0">
             <div className="flex items-center space-x-4">
@@ -538,7 +538,7 @@ export default function ImportarUnidadesPage() {
                 <Info className="h-4 w-4" />
                 <AlertTitle>Columnas Requeridas</AlertTitle>
                 <AlertDescription>
-                  <div className="mt-3 bg-gray-50 dark:bg-gray-900 rounded p-3 font-mono text-xs overflow-x-auto">
+                  <div className="mt-3 bg-gray-50 dark:bg-gray-900 rounded-sm p-3 font-mono text-xs overflow-x-auto">
                     <div className="grid grid-cols-7 gap-3 font-bold mb-2 min-w-max">
                       <div>torre</div>
                       <div>numero</div>
@@ -600,7 +600,7 @@ export default function ImportarUnidadesPage() {
 
               {/* Estadísticas */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
+                <div className="bg-linear-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Unidades</p>
@@ -614,8 +614,8 @@ export default function ImportarUnidadesPage() {
 
                 <div className={`rounded-xl p-6 border ${
                   coeficientesCorrecto
-                    ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
-                    : 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800'
+                    ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
+                    : 'bg-linear-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800'
                 }`}>
                   <div className="flex items-center justify-between">
                     <div>
@@ -644,8 +644,8 @@ export default function ImportarUnidadesPage() {
 
                 <div className={`rounded-xl p-6 border ${
                   coeficientesCorrecto
-                    ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
-                    : 'bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200 dark:border-yellow-800'
+                    ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
+                    : 'bg-linear-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200 dark:border-yellow-800'
                 }`}>
                   <div className="flex items-center justify-between">
                     <div>
@@ -719,7 +719,7 @@ export default function ImportarUnidadesPage() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs">
+                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs">
                             {unidad.tipo}
                           </span>
                         </TableCell>

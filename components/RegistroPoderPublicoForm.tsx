@@ -185,7 +185,7 @@ export function RegistroPoderPublicoForm({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm">
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-xs">
         <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
           Registrar poder
@@ -202,7 +202,7 @@ export function RegistroPoderPublicoForm({
       </div>
 
       {(unidades.length > 0 || modoRegistroExterno) && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 p-4 shadow-sm space-y-3">
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 p-4 shadow-xs space-y-3">
           <h3 className="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
             <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             Declarar poder recibido
@@ -296,7 +296,7 @@ export function RegistroPoderPublicoForm({
                       <span className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {archivoPoderVotante ? 'Archivo listo para enviar' : 'Toca para subir el documento'}
                       </span>
-                      <span className="block text-xs text-gray-700 dark:text-gray-300 mt-1 break-words">
+                      <span className="block text-xs text-gray-700 dark:text-gray-300 mt-1 wrap-break-word">
                         {archivoPoderVotante
                           ? archivoPoderVotante.name
                           : 'PDF o Word · máximo 2 MB'}
@@ -309,7 +309,7 @@ export function RegistroPoderPublicoForm({
                 type="button"
                 onClick={() => void enviarDeclaracionPoder()}
                 disabled={enviandoPoderPendiente || !poderOtorganteId}
-                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm shadow-sm"
+                className="w-full bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm shadow-xs"
               >
                 {enviandoPoderPendiente ? (
                   <span className="flex items-center justify-center gap-2">

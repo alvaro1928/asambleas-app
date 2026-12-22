@@ -152,7 +152,7 @@ export default function SuperAdminCreditosPage() {
       </div>
 
       {estadoSistema != null && estadoSistema.ranking_gestores.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
             <Coins className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
@@ -184,7 +184,7 @@ export default function SuperAdminCreditosPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Créditos — Gestores</h2>
@@ -200,7 +200,7 @@ export default function SuperAdminCreditosPage() {
                 placeholder="Buscar por email o nombre..."
                 value={searchGestor}
                 onChange={(e) => setSearchGestor(e.target.value)}
-                className="pl-8 pr-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-full sm:w-48 sm:min-w-[12rem]"
+                className="pl-8 pr-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-full sm:w-48 sm:min-w-48"
               />
             </div>
             <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">
@@ -228,7 +228,7 @@ export default function SuperAdminCreditosPage() {
                         <>
                           <p>No hay gestores en la lista.</p>
                           {gestoresHint && (
-                            <p className="text-sm p-2 rounded bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200">{gestoresHint}</p>
+                            <p className="text-sm p-2 rounded-sm bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200">{gestoresHint}</p>
                           )}
                         </>
                       ) : (
@@ -258,7 +258,7 @@ export default function SuperAdminCreditosPage() {
                             placeholder="Ej: 80"
                             value={tokensGestor[g.user_id] ?? ''}
                             onChange={(e) => setTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))}
-                            className="w-24 sm:w-36 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
+                            className="w-24 sm:w-36 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
                           />
                           <Button
                             variant="outline"
@@ -276,7 +276,7 @@ export default function SuperAdminCreditosPage() {
                             placeholder="+ Sumar"
                             value={agregarTokensGestor[g.user_id] ?? ''}
                             onChange={(e) => setAgregarTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))}
-                            className="w-20 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
+                            className="w-20 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
                           />
                           <Button
                             variant="outline"
