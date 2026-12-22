@@ -13,13 +13,14 @@ export type UnidadVotarRow = {
 }
 
 export const normIdent = (v: string) => v.trim().toLowerCase()
-export const normPhone = (v: string) => v.replace(/\D/g, '')
+/** Solo dígitos, sin el indicativo 57 de Colombia (igual que normalizar_telefono en SQL). */
+export const normPhone = (v: string) => v.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '')
 export const normDoc = (v: string) => v.replace(/[^a-z0-9]/gi, '').toLowerCase()
 
 export function emailCoincide(campo: string | null | undefined, emailNorm: string): boolean {
   if (!campo) return false
   return campo
-    .split(/[;,]/)
+    .split(/[;,\s]+/)
     .map((x) => normIdent(x))
     .filter(Boolean)
     .includes(emailNorm)
@@ -50,10 +51,10 @@ export function unidadesPropiasParaIdentificador(
 
   return unidadesRows.filter((u) => {
     if (esEmail) {
-      return emailCoincide(u.email_propietario ?? u.email ?? '', identNorm)
+      return emailCoincide(u.email?.trim() || u.email_propietario, identNorm)
     }
     if (identPhone) {
-      return normPhone(u.telefono_propietario ?? u.telefono ?? '') === identPhone
+      return normPhone(u.telefono?.trim() || u.telefono_propietario || '') === identPhone
     }
     return false
   })

@@ -73,7 +73,6 @@ export default function RegistrarPoderPublicoPage() {
   const [unidades, setUnidades] = useState<UnidadInfoRegistroPoder[]>([])
   const [consentimientoAceptado, setConsentimientoAceptado] = useState(false)
   const [guardandoConsentimiento, setGuardandoConsentimiento] = useState(false)
-  const [clientIp, setClientIp] = useState<string | null>(null)
   /** Apoderado no registrado en la copropiedad: LOPD + solicitud pendiente con nombre propio */
   const [modoRegistroExterno, setModoRegistroExterno] = useState(false)
   /** Solo modo externo: contacto obligatorio (al menos uno) para trazabilidad y acceso al activar el poder */
@@ -230,13 +229,6 @@ export default function RegistrarPoderPublicoPage() {
       } catch {
         /* ignore */
       }
-      try {
-        const res = await fetch('/api/client-info', { credentials: 'include' })
-        const info = await res.json()
-        if (info?.ip) setClientIp(info.ip)
-      } catch {
-        /* ignore */
-      }
 
       const identificador = ident
       const consentRes = await fetch(
@@ -272,7 +264,6 @@ export default function RegistrarPoderPublicoPage() {
         body: JSON.stringify({
           codigo,
           identificador,
-          ip: clientIp ?? undefined,
           contexto: 'registro_poderes',
           registro_externo: modoRegistroExterno,
         }),

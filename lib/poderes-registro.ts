@@ -24,7 +24,7 @@ export function emailContactoUnidad(u: {
   email_propietario?: string | null
   email?: string | null
 }): string {
-  return (u.email_propietario ?? u.email ?? '').trim()
+  return (u.email?.trim() || u.email_propietario || '').trim()
 }
 
 export const MAX_DOC_PODER_BYTES = 2 * 1024 * 1024

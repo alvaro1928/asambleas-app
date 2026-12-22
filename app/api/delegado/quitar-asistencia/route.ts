@@ -42,13 +42,16 @@ export async function POST(request: NextRequest) {
 
     const { data: asamblea } = await admin
       .from('asambleas')
-      .select('id, organization_id, token_delegado')
+      .select('id, organization_id, token_delegado, estado')
       .eq('id', asamblea_id.trim())
       .single()
 
     if (!asamblea) return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     if (!asamblea.token_delegado || asamblea.token_delegado !== token.trim()) {
       return NextResponse.json({ error: 'Token inválido' }, { status: 403 })
+    }
+    if (asamblea.estado === 'finalizada') {
+      return NextResponse.json({ error: 'Esta asamblea ya fue finalizada' }, { status: 409 })
     }
 
     const { data: sesionAbierta } = await admin

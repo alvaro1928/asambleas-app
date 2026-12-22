@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
 import { getDefaultLegalDocs, LEGAL_DOC_ORDER, LEGAL_DOCS_DEFAULT, type LegalDocKey, type LegalDocument } from '@/lib/legal-docs'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 interface LegalRow {
   doc_key: LegalDocKey
@@ -47,7 +48,7 @@ async function buildAuthClient() {
 export async function GET() {
   try {
     const supabase = await buildAuthClient()
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!(await canAccessSuperAdminEmail(supabase, session.user.email))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
 
@@ -73,7 +74,7 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   try {
     const supabase = await buildAuthClient()
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!(await canAccessSuperAdminEmail(supabase, session.user.email))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
 

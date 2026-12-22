@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * GET /api/super-admin/gestores
@@ -27,9 +28,7 @@ export async function GET() {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -341,9 +340,7 @@ export async function PATCH(request: NextRequest) {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })

@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * POST /api/dashboard/eliminar-conjunto
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
@@ -109,11 +110,6 @@ export async function POST(request: NextRequest) {
     }
     await admin.from('asambleas').delete().eq('organization_id', orgId)
 
-    const { data: unidades } = await admin.from('unidades').select('id').eq('organization_id', orgId)
-    const unidadIds = (unidades || []).map((u) => (u as { id: string }).id)
-    if (unidadIds.length > 0) {
-      await admin.from('poderes').delete().in('unidad_id', unidadIds)
-    }
     await admin.from('unidades').delete().eq('organization_id', orgId)
 
     await admin.from('profiles').update({ organization_id: null }).eq('organization_id', orgId)

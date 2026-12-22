@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { logRouteError, publicErrorMessage } from '@/lib/route-errors'
+import { getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 /**
  * POST /api/registrar-asistencia-manual
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
@@ -68,13 +69,6 @@ export async function POST(request: NextRequest) {
       { auth: { persistSession: false } }
     )
 
-    // Obtener organización del admin
-    const { data: profile } = await admin
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', session.user.id)
-      .single()
-
     // Obtener organización y contexto de verificación de la asamblea
     const { data: asamblea } = await admin
       .from('asambleas')
@@ -86,9 +80,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
 
-    // Un super admin (sin organization_id) puede actuar en cualquier asamblea;
-    // un admin normal solo puede actuar en su propia organización.
-    if (profile?.organization_id && asamblea.organization_id !== profile.organization_id) {
+    if (!(await userHasOrgAccess(admin, session.user.id, asamblea.organization_id))) {
       return NextResponse.json({ error: 'Sin permiso para esta asamblea' }, { status: 403 })
     }
 

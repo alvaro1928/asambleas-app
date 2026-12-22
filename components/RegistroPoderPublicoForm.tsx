@@ -69,12 +69,12 @@ export function RegistroPoderPublicoForm({
         fetch('/api/votar/unidades-delegacion', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codigo, ocultar_datos_propietario: true }),
+          body: JSON.stringify({ codigo }),
         }),
         fetch('/api/votar/mis-poderes-pendientes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codigo, identificador: email.trim(), ocultar_datos_personales: true }),
+          body: JSON.stringify({ codigo, identificador: email.trim() }),
         }),
       ])
       const j1 = (await r1.json().catch(() => ({}))) as {

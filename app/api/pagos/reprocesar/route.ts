@@ -2,8 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-import { isSuperAdmin } from '@/lib/super-admin'
-import { registrarTransaccionPago } from '@/lib/super-admin'
+import { acreditarPago } from '@/lib/billetera'
+import { canAccessSuperAdminEmail } from '@/lib/super-admin'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,8 +30,8 @@ export async function POST(request: NextRequest) {
         },
       }
     )
-    const { data: { session } } = await supabaseAuth.auth.getSession()
-    if (!session?.user?.email || !isSuperAdmin(session.user.email)) {
+    const session = await getVerifiedSession(supabaseAuth)
+    if (!session?.user?.email || !(await canAccessSuperAdminEmail(supabaseAuth, session.user.email))) {
       return NextResponse.json({ error: 'Solo super administrador' }, { status: 403 })
     }
 
@@ -68,21 +69,6 @@ export async function POST(request: NextRequest) {
         error: `La transacción no está aprobada en Wompi. Estado: ${status}`,
         status,
       }, { status: 400 })
-    }
-
-    const { data: existingLog } = await supabase
-      .from('pagos_log')
-      .select('id')
-      .eq('wompi_transaction_id', txId)
-      .eq('estado', 'APPROVED')
-      .limit(1)
-      .maybeSingle()
-    if (existingLog) {
-      return NextResponse.json({
-        ok: true,
-        message: 'Ya estaba procesada; no se vuelve a acreditar.',
-        wompi_transaction_id: txId,
-      }, { status: 200 })
     }
 
     let userId: string | null = null
@@ -160,8 +146,6 @@ export async function POST(request: NextRequest) {
     if (perfiles.length === 0) {
       return NextResponse.json({ error: 'Usuario no encontrado en profiles' }, { status: 404 })
     }
-    const allTokens = perfiles.map((p: { tokens_disponibles?: number }) => Math.max(0, Number(p?.tokens_disponibles ?? 0)))
-    const tokensActuales = allTokens.length ? Math.max(...allTokens) : 0
     const firstProfile = perfiles[0] as { organization_id?: string }
     let orgIdForLog = firstProfile?.organization_id ?? null
     if (!orgIdForLog) {
@@ -184,41 +168,23 @@ export async function POST(request: NextRequest) {
       orgIdForLog = (orgOwner as { id?: string } | null)?.id ?? null
     }
 
-    // Si el saldo actual ya sugiere que el webhook acreditó (pero no dejó registro), solo insertar en pagos_log
-    const soloRegistrarLog = tokensActuales >= tokensComprados
-    let nuevoSaldo = tokensActuales
-
-    if (!soloRegistrarLog) {
-      nuevoSaldo = tokensActuales + tokensComprados
-      const { error: updateByUser } = await supabase
-        .from('profiles')
-        .update({ tokens_disponibles: nuevoSaldo })
-        .eq('user_id', userId)
-      const { error: updateById } = await supabase
-        .from('profiles')
-        .update({ tokens_disponibles: nuevoSaldo })
-        .eq('id', userId)
-      if (updateByUser || updateById) {
-        return NextResponse.json({ error: 'Error al actualizar tokens', details: (updateByUser ?? updateById)?.message }, { status: 500 })
-      }
-    }
-
-    await registrarTransaccionPago(supabase, {
-      organization_id: orgIdForLog,
-      monto: amountInCents,
-      wompi_transaction_id: txId,
-      estado: 'APPROVED',
-      user_id: userId,
+    // Lo decide pagos_log, no el saldo: antes, quien ya tenía suficientes tokens no recibía los que pagó.
+    const { acreditado, saldo } = await acreditarPago(supabase, {
+      transactionId: txId,
+      userId,
+      montoCentavos: amountInCents,
+      tokens: tokensComprados,
+      organizationId: orgIdForLog,
     })
 
     return NextResponse.json({
       ok: true,
-      message: soloRegistrarLog
-        ? 'Pago ya estaba acreditado; se registró en el historial.'
-        : 'Pago reprocesado; tokens acreditados.',
+      message: acreditado
+        ? 'Pago reprocesado; tokens acreditados.'
+        : 'Ya estaba procesada; no se vuelve a acreditar.',
       user_id: userId,
       tokens_comprados: tokensComprados,
-      tokens_disponibles: nuevoSaldo,
+      tokens_disponibles: saldo,
       wompi_transaction_id: txId,
     })
   } catch (e) {

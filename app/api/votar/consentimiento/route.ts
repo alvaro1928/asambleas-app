@@ -55,16 +55,16 @@ export async function GET(request: NextRequest) {
 
 /**
  * POST /api/votar/consentimiento
- * Body: { codigo, identificador, ip? }
+ * Body: { codigo, identificador }
  * RPC atómica: consentimiento + consumos por umbral + billetera gestor.
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const { codigo, identificador, ip, contexto, registro_externo } = body as {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')
+    const { codigo, identificador, contexto, registro_externo } = body as {
       codigo?: string
       identificador?: string
-      ip?: string
       contexto?: string
       /** Solo registro de poderes: quien no está en censo (apoderado externo) */
       registro_externo?: boolean
@@ -87,13 +87,13 @@ export async function POST(request: NextRequest) {
       ? await admin.rpc('registrar_consentimiento_registro_poderes', {
           p_codigo: codigo.trim().toUpperCase(),
           p_identificador: identificador.trim(),
-          p_ip: typeof ip === 'string' ? ip : null,
+          p_ip: ip || null,
           p_registro_externo: !!registro_externo,
         })
       : await admin.rpc('registrar_consentimiento_y_consumo_sesion', {
           p_codigo: codigo.trim().toUpperCase(),
           p_identificador: identificador.trim(),
-          p_ip: typeof ip === 'string' ? ip : null,
+          p_ip: ip || null,
         })
 
     if (rpcError) {

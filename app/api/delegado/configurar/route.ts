@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
+import { getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 /**
  * POST /api/delegado/configurar  → genera un nuevo token_delegado
@@ -30,18 +31,14 @@ async function getSession(cookieStore: Awaited<ReturnType<typeof cookies>>) {
       },
     }
   )
-  return supabase.auth.getSession()
+  return getVerifiedSession(supabase)
 }
 
 async function verificarPermiso(adminClient: Awaited<ReturnType<typeof getAdminClient>>, userId: string, asambleaId: string) {
-  const [profileRes, asambleaRes] = await Promise.all([
-    adminClient.from('profiles').select('organization_id').eq('id', userId).single(),
-    adminClient.from('asambleas').select('id, organization_id').eq('id', asambleaId).single(),
-  ])
-  const profile = profileRes.data as { organization_id?: string } | null
-  const asamblea = asambleaRes.data as { id: string; organization_id: string } | null
+  const { data } = await adminClient.from('asambleas').select('id, organization_id').eq('id', asambleaId).maybeSingle()
+  const asamblea = data as { id: string; organization_id: string } | null
   if (!asamblea) return { error: 'Asamblea no encontrada', status: 404 }
-  if (profile?.organization_id && asamblea.organization_id !== profile.organization_id) {
+  if (!(await userHasOrgAccess(adminClient, userId, asamblea.organization_id))) {
     return { error: 'Sin permiso para esta asamblea', status: 403 }
   }
   return { ok: true, asamblea }
@@ -50,7 +47,7 @@ async function verificarPermiso(adminClient: Awaited<ReturnType<typeof getAdminC
 export async function POST(request: NextRequest) {
   try {
     const cookieStore = await cookies()
-    const { data: { session } } = await getSession(cookieStore)
+    const session = await getSession(cookieStore)
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
     const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }
@@ -61,7 +58,8 @@ export async function POST(request: NextRequest) {
     if (perm.error) return NextResponse.json({ error: perm.error }, { status: perm.status })
 
     const token = randomUUID()
-    await admin.from('asambleas').update({ token_delegado: token }).eq('id', asamblea_id)
+    const { error } = await admin.from('asambleas').update({ token_delegado: token }).eq('id', asamblea_id)
+    if (error) throw error
 
     return NextResponse.json({ ok: true, token })
   } catch (e) {
@@ -73,7 +71,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const cookieStore = await cookies()
-    const { data: { session } } = await getSession(cookieStore)
+    const session = await getSession(cookieStore)
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
     const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }
@@ -83,7 +81,8 @@ export async function DELETE(request: NextRequest) {
     const perm = await verificarPermiso(admin, session.user.id, asamblea_id)
     if (perm.error) return NextResponse.json({ error: perm.error }, { status: perm.status })
 
-    await admin.from('asambleas').update({ token_delegado: null }).eq('id', asamblea_id)
+    const { error } = await admin.from('asambleas').update({ token_delegado: null }).eq('id', asamblea_id)
+    if (error) throw error
 
     return NextResponse.json({ ok: true })
   } catch (e) {

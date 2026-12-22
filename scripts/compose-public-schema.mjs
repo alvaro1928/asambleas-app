@@ -35,9 +35,44 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 `
 
+/**
+ * Índices UNIQUE que no provienen de un constraint. La captura antigua perdió la palabra
+ * UNIQUE (escribía literalmente "CREATE \\1INDEX"), así que se restituye por nombre.
+ */
+const UNIQUE_INDEXES = ['idx_verif_registro_quorum_pregunta', 'poderes_activo_o_pendiente_otorgante_email']
+
+function repairIndexes(sql) {
+  return sql
+    .replace(/CREATE \\1INDEX/g, 'CREATE INDEX')
+    .split('\n')
+    .map((line) =>
+      UNIQUE_INDEXES.some((n) => line.startsWith(`CREATE INDEX IF NOT EXISTS ${n} `))
+        ? line.replace('CREATE INDEX', 'CREATE UNIQUE INDEX')
+        : line
+    )
+    .join('\n')
+}
+
+/** pg_attrdef guarda las columnas generadas como DEFAULT; una expresión con columnas debe ir como GENERATED. */
+function repairGeneratedColumns(sql) {
+  return sql.replace(
+    /(total_represented_coefficient numeric\(12,6\)) DEFAULT (\(coeficiente_propio \+ coeficiente_delegado\))/,
+    '$1 GENERATED ALWAYS AS $2 STORED'
+  )
+}
+
+/** Las FK exigen que ya exista la PK/UNIQUE de la tabla referenciada: van siempre al final. */
+function foreignKeysLast(sql) {
+  const statements = sql.split(/;\s*\n/).map((s) => s.trim().replace(/;$/, '')).filter(Boolean)
+  const isFk = (s) => /ADD CONSTRAINT[\s\S]*FOREIGN KEY/.test(s)
+  return [...statements.filter((s) => !isFk(s)), ...statements.filter(isFk)].map((s) => `${s};`).join('\n')
+}
+
 async function readPlain(name, fix) {
   let sql = normalizeSql(await readFile(path.join(PLAIN, name), 'utf8'))
-  if (fix === 'indexes') sql = fixIndexSemicolons(sql)
+  if (fix === 'indexes') sql = repairIndexes(fixIndexSemicolons(sql))
+  if (fix === 'tables') sql = repairGeneratedColumns(sql)
+  if (fix === 'constraints') sql = foreignKeysLast(sql)
   if (fix === 'views') sql = fixDoubleSemicolons(sql)
   return sql.trim()
 }
@@ -53,8 +88,8 @@ async function main() {
 
   const sections = [
     ['-- Custom ENUM types', ENUMS_SQL],
-    ['-- Tables (structure only)', await readPlain('tables.sql')],
-    ['-- Primary keys, foreign keys, uniques, checks', await readPlain('constraints.sql')],
+    ['-- Tables (structure only)', await readPlain('tables.sql', 'tables')],
+    ['-- Primary keys, foreign keys, uniques, checks', await readPlain('constraints.sql', 'constraints')],
     ['-- Indexes', await readPlain('indexes.sql', 'indexes')],
     ['-- Functions', functions],
     ['-- Triggers', await readPlain('triggers.sql')],

@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import { calcularQuorumPresencia, recalculateQuorumAndLog } from '@/lib/quorum/quorum-service'
 import { createQuorumSnapshot, type QuorumSnapshotType } from '@/lib/quorum/snapshot-service'
 import { publicErrorMessage, logRouteError } from '@/lib/route-errors'
+import { getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,9 +32,7 @@ export async function POST(request: NextRequest) {
         },
       }
     )
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
@@ -54,12 +53,6 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false },
     })
 
-    const { data: profile } = await admin
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', session.user.id)
-      .single()
-
     const { data: asamblea } = await admin
       .from('asambleas')
       .select('id, organization_id')
@@ -69,7 +62,7 @@ export async function POST(request: NextRequest) {
     if (!asamblea) {
       return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
-    if (profile?.organization_id && asamblea.organization_id !== profile.organization_id) {
+    if (!(await userHasOrgAccess(admin, session.user.id, asamblea.organization_id))) {
       return NextResponse.json({ error: 'Sin permiso para esta asamblea' }, { status: 403 })
     }
 

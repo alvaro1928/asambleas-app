@@ -9,6 +9,7 @@ type ReqBody = {
 }
 
 type EstadisticaRow = {
+  total_unidades?: number | null
   total_votos?: number | string | null
   total_coeficiente?: number | string | null
   coeficiente_total_conjunto?: number | string | null
@@ -78,6 +79,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ stats: {} }, { status: 200, headers: noStoreHeaders })
     }
 
+    let totalUnidades: number | null = null
     const perQuestion = await Promise.all(
       ids.map(async (preguntaId) => {
         const { data, error } = await admin.rpc('calcular_estadisticas_pregunta', {
@@ -87,6 +89,7 @@ export async function POST(request: NextRequest) {
         if (error || !row) {
           return [preguntaId, null] as const
         }
+        totalUnidades = Number(row.total_unidades ?? 0) || 0
         return [
           preguntaId,
           {
@@ -102,7 +105,7 @@ export async function POST(request: NextRequest) {
     )
 
     const stats = Object.fromEntries(perQuestion.filter((entry) => entry[1] !== null))
-    const res = NextResponse.json({ stats }, { status: 200, headers: noStoreHeaders })
+    const res = NextResponse.json({ stats, total_unidades: totalUnidades }, { status: 200, headers: noStoreHeaders })
     res.headers.set('X-Response-Time-Ms', String(Date.now() - startedAt))
     return res
   } catch (error) {

@@ -58,6 +58,7 @@ import { useToast } from '@/components/providers/ToastProvider'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { buildPublicAsistirUrl, buildPublicVotarUrl } from '@/lib/publicVotarUrl'
 import { matchesUnidadBusquedaCompleta } from '@/lib/matchUnidadSearch'
+import { evaluarAprobacion } from '@/lib/resultado-votacion'
 import { shouldUseDemoUnits } from '@/lib/demo-sandbox'
 
 /** URL canónica del sitio para enlaces de votación (WhatsApp, correo, copiar). Ver https://www.asamblea.online */
@@ -3985,13 +3986,16 @@ Tu participacion es importante. 🏠`
                                 ))}
                               </div>
                               {pregunta.umbral_aprobacion != null && estadisticas[pregunta.id]?.length > 0 && (() => {
-                                const maxPct = Math.max(...estadisticas[pregunta.id].map(s =>
-                                  pregunta.tipo_votacion === 'coeficiente' ? s.porcentaje_coeficiente : s.porcentaje_nominal
-                                ))
-                                const aprobado = maxPct >= (pregunta.umbral_aprobacion ?? 0)
+                                const { aprobado, pct, opcion } = evaluarAprobacion(
+                                  estadisticas[pregunta.id].map((s) => ({
+                                    texto: s.texto_opcion,
+                                    pct: pregunta.tipo_votacion === 'coeficiente' ? s.porcentaje_coeficiente : s.porcentaje_nominal,
+                                  })),
+                                  pregunta.umbral_aprobacion ?? 100
+                                )
                                 return (
                                   <div className={`mt-3 py-2 px-3 rounded-lg text-center text-sm font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}>
-                                    Mayoría necesaria ({pregunta.umbral_aprobacion}%) — Resultado: {aprobado ? 'Aprobado' : 'No aprobado'} (máx. {maxPct.toFixed(1)}%)
+                                    Mayoría necesaria ({pregunta.umbral_aprobacion}%) — Resultado: {aprobado ? 'Aprobado' : 'No aprobado'} ({opcion?.texto ?? 'Sin votos'}: {pct.toFixed(1)}%)
                                   </div>
                                 )
                               })()}

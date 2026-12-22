@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 /**
  * Callback OAuth (Google, etc.) en el servidor.
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Crear la respuesta de redirect primero; las cookies se escribirán en esta respuesta
-  const redirectUrl = new URL(next.startsWith('/') ? next : '/dashboard', request.url)
+  const redirectUrl = new URL(safeInternalPath(next), request.url)
   const response = NextResponse.redirect(redirectUrl)
 
   const supabase = createServerClient(

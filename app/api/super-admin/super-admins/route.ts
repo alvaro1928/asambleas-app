@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 function isPrincipalSuperAdmin(email: string | undefined): boolean {
   if (!email) return false
@@ -43,9 +44,7 @@ function createAdminClient() {
 export async function GET() {
   try {
     const supabase = await createAuthClient()
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -77,9 +76,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createAuthClient()
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {
@@ -121,9 +118,7 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const supabase = await createAuthClient()
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {
@@ -162,9 +157,7 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const supabase = await createAuthClient()
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {

@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createHash, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { logRouteError } from '@/lib/route-errors'
+import { acreditarPago } from '@/lib/billetera'
 import { registrarTransaccionPago } from '@/lib/super-admin'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -171,7 +172,7 @@ export async function GET() {
  * Idempotencia: si la transacción ya está en pagos_log como APPROVED, no se vuelve a acreditar.
  * Referencia: REF_<user_id>_<timestamp> o resolución por payment_link_id + sku (pagos_checkout_ref).
  *
- * Respuestas (siempre 200 para que Wompi no reintente):
+ * Respuestas (200 = procesado; 500 = fallo pasajero, Wompi reintenta):
  * - APPROVED: { received: true, user_id, tokens_disponibles, tokens_comprados }
  * - DECLINED/ERROR/PENDING/VOIDED/otros: { received: true, status }. Se registra en pagos_log (sin acreditar tokens).
  */
@@ -180,8 +181,8 @@ export async function POST(request: NextRequest) {
     return await processWompiWebhookPost(request)
   } catch (e) {
     logRouteError('api/pagos/webhook', e)
-    // 200 para que Wompi no reintente en bucle ante fallos internos; el error queda en logs.
-    return NextResponse.json({ received: true, skipped: 'internal_error' }, { status: 200 })
+    // 500 a propósito: Wompi reintenta. Con 200 un fallo pasajero (p. ej. base de datos caída) perdía el pago.
+    return NextResponse.json({ error: 'Error interno' }, { status: 500 })
   }
 }
 
@@ -328,30 +329,9 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       return NextResponse.json({ received: true, skipped: 'user_not_resolved', error: 'Referencia inválida' }, { status: 200 })
     }
 
-    // Idempotencia: no procesar el mismo pago dos veces
-    if (txId) {
-      const { data: existingLog } = await supabase
-        .from('pagos_log')
-        .select('id, estado')
-        .eq('wompi_transaction_id', txId)
-        .eq('estado', 'APPROVED')
-        .limit(1)
-        .maybeSingle()
-      if (existingLog) {
-        const { data: profById } = await supabase
-          .from('profiles')
-          .select('tokens_disponibles')
-          .eq('id', userId)
-          .limit(1)
-          .maybeSingle()
-        const currentTokens = Math.max(0, Number((profById as { tokens_disponibles?: number } | null)?.tokens_disponibles ?? 0))
-        return NextResponse.json({
-          received: true,
-          skipped: 'already_processed',
-          user_id: userId,
-          tokens_disponibles: currentTokens,
-        }, { status: 200 })
-      }
+    if (!txId) {
+      await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Evento aprobado sin id de transacción')
+      return NextResponse.json({ received: true, skipped: 'sin_transaction_id' }, { status: 200 })
     }
 
     const { data: configRow } = await supabase
@@ -447,11 +427,6 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       }
     }
 
-    // Saldo actual = MÁXIMO de todas las filas del usuario (no pisar si ya tiene más en otra fila)
-    const tokensActuales = perfilesGestor.length
-      ? Math.max(...perfilesGestor.map((p) => Math.max(0, Number(p?.tokens_disponibles ?? 0))))
-      : 0
-    const nuevoSaldo = tokensActuales + tokensComprados
     const firstProfile = perfilesGestor[0] as { tokens_disponibles?: number; organization_id?: string } | undefined
     // Cualquier organización del usuario para pagos_log
     let orgIdForLog =
@@ -480,57 +455,22 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       orgIdForLog = (orgOwner as { id?: string } | null)?.id ?? null
     }
 
-    // Billetera única por gestor: actualizar TODAS las filas del usuario (cada conjunto puede tener una fila en profiles)
-    let updatedCount = 0
-    const { data: updatedRows, error: updateError } = await supabase
-      .from('profiles')
-      .update({ tokens_disponibles: nuevoSaldo })
-      .or(`id.eq.${userId},user_id.eq.${userId}`)
-      .select('id')
-    if (!updateError) {
-      updatedCount = Array.isArray(updatedRows) ? updatedRows.length : updatedRows ? 1 : 0
-    } else if (updateError && /user_id|column/i.test(updateError.message)) {
-      const { data: rowsById, error: errById } = await supabase
-        .from('profiles')
-        .update({ tokens_disponibles: nuevoSaldo })
-        .eq('id', userId)
-        .select('id')
-      if (errById) {
-        await logPaymentError(supabase, orgIdForLog, reference, txId, amountInCents, status, errById.message)
-        logRouteError('api/pagos/webhook', errById, { phase: 'update_tokens_by_id' })
-        return NextResponse.json({ error: 'Error al actualizar tokens' }, { status: 500 })
-      }
-      updatedCount = Array.isArray(rowsById) ? rowsById.length : rowsById ? 1 : 0
-    } else {
-      await logPaymentError(supabase, orgIdForLog, reference, txId, amountInCents, status, updateError.message)
-      logRouteError('api/pagos/webhook', updateError, { phase: 'update_tokens' })
-      return NextResponse.json({ error: 'Error al actualizar tokens' }, { status: 500 })
-    }
-    if (updatedCount === 0) {
-      await logPaymentError(supabase, orgIdForLog, reference, txId, amountInCents, status, 'Update tokens: 0 filas afectadas')
-      return NextResponse.json({ error: 'No se pudo actualizar el perfil del usuario' }, { status: 500 })
-    }
-
-    // Registrar en pagos_log (con org si hay; siempre con user_id para que aparezca en Mis pagos)
-    const { error: logError } = await registrarTransaccionPago(supabase, {
-      organization_id: orgIdForLog,
-      monto: amountInCents,
-      wompi_transaction_id: txId,
-      estado: 'APPROVED',
-      user_id: userId,
+    // Si falla, el catch responde 500 y Wompi reintenta: la operación es atómica e idempotente.
+    const { acreditado, saldo } = await acreditarPago(supabase, {
+      transactionId: txId,
+      userId,
+      montoCentavos: amountInCents,
+      tokens: tokensComprados,
+      organizationId: orgIdForLog,
     })
-    if (logError) {
-      console.error('[webhook pagos] No se pudo insertar en pagos_log:', logError.message)
-      if (!orgIdForLog && /null value|not-null|organization_id/i.test(logError.message)) {
-        console.error('[webhook pagos] Causa: organization_id era null y pagos_log lo exige NOT NULL. Ejecuta en Supabase el script supabase/ADD-USER-ID-PAGOS-LOG.sql para permitir NULL y añadir user_id.')
-      }
+    if (!acreditado) {
+      return NextResponse.json({ received: true, skipped: 'already_processed', user_id: userId, tokens_disponibles: saldo })
     }
-
-    console.log('[webhook pagos] Tokens acreditados:', { user_id: userId, tokens_comprados: tokensComprados, nuevo_saldo: nuevoSaldo, txId })
+    console.log('[webhook pagos] Tokens acreditados:', { user_id: userId, tokens_comprados: tokensComprados, nuevo_saldo: saldo, txId })
     return NextResponse.json({
       received: true,
       user_id: userId,
-      tokens_disponibles: nuevoSaldo,
+      tokens_disponibles: saldo,
       tokens_comprados: tokensComprados,
     })
   }

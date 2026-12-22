@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,9 +28,7 @@ export async function GET(request: NextRequest) {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -49,6 +48,12 @@ export async function GET(request: NextRequest) {
     const storagePath = `${baseUrl}/storage/v1/object/public/poderes-docs/`
     if (!url.startsWith(storagePath)) {
       return NextResponse.json({ error: 'URL no permitida' }, { status: 400 })
+    }
+    // Ruta: <asamblea_id>/<poder_id>/doc.ext. RLS solo devuelve la asamblea si es de un conjunto del usuario.
+    const asambleaId = new URL(url).pathname.split('/poderes-docs/')[1]?.split('/')[0] ?? ''
+    const { data: asamblea } = await supabase.from('asambleas').select('id').eq('id', asambleaId).maybeSingle()
+    if (!asamblea) {
+      return NextResponse.json({ error: 'No tienes acceso a este documento' }, { status: 403 })
     }
 
     const res = await fetch(url, { cache: 'no-store' })

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { safeInternalPath } from '@/lib/safe-redirect'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/providers/ToastProvider'
@@ -83,7 +84,7 @@ export default function LoginPage() {
     const base = getCallbackUrl()
     const oauthBase = base.replace(/\/auth\/callback\/?$/, '') + '/auth/callback/oauth'
     const redirectTo = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('redirect') : null
-    const next = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/dashboard'
+    const next = safeInternalPath(redirectTo)
     return `${oauthBase}?next=${encodeURIComponent(next)}`
   }
 

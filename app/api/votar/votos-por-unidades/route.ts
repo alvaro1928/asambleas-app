@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
+import { verifyDelegadoToken } from '@/lib/delegado-verify'
+import { resolverVotante } from '@/lib/votante-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +16,10 @@ const noStoreHeaders = {
 
 type ReqBody = {
   codigo?: string
+  /** Votante: solo ve los votos de sus propias unidades y las que representa. */
+  identificador?: string
+  /** Asistente delegado: ve todas. */
+  token?: string
   preguntaIds?: string[]
   unidadIds?: string[]
 }
@@ -24,7 +30,7 @@ export async function POST(request: NextRequest) {
     const codigoRaw = typeof body.codigo === 'string' ? body.codigo : ''
     const codigo = codigoRaw ? normalizeCodigoAccesoFromUrl(codigoRaw) : ''
     const preguntaIds = Array.isArray(body.preguntaIds) ? body.preguntaIds.filter(Boolean) : []
-    const unidadIds = Array.isArray(body.unidadIds) ? body.unidadIds.filter(Boolean) : []
+    let unidadIds = Array.isArray(body.unidadIds) ? body.unidadIds.filter(Boolean) : []
 
     if (!codigo) {
       return NextResponse.json({ error: 'Falta codigo' }, { status: 400, headers: noStoreHeaders })
@@ -56,6 +62,20 @@ export async function POST(request: NextRequest) {
     }
 
     const asambleaId = codigoData[0].asamblea_id as string
+
+    if (body.token) {
+      const delegado = await verifyDelegadoToken(codigo, body.token)
+      if (!delegado.ok) {
+        return NextResponse.json({ error: delegado.error }, { status: delegado.status, headers: noStoreHeaders })
+      }
+    } else {
+      const identificador = typeof body.identificador === 'string' ? body.identificador.trim() : ''
+      const propias = new Set(
+        identificador ? (await resolverVotante(admin, asambleaId, identificador)).map((u) => u.unidad_id) : []
+      )
+      unidadIds = unidadIds.filter((id) => propias.has(id))
+      if (unidadIds.length === 0) return NextResponse.json({ votos: [] }, { status: 200, headers: noStoreHeaders })
+    }
 
     const { data: preguntasValidas, error: preguntasErr } = await admin
       .from('preguntas')

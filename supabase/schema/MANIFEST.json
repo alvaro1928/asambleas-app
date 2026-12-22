@@ -1,6 +1,6 @@
 {
   "project_ref": "zbfwuabsgnrpizckeump",
-  "generated_at": "2026-06-14T21:29:51.447Z",
+  "generated_at": "2026-12-22T03:37:00.432Z",
   "schema": "public",
   "source": "supabase/schema/.export-chunks/snapshot/plain",
   "counts": {
@@ -18,7 +18,7 @@
       "lines": 3
     },
     "Tables (structure only)": {
-      "chars": 17245,
+      "chars": 17264,
       "lines": 445
     },
     "Primary keys, foreign keys, uniques, checks": {
@@ -26,23 +26,23 @@
       "lines": 250
     },
     "Indexes": {
-      "chars": 18970,
+      "chars": 18668,
       "lines": 158
     },
     "Functions": {
-      "chars": 94939,
+      "chars": 92539,
       "lines": 2831
     },
     "Triggers": {
-      "chars": 1603,
+      "chars": 1593,
       "lines": 11
     },
     "Views": {
-      "chars": 1662,
+      "chars": 1618,
       "lines": 45
     },
     "Row Level Security (enable)": {
-      "chars": 2181,
+      "chars": 2148,
       "lines": 34
     },
     "RLS policies": {
@@ -50,10 +50,10 @@
       "lines": 233
     },
     "Table comments": {
-      "chars": 3241,
+      "chars": 3216,
       "lines": 26
     }
   },
   "file": "supabase/schema/restore/public-schema.sql",
-  "size_bytes": 190477
+  "size_bytes": 187682
 }

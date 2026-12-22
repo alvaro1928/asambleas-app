@@ -5,6 +5,7 @@ import { shouldUseDemoUnits } from '@/lib/demo-sandbox'
 import { getEmailConfig } from '@/lib/dashboard-email'
 import nodemailer from 'nodemailer'
 import { Resend } from 'resend'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * POST /api/dashboard/enviar-enlace-votacion
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
@@ -115,7 +116,8 @@ export async function POST(request: NextRequest) {
     }
     const todosEmailsSet = new Set<string>()
     for (const u of unidades ?? []) {
-      const raw = (u as { email_propietario?: string | null; email?: string | null }).email_propietario ?? (u as { email?: string | null }).email
+      const { email, email_propietario } = u as { email_propietario?: string | null; email?: string | null }
+      const raw = email?.trim() || email_propietario
       for (const e of splitEmails(raw)) todosEmailsSet.add(e)
     }
     const todosEmails = Array.from(todosEmailsSet)

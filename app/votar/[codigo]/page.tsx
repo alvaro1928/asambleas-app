@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { useToast } from '@/components/providers/ToastProvider'
 import { buildPublicVotarUrl } from '@/lib/publicVotarUrl'
+import { evaluarAprobacion } from '@/lib/resultado-votacion'
 import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
 import { FOCUS_REFRESH_MIN_MS, POLL_MS_FLAGS, POLL_MS_HEAVY, shouldSkipFocusRefresh } from '@/lib/votacion-live'
 import type { OrdenDiaPublico } from '@/lib/agenda'
@@ -131,6 +132,14 @@ function pctRelevante(r: { porcentaje_nominal_total?: number; porcentaje_votos_e
     : (r.porcentaje_coeficiente_total ?? r.porcentaje_coeficiente ?? 0)
 }
 
+/** Aprobación según la opción a favor (o la candidatura líder), no según la más votada a secas. */
+function evaluarResultados(resultados: any[], tipo: string, umbral: number) {
+  return evaluarAprobacion(
+    resultados.map((r) => ({ texto: String(r.opcion_texto ?? ''), pct: pctRelevante(r, tipo) })),
+    umbral
+  )
+}
+
 export default function VotacionPublicaPage() {
   const params = useParams()
   const codigo = useMemo(
@@ -161,7 +170,6 @@ export default function VotacionPublicaPage() {
   const [mostrarHistorial, setMostrarHistorial] = useState(false)
   const [descargandoCertificado, setDescargandoCertificado] = useState(false)
   const [showModalCertificado, setShowModalCertificado] = useState(false)
-  const [clientIp, setClientIp] = useState<string | null>(null)
   const [consentimientoAceptado, setConsentimientoAceptado] = useState(false)
   const [guardandoConsentimiento, setGuardandoConsentimiento] = useState(false)
   const [avanceColapsado, setAvanceColapsado] = useState(false)
@@ -313,12 +321,12 @@ export default function VotacionPublicaPage() {
         fetch('/api/votar/unidades-delegacion', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codigo, ocultar_datos_propietario: true }),
+          body: JSON.stringify({ codigo }),
         }),
         fetch('/api/votar/mis-poderes-pendientes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ codigo, identificador: email.trim(), ocultar_datos_personales: true }),
+          body: JSON.stringify({ codigo, identificador: email.trim() }),
         }),
       ])
       const j1 = (await r1.json().catch(() => ({}))) as {
@@ -607,7 +615,6 @@ export default function VotacionPublicaPage() {
 
     try {
       /** Preferir API (service role): no depende de sesión Supabase en el navegador (misma causa que hardening móvil). */
-      let usadoApi = false
       try {
         const res = await fetch('/api/votar/validar-codigo-acceso', {
           method: 'POST',
@@ -622,7 +629,6 @@ export default function VotacionPublicaPage() {
           error?: string
         }
         if (res.ok && json.ok && json.asamblea) {
-          usadoApi = true
           aplicarAsamblea(interpretarFilaRpc(json.asamblea))
           return
         }
@@ -633,35 +639,10 @@ export default function VotacionPublicaPage() {
           return
         }
       } catch {
-        // red: intentar RPC en cliente
+        // error de red: se informa abajo
       }
 
-      if (!usadoApi) {
-        const { data, error } = await supabase.rpc('validar_codigo_acceso', {
-          p_codigo: codigo,
-        })
-
-        if (error) throw error
-
-        if (!data || data.length === 0) {
-          clearStoredSession(codigo)
-          setError(mensajeErrorAmigable('Código de acceso inválido'))
-          setStep('error')
-          return
-        }
-
-        const raw = data[0] as Record<string, unknown>
-        const asambleaData = interpretarFilaRpc(raw)
-
-        if (!asambleaData.acceso_valido) {
-          clearStoredSession(codigo)
-          setError(mensajeErrorAmigable(asambleaData.mensaje || 'Acceso denegado'))
-          setStep('error')
-          return
-        }
-
-        aplicarAsamblea(asambleaData)
-      }
+      throw new Error('No se pudo validar el código. Revisa tu conexión e intenta de nuevo.')
     } catch (error: unknown) {
       console.error('Error validando código:', error)
       const msg = error instanceof Error ? error.message : 'Error al validar el código de acceso'
@@ -690,13 +671,6 @@ export default function VotacionPublicaPage() {
 
       try {
         if (typeof window !== 'undefined') localStorage.setItem(STORAGE_EMAIL_KEY(codigo), email.trim())
-      } catch {
-        // Ignorar
-      }
-      try {
-        const res = await fetch('/api/client-info', { credentials: 'include' })
-        const info = await res.json()
-        if (info?.ip) setClientIp(info.ip)
       } catch {
         // Ignorar
       }
@@ -791,7 +765,6 @@ export default function VotacionPublicaPage() {
         body: JSON.stringify({
           codigo,
           identificador,
-          ip: clientIp ?? undefined,
         }),
       })
       if (!res.ok) {
@@ -1062,48 +1035,19 @@ export default function VotacionPublicaPage() {
     try {
       const unidadesParaUsar = unidadesParam || unidades
 
-      // Cargar preguntas cerradas
-      const { data: preguntasCerradasData, error: preguntasError } = await supabase
-        .from('preguntas')
-        .select('id, texto_pregunta, descripcion, tipo_votacion, estado, umbral_aprobacion')
-        .eq('asamblea_id', asamblea.asamblea_id)
-        .eq('estado', 'cerrada')
-        .eq('is_archived', false)
-        .order('created_at', { ascending: true }) // Orden de la asamblea: Pregunta 1, 2, 3...
-
-      if (preguntasError) throw preguntasError
-
-      if (!preguntasCerradasData || preguntasCerradasData.length === 0) {
+      const res = await fetch('/api/votar/preguntas-cerradas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ codigo }),
+      })
+      if (!res.ok) throw new Error('No se pudo cargar el historial')
+      const { preguntas: cerradas } = (await res.json()) as { preguntas?: Pregunta[] }
+      const preguntasConOpciones: Pregunta[] = cerradas ?? []
+      if (preguntasConOpciones.length === 0) {
         setPreguntasCerradas([])
         return
       }
-
-      const cerradaIds = preguntasCerradasData.map((p: { id: string }) => p.id)
-      const { data: opcionesCerradasData } = await supabase
-        .from('opciones_pregunta')
-        .select('id, pregunta_id, texto_opcion, color, orden')
-        .in('pregunta_id', cerradaIds)
-        .order('orden', { ascending: true })
-
-      const opcionesPorCerrada: Record<string, { id: string; texto: string; color: string }[]> = {}
-      for (const p of preguntasCerradasData) {
-        opcionesPorCerrada[p.id] = []
-      }
-      for (const o of opcionesCerradasData || []) {
-        const pid = (o as { pregunta_id: string }).pregunta_id
-        if (opcionesPorCerrada[pid]) {
-          opcionesPorCerrada[pid].push({
-            id: o.id,
-            texto: o.texto_opcion,
-            color: o.color
-          })
-        }
-      }
-
-      const preguntasConOpciones: Pregunta[] = preguntasCerradasData.map((p: any) => ({
-        ...p,
-        opciones: opcionesPorCerrada[p.id] || []
-      }))
 
       setPreguntasCerradas(preguntasConOpciones)
 
@@ -1116,6 +1060,7 @@ export default function VotacionPublicaPage() {
           cache: 'no-store',
           body: JSON.stringify({
             codigo,
+            identificador: email.trim(),
             preguntaIds: preguntasConOpciones.map((p) => p.id),
             unidadIds,
           }),
@@ -1147,6 +1092,7 @@ export default function VotacionPublicaPage() {
         cache: 'no-store',
         body: JSON.stringify({
           codigo,
+          identificador: email.trim(),
           preguntaIds,
           unidadIds,
         }),
@@ -1167,24 +1113,14 @@ export default function VotacionPublicaPage() {
       cache: 'no-store',
       body: JSON.stringify({ codigo, preguntaIds }),
     })
-    const json = (await res.json().catch(() => ({}))) as { stats?: Record<string, EstadisticasPregunta> }
+    const json = (await res.json().catch(() => ({}))) as { stats?: Record<string, EstadisticasPregunta>; total_unidades?: number }
     if (!res.ok || !json.stats || typeof json.stats !== 'object') return {}
+    if (typeof json.total_unidades === 'number') setTotalUnidadesConjunto(json.total_unidades)
     return json.stats
   }
 
   const cargarEstadisticas = async (preguntaIds: string[]) => {
     try {
-      if (asamblea?.asamblea_id && preguntaIds.length > 0) {
-        const { data: qd } = await supabase.rpc('calcular_quorum_asamblea', {
-          p_asamblea_id: asamblea.asamblea_id,
-        })
-        if (qd?.length) {
-          setTotalUnidadesConjunto(
-            Math.max(0, Number((qd[0] as { total_unidades?: number }).total_unidades))
-          )
-        }
-      }
-
       const estadisticasMap: Record<string, EstadisticasPregunta> = {}
       const statsBatch = await fetchEstadisticasBatch(preguntaIds)
       for (const preguntaId of preguntaIds) {
@@ -1206,17 +1142,6 @@ export default function VotacionPublicaPage() {
 
   const cargarEstadisticasCerradas = async (preguntaIds: string[]) => {
     try {
-      if (asamblea?.asamblea_id && preguntaIds.length > 0) {
-        const { data: qd } = await supabase.rpc('calcular_quorum_asamblea', {
-          p_asamblea_id: asamblea.asamblea_id,
-        })
-        if (qd?.length) {
-          setTotalUnidadesConjunto(
-            Math.max(0, Number((qd[0] as { total_unidades?: number }).total_unidades))
-          )
-        }
-      }
-
       const estadisticasMap: Record<string, EstadisticasPregunta> = {}
       const statsBatch = await fetchEstadisticasBatch(preguntaIds)
       for (const preguntaId of preguntaIds) {
@@ -1265,47 +1190,21 @@ export default function VotacionPublicaPage() {
       const unidad = unidades.find(u => u.id === unidadId)
       if (!unidad) throw new Error('Unidad no encontrada')
 
-      const poderIdVoto = unidad.es_poder ? unidad.poder_id ?? null : null
-
-      let votoRegistrado = false
-      try {
-        const res = await fetch('/api/votar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            pregunta_id: preguntaId,
-            opcion_id: opcionId,
-            unidad_id: unidadId,
-            votante_email: email.toLowerCase().trim(),
-            votante_nombre: unidad.nombre_otorgante || 'Votante',
-            es_poder: unidad.es_poder,
-            poder_id: poderIdVoto,
-          }),
-        })
-        if (res.ok) {
-          votoRegistrado = true
-        } else if (res.status !== 401) {
-          const body = (await res.json().catch(() => ({}))) as { error?: string }
-          throw new Error(body.error || 'No se pudo registrar el voto')
-        }
-      } catch {
-        // fallback controlado abajo
-      }
-
-      if (!votoRegistrado) {
-        const { error } = await supabase.rpc('registrar_voto_con_trazabilidad', {
-          p_pregunta_id: preguntaId,
-          p_unidad_id: unidadId,
-          p_opcion_id: opcionId,
-          p_votante_email: email.toLowerCase().trim(),
-          p_votante_nombre: unidad.nombre_otorgante || 'Votante',
-          p_es_poder: unidad.es_poder,
-          p_poder_id: poderIdVoto,
-          p_ip_address: clientIp || null,
-          p_user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null
-        })
-        if (error) throw error
+      const res = await fetch('/api/votar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          codigo,
+          pregunta_id: preguntaId,
+          opcion_id: opcionId,
+          unidad_id: unidadId,
+          votante_email: email.toLowerCase().trim(),
+          votante_nombre: unidad.nombre_otorgante || 'Votante',
+        }),
+      })
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string }
+        throw new Error(body.error || 'No se pudo registrar el voto')
       }
 
       // Si votó y aún no tenía asistencia verificada, marcarla automáticamente.
@@ -1371,15 +1270,6 @@ export default function VotacionPublicaPage() {
         let a: FlagsAsamblea | null = null
         if (res.ok && json.ok && json.asamblea) {
           a = json.asamblea as FlagsAsamblea
-        } else {
-          const { data } = await supabase
-            .from('asambleas')
-            .select(
-              'verificacion_asistencia_activa, verificacion_pregunta_id, participacion_timer_end_at, participacion_timer_default_minutes, participacion_timer_enabled, session_mode, session_seq'
-            )
-            .eq('id', asamblea.asamblea_id)
-            .single()
-          if (data) a = data as FlagsAsamblea
         }
         if (a) {
           const activa = !!a.verificacion_asistencia_activa
@@ -1499,78 +1389,6 @@ export default function VotacionPublicaPage() {
           yaVerificoRaw?: boolean | null
         })
         return
-      }
-
-      const { data: aData } = await supabase
-        .from('asambleas')
-        .select('verificacion_asistencia_activa, verificacion_pregunta_id')
-        .eq('id', asambleaId)
-        .single()
-
-      if (aData) {
-        const activa = !!(aData as any).verificacion_asistencia_activa
-        const prevActiva = verificacionActivaRef.current
-
-        setVerificacionActiva(activa)
-        if (!primeraLecturaVerificacionRef.current && activa && !prevActiva) setYaVerifico(false)
-        primeraLecturaVerificacionRef.current = false
-        prevVerificacionActivaRef.current = activa
-        verificacionActivaRef.current = activa
-
-        let vData: { total_verificados?: number; coeficiente_verificado?: number; porcentaje_verificado?: number; quorum_alcanzado?: boolean }[] | null = null
-        if (activa) {
-          const vRes = await supabase.rpc('calcular_verificacion_quorum', {
-            p_asamblea_id: asambleaId,
-            p_pregunta_id: null,
-            p_solo_sesion_actual: true,
-          })
-          vData = vRes.data
-        } else {
-          const { data: ultimaSesion } = await supabase
-            .from('verificacion_asamblea_sesiones')
-            .select('total_verificados, coeficiente_verificado, porcentaje_verificado, quorum_alcanzado')
-            .eq('asamblea_id', asambleaId)
-            .is('pregunta_id', null)
-            .not('cierre_at', 'is', null)
-            .order('cierre_at', { ascending: false })
-            .limit(1)
-          if (ultimaSesion?.length) {
-            vData = [{
-              total_verificados: Number(ultimaSesion[0].total_verificados) ?? 0,
-              coeficiente_verificado: Number(ultimaSesion[0].coeficiente_verificado) ?? 0,
-              porcentaje_verificado: Number(ultimaSesion[0].porcentaje_verificado) ?? 0,
-              quorum_alcanzado: !!ultimaSesion[0].quorum_alcanzado,
-            }]
-          }
-        }
-        const yaRes = emailVotante?.trim()
-          ? await supabase.rpc('ya_verifico_asistencia', {
-              p_asamblea_id: asambleaId,
-              p_email: emailVotante.trim(),
-              p_pregunta_id: null,
-            })
-          : { data: null }
-
-        if (vData?.length) {
-          const v = vData[0]
-          setStatsVerificacion({
-            total_verificados: Number(v.total_verificados) || 0,
-            coeficiente_verificado: Number(v.coeficiente_verificado) || 0,
-            porcentaje_verificado: Number(v.porcentaje_verificado) || 0,
-            quorum_alcanzado: !!v.quorum_alcanzado,
-          })
-        } else {
-          setStatsVerificacion(null)
-        }
-
-        const yaVerificoVal = yaRes.data
-        const yaVerificoB = Array.isArray(yaVerificoVal)
-          ? (yaVerificoVal as unknown[])[0] === true
-          : yaVerificoVal === true
-        if (emailVotante) {
-          // Reflejar siempre el estado real del backend para evitar desincronización entre dispositivos/pestañas.
-          setYaVerifico(!!yaVerificoB)
-        }
       }
     } catch {
       // ignorar errores silenciosos de polling
@@ -2648,11 +2466,7 @@ export default function VotacionPublicaPage() {
                     const sinVotarPub = tuPub != null ? Math.max(0, tuPub - tvPub) : null
                     const umbral = pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
                     const resultados = stats.resultados ?? []
-                    const maxPct = resultados.length > 0
-                      ? Math.max(...resultados.map((r: { porcentaje_coeficiente_total?: number; porcentaje_coeficiente?: number; porcentaje_nominal_total?: number; porcentaje_votos_emitidos?: number }) =>
-                          pctRelevante(r, tipoVot)))
-                      : 0
-                    const algunaAprobada = maxPct >= umbral
+                    const algunaAprobada = evaluarResultados(resultados, tipoVot, umbral).aprobado
                     return (
                       <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
                         <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2">
@@ -2754,11 +2568,10 @@ export default function VotacionPublicaPage() {
                             })}
                           </div>
                           {resultados.length > 0 && (() => {
-                            const maxLocal = Math.max(...resultados.map((r) => pctRelevante(r, tipoVot)))
-                            const aprobado = maxLocal >= umbral
+                            const { aprobado, pct, opcion } = evaluarResultados(resultados, tipoVot, umbral)
                             return (
                               <div className={`py-1.5 px-3 rounded-lg text-center text-xs font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}>
-                                {aprobado ? '✓ Aprobado' : '○ Pendiente'} — máx. opción: {maxLocal.toFixed(2)}% (necesita ≥{umbral}%)
+                                {aprobado ? '✓ Aprobado' : '○ Pendiente'} — {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}% (necesita ≥{umbral}%)
                               </div>
                             )
                           })()}
@@ -2843,13 +2656,12 @@ export default function VotacionPublicaPage() {
                                     {(() => {
                                       const tipoVotCerrada2 = stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
                                       const umbralEfectivo = pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
-                                      const maxPct = Math.max(...stats.resultados.map((r: any) => pctRelevante(r, tipoVotCerrada2)))
-                                      const aprobado = maxPct >= umbralEfectivo
+                                      const { aprobado, pct, opcion } = evaluarResultados(stats.resultados, tipoVotCerrada2, umbralEfectivo)
                                       return (
                                         <div className="flex justify-between items-center text-xs">
                                           <span className="text-gray-500 dark:text-gray-400">Umbral: {umbralEfectivo}%</span>
                                           <span className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                            {aprobado ? '✓ Aprobado' : '○ No aprobado'} · líder: {maxPct.toFixed(2)}%
+                                            {aprobado ? '✓ Aprobado' : '○ No aprobado'} · {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}%
                                           </span>
                                         </div>
                                       )
@@ -3350,8 +3162,7 @@ export default function VotacionPublicaPage() {
                                 <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
                                   {(() => {
                                     const umbralEfectivo = pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
-                                    const maxPct = Math.max(...stats.resultados.map((r: any) => pctRelevante(r, tipoVotCerrada)))
-                                    const aprobado = maxPct >= umbralEfectivo
+                                    const { aprobado, pct, opcion } = evaluarResultados(stats.resultados, tipoVotCerrada, umbralEfectivo)
                                     return (
                                       <div className="flex justify-between items-center text-sm">
                                         <span className="text-gray-600 dark:text-gray-400">
@@ -3361,7 +3172,7 @@ export default function VotacionPublicaPage() {
                                           )}
                                         </span>
                                         <span className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                          {aprobado ? '✓ Aprobado' : '○ No aprobado'} — Opción líder: {maxPct.toFixed(2)}% (umbral ≥{umbralEfectivo}%)
+                                          {aprobado ? '✓ Aprobado' : '○ No aprobado'} — {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}% (umbral ≥{umbralEfectivo}%)
                                         </span>
                                       </div>
                                     )

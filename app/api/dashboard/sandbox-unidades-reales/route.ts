@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * PATCH /api/dashboard/sandbox-unidades-reales
@@ -26,9 +27,7 @@ export async function PATCH(request: NextRequest) {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -118,9 +117,7 @@ export async function GET() {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ can_use_real_units_in_demo: false }, { status: 200 })
     }

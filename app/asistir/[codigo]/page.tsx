@@ -422,6 +422,7 @@ export default function AsistirPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               codigo,
+              token,
               preguntaIds: nuevasPreguntas.map((p) => p.id),
               unidadIds: listaUnidades.map((u) => u.id),
             }),

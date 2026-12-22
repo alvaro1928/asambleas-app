@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { createDemoData } from '@/lib/create-demo-data'
+import { getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 /**
  * POST /api/dashboard/crear-asamblea-demo
@@ -26,9 +27,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -66,6 +65,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (!(await userHasOrgAccess(admin, session.user.id, organizationId))) {
+      return NextResponse.json({ error: 'No tienes acceso a este conjunto' }, { status: 403 })
+    }
+
     // Si ya existe una asamblea demo en este conjunto, devolverla para redirigir
     const { data: existingDemo } = await admin
       .from('asambleas')
@@ -86,25 +89,6 @@ export async function POST(request: NextRequest) {
           .eq('id', existingDemo.id)
       }
       return NextResponse.json({ asamblea: existingDemo })
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('user_id', session.user.id)
-      .eq('organization_id', organizationId)
-      .maybeSingle()
-
-    if (!profile) {
-      const { data: byId } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('id', session.user.id)
-        .eq('organization_id', organizationId)
-        .maybeSingle()
-      if (!byId) {
-        return NextResponse.json({ error: 'No tienes acceso a este conjunto' }, { status: 403 })
-      }
     }
 
     const fechaHora = new Date().toISOString().slice(0, 19).replace('T', ' ')

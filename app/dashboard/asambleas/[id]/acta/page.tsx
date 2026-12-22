@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
+import { evaluarAprobacion } from '@/lib/resultado-votacion'
 
 interface Asamblea {
   id: string
@@ -1391,11 +1392,15 @@ export default function ActaPage({ params }: { params: { id: string } }) {
               const coefTotalConjunto = stats?.coeficiente_total_conjunto ?? 100
               let items: { opcion_texto: string; pct: number; count: number }[] = stats
                 ? (resumenDesdeTabla && pregunta.tipo_votacion === 'coeficiente'
-                    ? Object.entries(resumenDesdeTabla).map(([opcion, { coef, count }]) => ({
-                        opcion_texto: opcion,
-                        pct: coefTotalConjunto > 0 ? Math.min(100, (coef / coefTotalConjunto) * 100) : 0,
-                        count,
-                      }))
+                    ? pregunta.opciones.map((o) => {
+                        // Todas las opciones, también las de 0 votos: si falta «A favor», el resultado se evaluaría con otra.
+                        const { coef, count } = resumenDesdeTabla[o.texto_opcion] ?? { coef: 0, count: 0 }
+                        return {
+                          opcion_texto: o.texto_opcion,
+                          pct: coefTotalConjunto > 0 ? Math.min(100, (coef / coefTotalConjunto) * 100) : 0,
+                          count,
+                        }
+                      })
                     : (stats.resultados || []).map((r: any) => ({
                         opcion_texto: r.opcion_texto,
                         pct: Math.min(100, pctDeResultado(r)),
@@ -1405,10 +1410,10 @@ export default function ActaPage({ params }: { params: { id: string } }) {
               if (items.length === 0 && pregunta.opciones?.length) {
                 items = pregunta.opciones.map((o) => ({ opcion_texto: o.texto_opcion, pct: 0, count: 0 }))
               }
-              // Opción que cuenta para el umbral: la que tenga "a favor" en el texto o, si no hay, la primera (p. ej. "Sí")
-              const opcionAfavor = items.find((i) => i.opcion_texto?.trim().toLowerCase().includes('a favor')) ?? items[0]
-              const pctAfavor = opcionAfavor?.pct ?? 0
-              const aprobado = pregunta.umbral_aprobacion != null && pctAfavor >= pregunta.umbral_aprobacion
+              const { aprobado, pct: pctAfavor, opcion: opcionAfavor } = evaluarAprobacion(
+                items.map((i) => ({ texto: i.opcion_texto, pct: i.pct })),
+                pregunta.umbral_aprobacion ?? 100
+              )
 
               return (
                 <div key={pregunta.id} className="break-inside-avoid">
@@ -1450,7 +1455,7 @@ export default function ActaPage({ params }: { params: { id: string } }) {
                     </table>
                     {pregunta.umbral_aprobacion != null && (
                       <p className="text-sm font-semibold mt-1.5 px-3 py-1.5 border border-gray-300 bg-gray-50 text-gray-800">
-                        {aprobado ? 'APROBADO' : 'NO APROBADO'} — Mayoría requerida: {pregunta.umbral_aprobacion}% · Obtenido: {items.length > 0 ? `${pctAfavor.toFixed(2)}%` : '0%'}
+                        {aprobado ? 'APROBADO' : 'NO APROBADO'} — Mayoría requerida: {pregunta.umbral_aprobacion}% · Obtenido{opcionAfavor ? ` (${opcionAfavor.texto})` : ''}: {pctAfavor.toFixed(2)}%
                       </p>
                     )}
                   </div>

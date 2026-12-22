@@ -2,9 +2,14 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { ajustarTokens } from '@/lib/billetera'
 import { sendWhatsAppTemplate } from '@/lib/metaWhatsapp'
+import { getVerifiedSession } from '@/lib/server-auth'
 
 const DELAY_MS = 300
+
+/** Envío secuencial: un conjunto grande tarda minutos. */
+export const maxDuration = 300
 
 /**
  * POST /api/dashboard/enviar-whatsapp-votacion
@@ -29,7 +34,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getVerifiedSession(supabase)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     }
@@ -129,7 +134,7 @@ export async function POST(request: NextRequest) {
 
     const { data: unidades } = await query
 
-    const conTelefono = (unidades ?? []).filter((u: { telefono?: string | null }) => (u.telefono ?? '').trim().length > 0)
+    const conTelefono = (unidades ?? []).filter((u: { telefono?: string | null }) => (u.telefono ?? '').replace(/\D/g, '').length >= 7)
     if (conTelefono.length === 0) {
       return NextResponse.json(
         { error: unidadIds.length > 0 ? 'Ninguna de las unidades seleccionadas tiene teléfono.' : 'No hay unidades con teléfono en este conjunto.' },
@@ -139,43 +144,18 @@ export async function POST(request: NextRequest) {
 
     const totalCost = conTelefono.length * tokensPorMensaje
 
-    const { data: byUser } = await admin.from('profiles').select('tokens_disponibles').eq('user_id', session.user.id)
-    const { data: byId } = await admin.from('profiles').select('tokens_disponibles').eq('id', session.user.id)
-    const allTokens = [
-      ...(Array.isArray(byUser) ? byUser : byUser ? [byUser] : []),
-      ...(Array.isArray(byId) ? byId : byId ? [byId] : []),
-    ].map((p: { tokens_disponibles?: number }) => Math.max(0, Number(p?.tokens_disponibles ?? 0)))
-    const tokensActuales = allTokens.length ? Math.max(...allTokens) : 0
-
-    if (tokensActuales < totalCost) {
+    // Se reserva el costo antes de enviar y al final se devuelve lo que no salió.
+    const saldoTrasReserva = await ajustarTokens(admin, session.user.id, -totalCost)
+    if (saldoTrasReserva === null) {
       return NextResponse.json(
         {
-          error: `Saldo insuficiente: se necesitan ${totalCost} tokens (${conTelefono.length} mensajes × ${tokensPorMensaje} tokens/mensaje) y tienes ${tokensActuales}.`,
+          error: `Saldo insuficiente: se necesitan ${totalCost} tokens (${conTelefono.length} mensajes × ${tokensPorMensaje} tokens/mensaje).`,
           code: 'SIN_TOKENS',
           costo: totalCost,
-          saldo: tokensActuales,
           mensajes: conTelefono.length,
         },
         { status: 402 }
       )
-    }
-
-    const nuevoSaldo = Math.max(0, tokensActuales - totalCost)
-
-    const { error: updateByUser } = await admin
-      .from('profiles')
-      .update({ tokens_disponibles: nuevoSaldo })
-      .eq('user_id', session.user.id)
-    let updateError = updateByUser
-    if (updateError) {
-      const { error: updateById } = await admin
-        .from('profiles')
-        .update({ tokens_disponibles: nuevoSaldo })
-        .eq('id', session.user.id)
-      updateError = updateById
-    }
-    if (updateError) {
-      return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
     const { data: org } = await admin.from('organizations').select('name').eq('id', orgId).single()
@@ -208,9 +188,9 @@ export async function POST(request: NextRequest) {
     for (let i = 0; i < conTelefono.length; i++) {
       const u = conTelefono[i] as { telefono?: string; nombre_propietario?: string | null }
       const telefono = (u.telefono ?? '').replace(/\D/g, '')
-      if (!telefono) continue
       const to = telefono.length <= 10 ? `57${telefono}` : telefono
 
+      // Un fallo de red en un mensaje no debe cortar el envío ni dejar tokens cobrados sin devolver.
       const result = await sendWhatsAppTemplate(config, {
         to,
         param1: (u.nombre_propietario ?? 'Residente').trim() || 'Residente',
@@ -218,7 +198,7 @@ export async function POST(request: NextRequest) {
         param3: tituloAsamblea,
         param4: fechaStr,
         param5Url: urlVotacion,
-      })
+      }).catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : 'Error de red' }))
 
       if (result.ok) {
         enviados++
@@ -231,24 +211,28 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    try {
-      await admin.from('billing_logs').insert({
+    const tokensUsados = enviados * tokensPorMensaje
+    const devolver = totalCost - tokensUsados
+    const nuevoSaldo =
+      devolver > 0 ? (await ajustarTokens(admin, session.user.id, devolver)) ?? saldoTrasReserva : saldoTrasReserva
+
+    if (tokensUsados > 0) {
+      const { error: logErr } = await admin.from('billing_logs').insert({
         user_id: session.user.id,
         tipo_operacion: 'WhatsApp',
         asamblea_id,
         organization_id: orgId,
-        tokens_usados: totalCost,
+        tokens_usados: tokensUsados,
         saldo_restante: nuevoSaldo,
         metadata: { mensajes: conTelefono.length, enviados, tokens_por_mensaje: tokensPorMensaje },
       })
-    } catch (e) {
-      console.error('billing_logs insert:', e)
+      if (logErr) console.error('billing_logs insert:', logErr.message)
     }
 
     return NextResponse.json({
       enviados,
       total: conTelefono.length,
-      tokens_descontados: totalCost,
+      tokens_descontados: tokensUsados,
       tokens_restantes: nuevoSaldo,
       errores: errores.length > 0 ? errores : undefined,
     })

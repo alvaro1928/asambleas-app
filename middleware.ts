@@ -12,6 +12,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(callbackUrl)
   }
 
+  const esProtegida = pathname.startsWith('/dashboard') || pathname.startsWith('/super-admin')
+  const esLogin = pathname === '/login' || pathname === '/auth/register'
+  const irALogin = () => {
+    const url = new URL('/login', request.url)
+    url.searchParams.set('redirect', pathname)
+    return NextResponse.redirect(url)
+  }
+
+  // Sin cookie de sesión (votantes, landing) no hay nada que comprobar: evita trabajo en cada consulta de /votar.
+  if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) {
+    return esProtegida ? irALogin() : NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -39,23 +52,14 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // 🔥 Refrescar la sesión del usuario
-  const {
-    data: { session },
-  } = await supabase.auth.getSession()
-
-  // ✅ Proteger rutas del dashboard y super-admin
-  if (request.nextUrl.pathname.startsWith('/dashboard') || request.nextUrl.pathname.startsWith('/super-admin')) {
-    if (!session) {
-      const redirectUrl = new URL('/login', request.url)
-      redirectUrl.searchParams.set('redirect', request.nextUrl.pathname)
-      return NextResponse.redirect(redirectUrl)
-    }
-  }
-
-  // ✅ Si está en /login o /auth/register y ya tiene sesión, redirigir al dashboard
-  if ((request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/auth/register') && session) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+  if (esProtegida || esLogin) {
+    // getUser() valida el token con Supabase; getSession() solo lee la cookie, que se puede falsificar.
+    const { data: { user } } = await supabase.auth.getUser()
+    if (esProtegida && !user) return irALogin()
+    if (esLogin && user) return NextResponse.redirect(new URL('/dashboard', request.url))
+  } else {
+    // API y resto: solo renovar la cookie si venció. Cada ruta API comprueba el usuario por su cuenta.
+    await supabase.auth.getSession()
   }
 
   return response

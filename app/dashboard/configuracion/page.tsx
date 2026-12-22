@@ -320,6 +320,7 @@ Tu participacion es importante. 🏠`
         .from('profiles')
         .upsert({
           id: user!.id,
+          user_id: user!.id,
           email: user!.email,
           full_name: fullName,
           updated_at: new Date().toISOString(),
@@ -372,6 +373,7 @@ Tu participacion es importante. 🏠`
         })
         .eq('id', organization.id)
 
+      if (error?.code === '23505') throw new Error(`El NIT ${orgNit} ya está registrado en otro conjunto`)
       if (error) throw error
 
       setMessage('Datos del conjunto actualizados correctamente')

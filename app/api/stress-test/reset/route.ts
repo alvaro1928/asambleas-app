@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const { asamblea_id, secret: bodySecret } = body as { asamblea_id?: string; secret?: string }
 
-    if (bodySecret && bodySecret !== secret) {
+    if (!isDev && bodySecret !== secret) {
       return NextResponse.json({ error: 'Secret inválido' }, { status: 403 })
     }
     if (!asamblea_id || typeof asamblea_id !== 'string') {

@@ -9,11 +9,9 @@ import { identificadorCoincide } from '@/lib/votar-identificador'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const { codigo, identificador, ocultar_datos_personales } = body as {
+    const { codigo, identificador } = body as {
       codigo?: string
       identificador?: string
-      /** Portal público: no devolver emails ni nombres de terceros en la respuesta JSON */
-      ocultar_datos_personales?: boolean
     }
 
     if (!codigo?.trim() || !identificador?.trim()) {
@@ -56,9 +54,8 @@ export async function POST(request: NextRequest) {
       identificadorCoincide((r as { email_receptor?: string }).email_receptor, ident)
     )
 
-    const ocultar = !!ocultar_datos_personales
-    const poderes = ocultar
-      ? filtrados.map((r) => {
+    // Ruta pública: sin correos ni nombres de terceros.
+    const poderes = filtrados.map((r) => {
           const x = r as Record<string, unknown>
           return {
             id: x.id,
@@ -72,7 +69,6 @@ export async function POST(request: NextRequest) {
             coeficiente_delegado: x.coeficiente_delegado,
           }
         })
-      : filtrados
 
     return NextResponse.json({ poderes })
   } catch (e) {

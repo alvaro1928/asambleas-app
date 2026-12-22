@@ -1,6 +1,5 @@
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
 
 const MAX_CERTIFICADOS_POR_HORA = 3
 const VENTANA_HORA_MS = 60 * 60 * 1000
@@ -35,20 +34,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set() {},
-          remove() {},
-        },
-      }
-    )
+    const supabase = getSupabaseAdminClient()
 
     const { data: codigoData, error: codigoError } = await supabase.rpc(
       'validar_codigo_acceso',
@@ -75,13 +61,14 @@ export async function POST(request: NextRequest) {
     const nombreConjunto = asambleaInfo.nombre_conjunto ?? 'Conjunto'
     const fechaAsamblea = asambleaInfo.fecha
       ? new Date(asambleaInfo.fecha).toLocaleDateString('es-CO', {
+          timeZone: 'UTC', // es una fecha sin hora
           year: 'numeric',
           month: 'long',
           day: 'numeric',
         })
       : ''
 
-    const identificador = email.includes('@') ? email.toLowerCase() : email
+    const identificador = email.toLowerCase()
     const { data: votanteData, error: votanteError } = await supabase.rpc(
       'validar_votante_asamblea',
       {
@@ -90,7 +77,7 @@ export async function POST(request: NextRequest) {
       }
     )
 
-    if (votanteError || !votanteData?.length) {
+    if (votanteError || !votanteData?.[0]?.puede_votar) {
       return NextResponse.json(
         { error: 'No tienes permiso para votar en esta asamblea con este correo o teléfono.' },
         { status: 403 }
@@ -118,6 +105,7 @@ export async function POST(request: NextRequest) {
       const fechaEmision = new Date().toLocaleString('es-CO', {
         dateStyle: 'medium',
         timeStyle: 'medium',
+        timeZone: 'America/Bogota',
       })
       const html = buildCertificadoHtml({
         nombreAsamblea,
@@ -184,6 +172,7 @@ export async function POST(request: NextRequest) {
           ? new Date(v.created_at).toLocaleString('es-CO', {
               dateStyle: 'short',
               timeStyle: 'medium',
+              timeZone: 'America/Bogota',
             })
           : '—'
         return {
@@ -197,6 +186,7 @@ export async function POST(request: NextRequest) {
     const fechaEmision = new Date().toLocaleString('es-CO', {
       dateStyle: 'medium',
       timeStyle: 'medium',
+      timeZone: 'America/Bogota',
     })
     const html = buildCertificadoHtml({
       nombreAsamblea,
