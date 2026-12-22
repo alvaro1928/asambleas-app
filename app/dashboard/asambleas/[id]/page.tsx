@@ -2635,7 +2635,7 @@ Tu participacion es importante. 🏠`
               </Link>
 
               {/* 2. Estados: billetera y badges */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600">
                   <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
                   <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{tokensDisponibles} tokens (créditos)</span>

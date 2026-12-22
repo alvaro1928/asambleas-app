@@ -202,8 +202,7 @@ export async function POST(request: NextRequest) {
       const path = `${asambleaId}/${insertedId}/doc${ext}`
       const { error: upErr } = await admin.storage.from('poderes-docs').upload(path, rawArchivo, { upsert: true })
       if (!upErr) {
-        const { data: urlData } = admin.storage.from('poderes-docs').getPublicUrl(path)
-        archivoPoder = urlData.publicUrl
+        archivoPoder = path
         await admin.from('poderes').update({ archivo_poder: archivoPoder }).eq('id', insertedId)
       }
     }

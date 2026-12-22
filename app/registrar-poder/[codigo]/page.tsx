@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RegistroPoderPublicoForm, type UnidadInfoRegistroPoder } from '@/components/RegistroPoderPublicoForm'
 import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
+import { PoderDigitalForm } from '@/components/poderes/PoderDigitalForm'
 import { normDoc, normPhone } from '@/lib/votar-identificador'
 
 /** Apoderado externo: al menos cédula o celular; el identificador de sesión prioriza celular (para ingreso al votar). */
@@ -73,6 +74,8 @@ export default function RegistrarPoderPublicoPage() {
   const [unidades, setUnidades] = useState<UnidadInfoRegistroPoder[]>([])
   const [consentimientoAceptado, setConsentimientoAceptado] = useState(false)
   const [guardandoConsentimiento, setGuardandoConsentimiento] = useState(false)
+  /** 'dar': el propietario firma su poder aquí. 'recibi': el apoderado declara uno que ya tiene. */
+  const [intencion, setIntencion] = useState<'dar' | 'recibi' | null>(null)
   /** Apoderado no registrado en la copropiedad: LOPD + solicitud pendiente con nombre propio */
   const [modoRegistroExterno, setModoRegistroExterno] = useState(false)
   /** Solo modo externo: contacto obligatorio (al menos uno) para trazabilidad y acceso al activar el poder */
@@ -327,7 +330,39 @@ export default function RegistrarPoderPublicoPage() {
             </div>
           )}
 
-          <div className="space-y-4">
+          {!intencion && (
+            <div className="space-y-3">
+              <h2 className="text-center font-semibold text-gray-900 dark:text-white">¿Qué quieres hacer?</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setIntencion('dar')
+                  setModoRegistroExterno(false)
+                }}
+                className="flex w-full items-center justify-between gap-3 rounded-xl bg-indigo-600 p-4 text-left text-white hover:bg-indigo-700"
+              >
+                <span>
+                  <span className="block font-semibold">Dar mi poder</span>
+                  <span className="block text-sm text-indigo-100">No puedo ir y quiero que otra persona vote por mí</span>
+                </span>
+                <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIntencion('recibi')}
+                className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-gray-300 p-4 text-left text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700"
+              >
+                <span>
+                  <span className="block font-semibold">Registrar un poder que me dieron</span>
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">Tengo el documento y voy a votar por alguien</span>
+                </span>
+                <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+          )}
+
+          <div className={intencion ? 'space-y-4' : 'hidden'}>
+            {intencion === 'recibi' && (
             <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-3">
               <input
                 type="checkbox"
@@ -350,6 +385,7 @@ export default function RegistrarPoderPublicoPage() {
                 recibido (el administrador deberá aprobarlo).
               </span>
             </label>
+            )}
 
             {modoRegistroExterno ? (
               <div className="space-y-3">
@@ -424,8 +460,9 @@ export default function RegistrarPoderPublicoPage() {
                   onKeyDown={(e) => e.key === 'Enter' && void handleValidarEmail()}
                 />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                  Si estás registrado en la copropiedad o ya tienes un poder activo, debe coincidir. Si no, activa la opción
-                  de arriba.
+                  {intencion === 'dar'
+                    ? 'Usa el correo o celular que la administración tiene registrado para tu unidad.'
+                    : 'Si estás registrado en la copropiedad o ya tienes un poder activo, debe coincidir. Si no, activa la opción de arriba.'}
                 </p>
               </div>
             )}
@@ -459,6 +496,16 @@ export default function RegistrarPoderPublicoPage() {
                 </>
               )}
             </Button>
+            <button
+              type="button"
+              onClick={() => {
+                setIntencion(null)
+                setError('')
+              }}
+              className="min-h-11 w-full text-sm font-medium text-indigo-700 dark:text-indigo-300"
+            >
+              Volver
+            </button>
           </div>
         </div>
       </div>
@@ -543,6 +590,9 @@ export default function RegistrarPoderPublicoPage() {
             Tu correo o teléfono no se muestra en esta pantalla; solo se usa de forma segura para validar tu sesión.
           </p>
         </div>
+        {intencion === 'dar' && asamblea ? (
+          <PoderDigitalForm codigo={codigo} identificador={email.trim().toLowerCase()} asamblea={asamblea} />
+        ) : (
         <RegistroPoderPublicoForm
           codigo={codigo}
           email={email.trim()}
@@ -554,6 +604,7 @@ export default function RegistrarPoderPublicoPage() {
               : undefined
           }
         />
+        )}
       </div>
     </div>
   )

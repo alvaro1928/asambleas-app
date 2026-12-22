@@ -95,6 +95,8 @@ interface Poder {
   unidad_receptor_numero: string | null
   unidad_receptor_torre: string | null
   archivo_poder: string | null
+  origen?: string | null
+  firma_verificada?: boolean | null
   observaciones: string | null
   created_at: string
 }
@@ -754,10 +756,9 @@ export default function PoderesPage() {
         .from('poderes-docs')
         .upload(path, archivoReemplazo, { upsert: true })
       if (uploadError) throw uploadError
-      const { data: urlData } = supabase.storage.from('poderes-docs').getPublicUrl(path)
       const { error: updateError } = await supabase
         .from('poderes')
-        .update({ archivo_poder: urlData.publicUrl })
+        .update({ archivo_poder: path })
         .eq('id', reemplazandoPoderId)
       if (updateError) throw updateError
       setSuccessMessage('Documento reemplazado correctamente')
@@ -1434,49 +1435,49 @@ export default function PoderesPage() {
               <table className="tabla-tarjetas w-full md:min-w-[960px]">
                 <thead className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 shadow-xs [&_th]:bg-gray-50 dark:[&_th]:bg-gray-700">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('unidad_otorgante')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Unidad Otorgante
                         {getSortIcon('unidad_otorgante')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('propietario')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Propietario
                         {getSortIcon('propietario')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('apoderado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Apoderado
                         {getSortIcon('apoderado')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('coeficiente')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Coeficiente
                         {getSortIcon('coeficiente')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('documento')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Documento
                         {getSortIcon('documento')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('registrado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Registrado
                         {getSortIcon('registrado')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('estado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Estado
                         {getSortIcon('estado')}
                       </button>
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       <button type="button" onClick={() => toggleSort('acciones')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
                         Acciones
                         {getSortIcon('acciones')}
@@ -1487,12 +1488,12 @@ export default function PoderesPage() {
                 <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                   {sortedPoderes.map((poder) => (
                     <tr key={poder.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                      <td data-etiqueta="Unidad que otorga" className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Unidad que otorga" className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
                           {poder.unidad_otorgante_torre} - {poder.unidad_otorgante_numero}
                         </div>
                       </td>
-                      <td data-etiqueta="Propietario" className="px-6 py-4">
+                      <td data-etiqueta="Propietario" className="px-4 py-4">
                         <Link
                           href={`/dashboard/unidades?volver_asamblea=${params.id}&conjunto_id=${asamblea.organization_id}&editar_unidad_id=${poder.unidad_otorgante_id}`}
                           className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
@@ -1501,7 +1502,7 @@ export default function PoderesPage() {
                           {poder.nombre_otorgante}
                         </Link>
                       </td>
-                      <td data-etiqueta="Apoderado" className="px-6 py-4 min-w-[200px]">
+                      <td data-etiqueta="Apoderado" className="px-4 py-4 min-w-[170px]">
                         {poder.unidad_receptor_id ? (
                           <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                             Unidad del apoderado
@@ -1524,17 +1525,36 @@ export default function PoderesPage() {
                           {(poder.email_receptor && String(poder.email_receptor).trim()) || 'Sin identificador registrado'}
                         </div>
                       </td>
-                      <td data-etiqueta="Coeficiente" className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Coeficiente" className="px-4 py-4 whitespace-nowrap">
                         <div className="text-sm font-bold text-green-600 dark:text-green-400">
                           {poder.coeficiente_delegado.toFixed(4)}%
                         </div>
                       </td>
-                      <td data-etiqueta="Documento" className="px-6 py-4">
+                      <td data-etiqueta="Documento" className="px-4 py-4">
                         <div className="flex flex-col gap-1">
-                          {poder.archivo_poder ? (
+                          {poder.origen === 'firma_digital' ? (
+                            <>
+                              <Link
+                                href={`/dashboard/asambleas/${params.id}/poderes/${poder.id}`}
+                                className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                              >
+                                <FileText className="w-4 h-4" />
+                                Ver poder firmado
+                              </Link>
+                              <span
+                                className={`text-xs ${
+                                  poder.firma_verificada
+                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    : 'text-amber-800 dark:text-amber-300'
+                                }`}
+                              >
+                                {poder.firma_verificada ? 'Identidad confirmada por correo' : 'Confirma la identidad antes de aprobar'}
+                              </span>
+                            </>
+                          ) : poder.archivo_poder ? (
                             <>
                               <a
-                                href={poder.archivo_poder}
+                                href={`/api/dashboard/documento-poder/${poder.id}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
@@ -1571,7 +1591,7 @@ export default function PoderesPage() {
                           )}
                         </div>
                       </td>
-                      <td data-etiqueta="Registrado" className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Registrado" className="px-4 py-4 whitespace-nowrap">
                         <span className="text-xs text-gray-600 dark:text-gray-400" title="Fecha y hora de registro del poder">
                           {poder.created_at
                             ? new Date(poder.created_at).toLocaleString('es-CO', {
@@ -1585,7 +1605,7 @@ export default function PoderesPage() {
                             : '—'}
                         </span>
                       </td>
-                      <td data-etiqueta="Estado" className="px-6 py-4 whitespace-nowrap">
+                      <td data-etiqueta="Estado" className="px-4 py-4 whitespace-nowrap">
                         {poder.estado === 'activo' ? (
                           <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
                             Activo
@@ -1604,20 +1624,22 @@ export default function PoderesPage() {
                           </span>
                         )}
                       </td>
-                      <td data-etiqueta="Acciones" className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td data-etiqueta="Acciones" className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium">
                         {poder.estado === 'activo' && (
                           <div className="flex flex-wrap gap-2 justify-end">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setPoderModal({ type: 'edit', poder })}
-                              disabled={!gestionHabilitada}
-                              className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
-                              title="Corregir apoderado, unidad o datos"
-                            >
-                              <Pencil className="w-4 h-4 mr-1" />
-                              Editar
-                            </Button>
+                            {poder.origen !== 'firma_digital' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setPoderModal({ type: 'edit', poder })}
+                                disabled={!gestionHabilitada}
+                                className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                                title="Corregir apoderado, unidad o datos"
+                              >
+                                <Pencil className="w-4 h-4 mr-1" />
+                                Editar
+                              </Button>
+                            )}
                             <Button
                               variant="outline"
                               size="sm"

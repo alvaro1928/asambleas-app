@@ -97,3 +97,38 @@ DO $$ DECLARE a uuid := '00000000-0000-0000-0000-0000000000aa'; BEGIN
 END $$;
 RESET ROLE;
 \echo 'OK: todas las pruebas de base de datos pasaron'
+
+-- Poder firmado: la administración aprueba, pero no crea ni altera lo firmado.
+DO $$
+DECLARE
+  v_asm uuid := '00000000-0000-0000-0000-0000000000aa';
+  v_id uuid; v_cod uuid;
+BEGIN
+  INSERT INTO poderes(asamblea_id, unidad_otorgante_id, email_otorgante, email_receptor, nombre_receptor, estado, origen, firma)
+  SELECT v_asm, id, 'x@x.co', 'apo@x.co', 'Apo', 'pendiente_verificacion', 'firma_digital', '{"texto":"t"}' FROM unidades
+  WHERE organization_id = '00000000-0000-0000-0000-00000000000a' AND numero = '9' RETURNING id INTO v_id;
+  INSERT INTO codigos_verificacion(asamblea_id, identificador, codigo_hash) VALUES (v_asm, 'u9@x.co', 'bueno') RETURNING id INTO v_cod;
+  ASSERT NOT usar_codigo_verificacion(v_cod, v_asm, 'u9@x.co', 'malo'), 'código malo aceptado';
+  ASSERT NOT usar_codigo_verificacion(v_cod, v_asm, 'otro@x.co', 'bueno'), 'código de otra persona aceptado';
+  ASSERT usar_codigo_verificacion(v_cod, v_asm, 'u9@x.co', 'bueno'), 'código bueno rechazado';
+  ASSERT NOT usar_codigo_verificacion(v_cod, v_asm, 'u9@x.co', 'bueno'), 'código reutilizado';
+  UPDATE codigos_verificacion SET usado_at = NULL, intentos = 5 WHERE id = v_cod;
+  ASSERT NOT usar_codigo_verificacion(v_cod, v_asm, 'u9@x.co', 'bueno'), 'más de 5 intentos';
+
+  PERFORM set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","email":"gestorA@x.co","role":"authenticated"}', true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE poderes SET nombre_receptor = 'Otro' WHERE id = v_id;
+    RAISE EXCEPTION 'FALLO: el gestor alteró un poder firmado';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN
+    INSERT INTO poderes(asamblea_id, unidad_otorgante_id, email_otorgante, email_receptor, origen, firma)
+    SELECT v_asm, id, 'x@x.co', 'falso@x.co', 'firma_digital', '{}' FROM unidades WHERE numero = '8' LIMIT 1;
+    RAISE EXCEPTION 'FALLO: el gestor fabricó un poder firmado';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  UPDATE poderes SET estado = 'activo' WHERE id = v_id;
+  ASSERT FOUND, 'el gestor no pudo aprobar';
+  RESET ROLE;
+  ASSERT EXISTS (SELECT 1 FROM resolver_votante(v_asm, 'apo@x.co')), 'el apoderado aprobado no puede votar';
+  DELETE FROM poderes WHERE id = v_id;
+END $$;

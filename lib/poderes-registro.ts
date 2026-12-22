@@ -142,8 +142,7 @@ export async function insertarPoderesYSubirDocumentos(
       const path = `${asambleaId}/${id}/doc${ext}`
       const { error: uploadError } = await supabase.storage.from('poderes-docs').upload(path, file, { upsert: true })
       if (uploadError) return
-      const { data: urlData } = supabase.storage.from('poderes-docs').getPublicUrl(path)
-      await supabase.from('poderes').update({ archivo_poder: urlData.publicUrl }).eq('id', id)
+      await supabase.from('poderes').update({ archivo_poder: path }).eq('id', id)
     })
   )
 }

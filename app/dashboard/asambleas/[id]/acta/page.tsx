@@ -5,11 +5,14 @@ import JSZip from 'jszip'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { ArrowLeft, Download, FileText, Loader2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ClipboardList, Download, FileText, Loader2, Printer, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
+import { ActaReunion } from '@/components/acta/ActaReunion'
+import { DatosActaDialog } from '@/components/acta/DatosActaDialog'
+import { faltantesActa, sumarDiasHabiles, type ActaDatos } from '@/lib/acta-datos'
 import { evaluarAprobacion } from '@/lib/resultado-votacion'
 
 interface Asamblea {
@@ -21,6 +24,7 @@ interface Asamblea {
   is_demo?: boolean
   sandbox_usar_unidades_reales?: boolean
   acta_ots_proof_base64?: string | null
+  acta_datos?: ActaDatos | null
 }
 
 interface Conjunto {
@@ -648,6 +652,7 @@ export default function ActaPage() {
   const [descargandoPdf, setDescargandoPdf] = useState(false)
   const [showVerificacionModal, setShowVerificacionModal] = useState(false)
   const [showModalTipoActa, setShowModalTipoActa] = useState(false)
+  const [editandoDatos, setEditandoDatos] = useState(false)
   /** En el modal de descarga: versión pública (por defecto) o acta con auditoría completa */
   const [tipoDescargaActaModal, setTipoDescargaActaModal] = useState<'publica' | 'auditoria'>('publica')
   /** true = renderizar acta sin auditoría (para PDF soporte general); al descargar se restaura a false */
@@ -804,7 +809,8 @@ export default function ActaPage() {
           useCORS: true,
           logging: false,
           backgroundColor: '#ffffff',
-          windowWidth: mainEl.scrollWidth + 40,
+          // Desde un celular, el PDF se arma igual que en computador.
+          windowWidth: Math.max(1024, mainEl.scrollWidth + 40),
         },
         jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const, compress: true },
       }
@@ -827,7 +833,7 @@ export default function ActaPage() {
           for (let i = 0; i < poderesConDocumento.length; i++) {
             const p = poderesConDocumento[i]
             try {
-              const res = await fetch(`${proxyUrl}?url=${encodeURIComponent(p.archivo_poder)}`, { credentials: 'include' })
+              const res = await fetch(`${proxyUrl}?poder_id=${encodeURIComponent(p.id)}`, { credentials: 'include' })
               if (res.ok) {
                 const anexoBlob = await res.blob()
                 const ext = p.archivo_poder.toLowerCase().includes('.docx') ? '.docx' : p.archivo_poder.toLowerCase().includes('.doc') ? '.doc' : '.pdf'
@@ -916,6 +922,14 @@ export default function ActaPage() {
     }
   }, [actaModoSoporte, descargarSoportePendiente])
 
+  /** Imprime el acta elegida; el navegador la guarda como PDF con texto que se puede buscar y copiar. */
+  const imprimirActa = (publica: boolean) => {
+    setShowModalTipoActa(false)
+    setActaModoSoporte(publica)
+    window.addEventListener('afterprint', () => setActaModoSoporte(false), { once: true })
+    setTimeout(() => window.print(), 600)
+  }
+
   const formatFecha = (fecha: string) => {
     return new Date(fecha).toLocaleDateString('es-CO', {
       weekday: 'long',
@@ -998,6 +1012,11 @@ export default function ActaPage() {
   }
 
   const isDemo = asamblea?.is_demo === true
+  const actaDatos = asamblea?.acta_datos ?? {}
+  const faltantes = faltantesActa(actaDatos, puntosOrdenDiaActa.length)
+  const limitePublicacion = asamblea?.fecha
+    ? sumarDiasHabiles(new Date(asamblea.fecha), 20).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null
 
   return (
     <div className="min-h-screen bg-white text-gray-900 relative">
@@ -1053,6 +1072,10 @@ export default function ActaPage() {
                 Certificado y cómo verificar
               </Button>
             )}
+            <Button type="button" variant="outline" onClick={() => setEditandoDatos(true)}>
+              <ClipboardList className="w-4 h-4 mr-2" />
+              Datos del acta
+            </Button>
             <Button
               onClick={() => setShowModalTipoActa(true)}
               disabled={descargandoPdf}
@@ -1064,6 +1087,36 @@ export default function ActaPage() {
           </div>
         </div>
       </div>
+
+      <div className="mx-auto max-w-5xl space-y-2 px-4 pt-4 text-sm sm:px-0 print:hidden">
+        {faltantes.length > 0 && (
+          <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <AlertTriangle className="mt-0.5 h-5 w-5" aria-hidden />
+            <p>
+              <strong>Al acta le falta:</strong> {faltantes.join(', ')}. La Ley 675 (artículo 47) pide que el acta lo indique.{' '}
+              <button type="button" onClick={() => setEditandoDatos(true)} className="font-semibold underline">
+                Completar datos
+              </button>
+            </p>
+          </div>
+        )}
+        {limitePublicacion && (
+          <p className="text-gray-700">
+            La copia del acta debe quedar a disposición de los propietarios a más tardar hacia el <strong>{limitePublicacion}</strong>{' '}
+            (20 días hábiles, sin descontar festivos).
+          </p>
+        )}
+      </div>
+
+      {editandoDatos && asamblea && (
+        <DatosActaDialog
+          abierto
+          asambleaId={asamblea.id}
+          datos={actaDatos}
+          onCerrar={() => setEditandoDatos(false)}
+          onGuardado={(datos) => setAsamblea((prev) => (prev ? { ...prev, acta_datos: datos } : null))}
+        />
+      )}
 
       <style jsx global>{`
         .acta-doc {
@@ -1128,7 +1181,7 @@ export default function ActaPage() {
               ) : null}
               <div>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-700 mb-1">Votaciones de Asambleas Online</p>
-              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">Acta de votación</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">Acta de la asamblea</h1>
               {actaModoSoporte && (
                 <p className="text-sm font-semibold text-indigo-700 mt-2">Versión pública</p>
               )}
@@ -1162,6 +1215,16 @@ export default function ActaPage() {
             </div>
           </div>
         </header>
+
+        {asamblea && (
+          <ActaReunion
+            asambleaId={asamblea.id}
+            organizationId={asamblea.organization_id}
+            usaUnidadesDemo={isDemo && !asamblea.sandbox_usar_unidades_reales}
+            datos={actaDatos}
+            puntos={puntosOrdenDiaActa}
+          />
+        )}
 
         {/* Dentro del acta (PDF): solo una línea de sellado cuando hay certificado */}
         {(asamblea?.acta_ots_proof_base64 || actaOtsBase64) && (
@@ -1416,6 +1479,8 @@ export default function ActaPage() {
                 pregunta.umbral_aprobacion ?? 100
               )
 
+              const totalEmitido = items.reduce((suma, i) => suma + i.pct, 0)
+
               return (
                 <div key={pregunta.id} className="break-inside-avoid">
                   {/* Título de pregunta */}
@@ -1439,7 +1504,8 @@ export default function ActaPage() {
                         <tr className="bg-gray-100">
                           <th className="border border-gray-300 px-3 py-1.5 text-left font-semibold text-gray-800">Opción</th>
                           <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-24">Votos</th>
-                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-24">%</th>
+                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">% del conjunto</th>
+                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">% de lo votado</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1448,15 +1514,21 @@ export default function ActaPage() {
                             <td className="border border-gray-200 px-3 py-1.5 text-gray-900">{item.opcion_texto}</td>
                             <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">{item.count}</td>
                             <td className="border border-gray-200 px-3 py-1.5 text-right font-semibold text-gray-900">{item.pct.toFixed(2)}%</td>
+                            <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">
+                              {totalEmitido > 0 ? `${((item.pct / totalEmitido) * 100).toFixed(2)}%` : '—'}
+                            </td>
                           </tr>
                         )) : (
-                          <tr><td colSpan={3} className="border border-gray-200 px-3 py-2 text-gray-500 text-center">Sin opciones o sin votos registrados</td></tr>
+                          <tr><td colSpan={4} className="border border-gray-200 px-3 py-2 text-gray-500 text-center">Sin opciones o sin votos registrados</td></tr>
                         )}
                       </tbody>
                     </table>
                     {pregunta.umbral_aprobacion != null && (
                       <p className="text-sm font-semibold mt-1.5 px-3 py-1.5 border border-gray-300 bg-gray-50 text-gray-800">
                         {aprobado ? 'APROBADO' : 'NO APROBADO'} — Mayoría requerida: {pregunta.umbral_aprobacion}% · Obtenido{opcionAfavor ? ` (${opcionAfavor.texto})` : ''}: {pctAfavor.toFixed(2)}%
+                        <span className="block text-xs font-normal text-gray-600">
+                          Calculado sobre el total del conjunto, no solo sobre los asistentes.
+                        </span>
                       </p>
                     )}
                   </div>
@@ -1578,7 +1650,7 @@ export default function ActaPage() {
                       </tbody>
                     </table>
                     {auditoria[pregunta.id]?.some((r) => r.es_poder) && (
-                      <p className="text-xs text-gray-400 mt-1">* Voto ejercido mediante poder notarial.</p>
+                      <p className="text-xs text-gray-400 mt-1">* Voto ejercido mediante poder.</p>
                     )}
                   </div>
                   )}
@@ -1684,7 +1756,7 @@ export default function ActaPage() {
         {/* ── FIRMAS ── */}
         <section className="acta-section mt-5 pt-4 border-t-2 border-gray-900 break-inside-avoid">
           <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-4">Firmas y aprobación del acta</h2>
-          <div className="grid grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Administrador(a)</p>
               <div className="h-14 border-b-2 border-gray-500 mt-6" />
@@ -1696,14 +1768,14 @@ export default function ActaPage() {
               <p className="text-xs font-semibold text-gray-700 mb-1">Presidente de la Asamblea</p>
               <div className="h-14 border-b-2 border-gray-500 mt-6" />
               <div className="h-7 border-b border-gray-400 mt-4" />
-              <p className="text-xs text-gray-600 mt-1">Nombre y CC</p>
+              <p className="text-xs text-gray-600 mt-1">{[actaDatos.presidente_nombre, actaDatos.presidente_documento].filter(Boolean).join(' · ') || 'Nombre y CC'}</p>
               <p className="text-xs text-gray-600 mt-2">Fecha</p>
             </div>
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Secretario(a) de la Asamblea</p>
               <div className="h-14 border-b-2 border-gray-500 mt-6" />
               <div className="h-7 border-b border-gray-400 mt-4" />
-              <p className="text-xs text-gray-600 mt-1">Nombre y CC</p>
+              <p className="text-xs text-gray-600 mt-1">{[actaDatos.secretario_nombre, actaDatos.secretario_documento].filter(Boolean).join(' · ') || 'Nombre y CC'}</p>
               <p className="text-xs text-gray-600 mt-2">Fecha</p>
             </div>
           </div>
@@ -1805,6 +1877,15 @@ export default function ActaPage() {
           >
             {descargandoPdf ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
             Descargar PDF
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-2 w-full"
+            onClick={() => imprimirActa(tipoDescargaActaModal === 'publica')}
+          >
+            <Printer className="w-4 h-4 mr-2" />
+            Imprimir o guardar con texto seleccionable
           </Button>
         </DialogContent>
       </Dialog>
