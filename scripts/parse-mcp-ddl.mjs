@@ -12,7 +12,7 @@ const agentTools = path.join(
   '.cursor',
   'projects',
   'c-Users-Alvaro-Contreras-asambleas-app',
-  'agent-tools',
+  'agent-tools'
 )
 const chunksDir = path.join(__dirname, '..', 'supabase', 'schema', '.export-chunks')
 
@@ -30,7 +30,11 @@ export function parseMcpDdl(raw) {
   let ddl
   if (Array.isArray(data)) {
     if (data.length === 1 && typeof data[0]?.ddl === 'string') ddl = data[0].ddl
-    else ddl = data.map((r) => r.ddl).filter(Boolean).join('\n\n')
+    else
+      ddl = data
+        .map((r) => r.ddl)
+        .filter(Boolean)
+        .join('\n\n')
   } else {
     ddl = data.ddl
   }

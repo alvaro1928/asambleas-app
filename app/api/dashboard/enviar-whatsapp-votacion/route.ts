@@ -25,7 +25,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}))
-    const { asamblea_id, unidad_ids: unidadIdsParam } = body as { asamblea_id?: string; unidad_ids?: string[] }
+    const { asamblea_id, unidad_ids: unidadIdsParam } = body as {
+      asamblea_id?: string
+      unidad_ids?: string[]
+    }
     if (!asamblea_id) {
       return NextResponse.json({ error: 'Falta asamblea_id' }, { status: 400 })
     }
@@ -35,11 +38,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: whatsappRow } = await admin
       .from('configuracion_whatsapp')
@@ -63,10 +64,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!wa?.access_token?.trim() || !wa?.phone_number_id?.trim() || !wa?.template_name?.trim()) {
-      return NextResponse.json(
-        { error: 'WhatsApp no está configurado aún.' },
-        { status: 503 }
-      )
+      return NextResponse.json({ error: 'WhatsApp no está configurado aún.' }, { status: 503 })
     }
 
     const tokensPorMensaje = Math.max(1, Math.floor(Number(wa.tokens_por_mensaje_whatsapp ?? 1)))
@@ -119,10 +117,17 @@ export async function POST(request: NextRequest) {
 
     const { data: unidades } = await query
 
-    const conTelefono = (unidades ?? []).filter((u: { telefono?: string | null }) => (u.telefono ?? '').replace(/\D/g, '').length >= 7)
+    const conTelefono = (unidades ?? []).filter(
+      (u: { telefono?: string | null }) => (u.telefono ?? '').replace(/\D/g, '').length >= 7
+    )
     if (conTelefono.length === 0) {
       return NextResponse.json(
-        { error: unidadIds.length > 0 ? 'Ninguna de las unidades seleccionadas tiene teléfono.' : 'No hay unidades con teléfono en este conjunto.' },
+        {
+          error:
+            unidadIds.length > 0
+              ? 'Ninguna de las unidades seleccionadas tiene teléfono.'
+              : 'No hay unidades con teléfono en este conjunto.',
+        },
         { status: 400 }
       )
     }
@@ -199,7 +204,9 @@ export async function POST(request: NextRequest) {
     const tokensUsados = enviados * tokensPorMensaje
     const devolver = totalCost - tokensUsados
     const nuevoSaldo =
-      devolver > 0 ? (await ajustarTokens(admin, session.user.id, devolver)) ?? saldoTrasReserva : saldoTrasReserva
+      devolver > 0
+        ? ((await ajustarTokens(admin, session.user.id, devolver)) ?? saldoTrasReserva)
+        : saldoTrasReserva
 
     if (tokensUsados > 0) {
       const { error: logErr } = await admin.from('billing_logs').insert({

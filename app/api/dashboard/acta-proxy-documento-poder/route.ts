@@ -16,14 +16,22 @@ export async function GET(request: NextRequest) {
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
     const poderId = request.nextUrl.searchParams.get('poder_id') ?? ''
-    const { data: poder } = await supabase.from('poderes').select('archivo_poder').eq('id', poderId).maybeSingle()
+    const { data: poder } = await supabase
+      .from('poderes')
+      .select('archivo_poder')
+      .eq('id', poderId)
+      .maybeSingle()
     const ruta = rutaDocumentoPoder(poder?.archivo_poder)
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (!ruta || !serviceRoleKey) return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
+    if (!ruta || !serviceRoleKey)
+      return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
 
-    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, { auth: { persistSession: false } })
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
     const { data: archivo, error } = await admin.storage.from(BUCKET_PODERES).download(ruta)
-    if (error || !archivo) return NextResponse.json({ error: 'No se pudo obtener el documento' }, { status: 502 })
+    if (error || !archivo)
+      return NextResponse.json({ error: 'No se pudo obtener el documento' }, { status: 502 })
 
     return new NextResponse(await archivo.arrayBuffer(), {
       headers: {

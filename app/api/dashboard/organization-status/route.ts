@@ -16,10 +16,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const organizationId = searchParams.get('organization_id')
     if (!organizationId) {
-      return NextResponse.json(
-        { error: 'Falta organization_id' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Falta organization_id' }, { status: 400 })
     }
 
     const supabase = await createSessionClient()
@@ -44,10 +41,7 @@ export async function GET(request: NextRequest) {
     )
 
     if (!profileAccess) {
-      return NextResponse.json(
-        { error: 'No tienes acceso a este conjunto' },
-        { status: 403 }
-      )
+      return NextResponse.json({ error: 'No tienes acceso a este conjunto' }, { status: 403 })
     }
 
     // Billetera única por gestor: saldo = máximo de tokens en TODOS sus perfiles (evita desfase por conjunto)
@@ -61,9 +55,10 @@ export async function GET(request: NextRequest) {
     const allTokens = [
       ...(Array.isArray(byUser) ? byUser : byUser ? [byUser] : []),
       ...(Array.isArray(byId) ? byId : byId ? [byId] : []),
-    ]
-      .map((p: { tokens_disponibles?: number }) => Math.max(0, Number(p?.tokens_disponibles ?? 0)))
-    tokensDisponibles = allTokens.length ? Math.max(...allTokens) : Math.max(0, Number(profileAccess?.tokens_disponibles ?? 0))
+    ].map((p: { tokens_disponibles?: number }) => Math.max(0, Number(p?.tokens_disponibles ?? 0)))
+    tokensDisponibles = allTokens.length
+      ? Math.max(...allTokens)
+      : Math.max(0, Number(profileAccess?.tokens_disponibles ?? 0))
 
     // Unidades del conjunto (costo = unidades; 1 token = 1 unidad). Excluir unidades demo (sandbox).
     const { count: unidadesCount } = await supabase
@@ -87,9 +82,6 @@ export async function GET(request: NextRequest) {
     })
   } catch (e) {
     console.error('organization-status:', e)
-    return NextResponse.json(
-      { error: 'Error al obtener el estado' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al obtener el estado' }, { status: 500 })
   }
 }

@@ -43,19 +43,21 @@ export async function GET() {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'Configuración del servidor incompleta' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
-    type LogRow = { id: string; organization_id: string | null; monto: number; wompi_transaction_id: string | null; estado: string; created_at: string }
+    type LogRow = {
+      id: string
+      organization_id: string | null
+      monto: number
+      wompi_transaction_id: string | null
+      estado: string
+      created_at: string
+    }
     const seenIds = new Set<string>()
     const allLogs: LogRow[] = []
 
@@ -93,7 +95,9 @@ export async function GET() {
       }
     }
 
-    const sorted = allLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 500)
+    const sorted = allLogs
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 500)
 
     const orgIdsInLogs = Array.from(new Set(sorted.map((r) => r.organization_id).filter(Boolean))) as string[]
     let orgs: { id: string; name: string }[] | null = null
@@ -108,17 +112,15 @@ export async function GET() {
       orgNames[row.id] = row.name ?? '—'
     }
 
-    const pagos = sorted.map(
-      (r: LogRow) => ({
-        id: r.id,
-        organization_id: r.organization_id,
-        organization_name: r.organization_id ? (orgNames[r.organization_id] ?? '—') : '—',
-        monto_centavos: Number(r.monto ?? 0),
-        wompi_transaction_id: r.wompi_transaction_id ?? null,
-        estado: r.estado ?? 'pending',
-        created_at: r.created_at,
-      })
-    )
+    const pagos = sorted.map((r: LogRow) => ({
+      id: r.id,
+      organization_id: r.organization_id,
+      organization_name: r.organization_id ? (orgNames[r.organization_id] ?? '—') : '—',
+      monto_centavos: Number(r.monto ?? 0),
+      wompi_transaction_id: r.wompi_transaction_id ?? null,
+      estado: r.estado ?? 'pending',
+      created_at: r.created_at,
+    }))
 
     return NextResponse.json({
       pagos,
@@ -129,9 +131,6 @@ export async function GET() {
     })
   } catch (e) {
     console.error('GET /api/dashboard/mis-pagos:', e)
-    return NextResponse.json(
-      { error: 'Error al cargar tus pagos' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al cargar tus pagos' }, { status: 500 })
   }
 }

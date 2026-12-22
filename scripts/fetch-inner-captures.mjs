@@ -15,7 +15,16 @@ if (!TOKEN) {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const CAP = path.join(__dirname, '..', 'supabase', 'schema', '.export-chunks', 'snapshot', 'bootstrap', 'captures')
+const CAP = path.join(
+  __dirname,
+  '..',
+  'supabase',
+  'schema',
+  '.export-chunks',
+  'snapshot',
+  'bootstrap',
+  'captures'
+)
 
 async function runQuery(query) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query`, {

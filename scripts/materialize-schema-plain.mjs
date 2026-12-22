@@ -21,7 +21,7 @@ const AGENT = path.join(
   '.cursor',
   'projects',
   'c-Users-Alvaro-Contreras-asambleas-app',
-  'agent-tools',
+  'agent-tools'
 )
 
 const FIX = {

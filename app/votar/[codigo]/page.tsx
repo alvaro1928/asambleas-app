@@ -3,7 +3,31 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { CheckCircle2, AlertTriangle, Vote, Users, ChevronRight, ChevronDown, ChevronUp, BarChart3, Clock, RefreshCw, History, LogOut, FileDown, XCircle, UserCheck, HelpCircle, QrCode, Copy, FileText, Upload, Loader2, Ban, Menu } from 'lucide-react'
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Vote,
+  Users,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  BarChart3,
+  Clock,
+  RefreshCw,
+  History,
+  LogOut,
+  FileDown,
+  XCircle,
+  UserCheck,
+  HelpCircle,
+  QrCode,
+  Copy,
+  FileText,
+  Upload,
+  Loader2,
+  Ban,
+  Menu,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -12,15 +36,22 @@ import { useToast } from '@/components/providers/ToastProvider'
 import { buildPublicVotarUrl } from '@/lib/publicVotarUrl'
 import { evaluarAprobacion } from '@/lib/resultado-votacion'
 import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
-import { FOCUS_REFRESH_MIN_MS, POLL_MS_FLAGS, POLL_MS_HEAVY, shouldSkipFocusRefresh } from '@/lib/votacion-live'
+import {
+  FOCUS_REFRESH_MIN_MS,
+  POLL_MS_FLAGS,
+  POLL_MS_HEAVY,
+  shouldSkipFocusRefresh,
+} from '@/lib/votacion-live'
 import type { OrdenDiaPublico } from '@/lib/agenda'
 import { useQuorumPresence } from '@/lib/quorum/useQuorumPresence'
 import dynamic from 'next/dynamic'
 
-const QRCodeSVG = dynamic(
-  () => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-  { ssr: false, loading: () => <div className="bg-gray-200 dark:bg-gray-700 animate-pulse rounded-xl min-w-[160px] min-h-[160px] sm:min-w-[200px] sm:min-h-[200px]" /> }
-)
+const QRCodeSVG = dynamic(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })), {
+  ssr: false,
+  loading: () => (
+    <div className="bg-gray-200 dark:bg-gray-700 animate-pulse rounded-xl min-w-[160px] min-h-[160px] sm:min-w-[200px] sm:min-h-[200px]" />
+  ),
+})
 
 const STORAGE_EMAIL_KEY = (codigo: string) => `votar_email_${codigo}`
 const STORAGE_SESSION_STATE_KEY = (codigo: string) => `votar_session_state_${codigo}`
@@ -47,12 +78,18 @@ function formatMMSS(totalSeconds: number) {
 
 function mensajeErrorAmigable(msg: string): string {
   const m = msg.toLowerCase()
-  if (m.includes('no se encontraron unidades') || m.includes('length === 0')) return 'Este correo, teléfono o identificación no está asociado a ninguna unidad en esta asamblea. Revisa el dato o contacta al administrador.'
-  if (m.includes('no puede votar') || m.includes('puede_votar')) return 'No tienes permiso para votar en esta asamblea con este correo, teléfono o identificación. Verifica que tengas una unidad o poder asignado.'
-  if (m.includes('código') && m.includes('inválido')) return 'El código de acceso no es válido. Verifica que hayas escaneado correctamente el QR o que el enlace sea el indicado.'
-  if (m.includes('acceso') && m.includes('cerrado')) return 'El acceso a esta votación está cerrado. Contacta al administrador si crees que es un error.'
-  if (m.includes('desactivado') && m.includes('acceso')) return 'El acceso público a esta asamblea está desactivado. El administrador debe volver a activar la votación desde el panel.'
-  if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'No hay conexión estable o el servidor respondió mal. Comprueba datos/Wi‑Fi, reintenta o recarga la página.'
+  if (m.includes('no se encontraron unidades') || m.includes('length === 0'))
+    return 'Este correo, teléfono o identificación no está asociado a ninguna unidad en esta asamblea. Revisa el dato o contacta al administrador.'
+  if (m.includes('no puede votar') || m.includes('puede_votar'))
+    return 'No tienes permiso para votar en esta asamblea con este correo, teléfono o identificación. Verifica que tengas una unidad o poder asignado.'
+  if (m.includes('código') && m.includes('inválido'))
+    return 'El código de acceso no es válido. Verifica que hayas escaneado correctamente el QR o que el enlace sea el indicado.'
+  if (m.includes('acceso') && m.includes('cerrado'))
+    return 'El acceso a esta votación está cerrado. Contacta al administrador si crees que es un error.'
+  if (m.includes('desactivado') && m.includes('acceso'))
+    return 'El acceso público a esta asamblea está desactivado. El administrador debe volver a activar la votación desde el panel.'
+  if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed'))
+    return 'No hay conexión estable o el servidor respondió mal. Comprueba datos/Wi‑Fi, reintenta o recarga la página.'
   return msg
 }
 
@@ -126,7 +163,15 @@ interface EstadisticasPregunta {
 }
 
 /** Porcentaje a usar según tipo de votación (nominal vs coeficiente) */
-function pctRelevante(r: { porcentaje_nominal_total?: number; porcentaje_votos_emitidos?: number; porcentaje_coeficiente_total?: number; porcentaje_coeficiente?: number }, tipo: string): number {
+function pctRelevante(
+  r: {
+    porcentaje_nominal_total?: number
+    porcentaje_votos_emitidos?: number
+    porcentaje_coeficiente_total?: number
+    porcentaje_coeficiente?: number
+  },
+  tipo: string
+): number {
   return tipo === 'nominal'
     ? (r.porcentaje_nominal_total ?? r.porcentaje_votos_emitidos ?? 0)
     : (r.porcentaje_coeficiente_total ?? r.porcentaje_coeficiente ?? 0)
@@ -148,14 +193,16 @@ export default function VotacionPublicaPage() {
   )
   const toast = useToast()
 
-  const [step, setStep] = useState<'validando' | 'email' | 'verificando' | 'consentimiento' | 'rechazo_consentimiento' | 'votar' | 'error'>('validando')
+  const [step, setStep] = useState<
+    'validando' | 'email' | 'verificando' | 'consentimiento' | 'rechazo_consentimiento' | 'votar' | 'error'
+  >('validando')
   const router = useRouter()
   const [asamblea, setAsamblea] = useState<AsambleaInfo | null>(null)
   const [email, setEmail] = useState('')
   const [unidades, setUnidades] = useState<UnidadInfo[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  
+
   // Estados para votación
   const [preguntas, setPreguntas] = useState<Pregunta[]>([])
   const [preguntasCerradas, setPreguntasCerradas] = useState<Pregunta[]>([])
@@ -259,7 +306,12 @@ export default function VotacionPublicaPage() {
   const primeraLecturaVerificacionRef = useRef(true)
   const [yaVerifico, setYaVerifico] = useState(false)
   const [verificando, setVerificando] = useState(false)
-  interface StatsVerif { total_verificados: number; coeficiente_verificado: number; porcentaje_verificado: number; quorum_alcanzado: boolean }
+  interface StatsVerif {
+    total_verificados: number
+    coeficiente_verificado: number
+    porcentaje_verificado: number
+    quorum_alcanzado: boolean
+  }
   const [statsVerificacion, setStatsVerificacion] = useState<StatsVerif | null>(null)
   /** Quórum verificado por pregunta (para tab Avance: cada pregunta muestra su quórum) */
   // --- Tabs ---
@@ -442,7 +494,9 @@ export default function VotacionPublicaPage() {
   const [participationTimerEndAt, setParticipationTimerEndAt] = useState<string | null>(null)
   const [participationTimerDefaultMinutes, setParticipationTimerDefaultMinutes] = useState<number>(5)
   const participationTimerDefaultSeconds = participationTimerDefaultMinutes * 60
-  const [participationTimerSecondsLeft, setParticipationTimerSecondsLeft] = useState<number>(DEFAULT_TIEMPO_PARTICIPACION_SECONDS)
+  const [participationTimerSecondsLeft, setParticipationTimerSecondsLeft] = useState<number>(
+    DEFAULT_TIEMPO_PARTICIPACION_SECONDS
+  )
   const [participationTimerEnded, setParticipationTimerEnded] = useState(false)
   const [participationTimerEnabled, setParticipationTimerEnabled] = useState<boolean>(true)
 
@@ -463,7 +517,7 @@ export default function VotacionPublicaPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ asamblea_id: payload.asamblea_id, email: payload.email }),
-      keepalive: true
+      keepalive: true,
     }).catch(() => {})
   }
 
@@ -508,7 +562,7 @@ export default function VotacionPublicaPage() {
       fetch('/api/ping-quorum', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ asamblea_id: payload.asamblea_id, email: payload.email })
+        body: JSON.stringify({ asamblea_id: payload.asamblea_id, email: payload.email }),
       }).catch(() => {})
     }
     ping()
@@ -584,7 +638,9 @@ export default function VotacionPublicaPage() {
       setParticipationTimerEnabled(asambleaData.participacion_timer_enabled ?? true)
       setParticipationTimerEndAt(asambleaData.participacion_timer_end_at ?? null)
       setParticipationTimerDefaultMinutes(
-        Number(asambleaData.participacion_timer_default_minutes ?? DEFAULT_TIEMPO_PARTICIPACION_SECONDS / 60) || 5
+        Number(
+          asambleaData.participacion_timer_default_minutes ?? DEFAULT_TIEMPO_PARTICIPACION_SECONDS / 60
+        ) || 5
       )
       setStep('email')
       try {
@@ -664,7 +720,7 @@ export default function VotacionPublicaPage() {
 
     try {
       const unidadesConInfo = await refrescarUnidades()
-      
+
       if (unidadesConInfo.length === 0) {
         setError(mensajeErrorAmigable('No se encontraron unidades para este email o teléfono'))
         setLoading(false)
@@ -698,9 +754,11 @@ export default function VotacionPublicaPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ codigo, soloFlags: true }),
         })
-        const stJson = await stRes.json().catch(() => ({} as { asamblea?: { session_mode?: string } }))
+        const stJson = await stRes.json().catch(() => ({}) as { asamblea?: { session_mode?: string } })
         const modeAfter =
-          (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) || asamblea?.session_mode || sessionModeLive
+          (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) ||
+          asamblea?.session_mode ||
+          sessionModeLive
         if (modeAfter) setSessionModeLive(modeAfter)
         if (modeAfter === 'voting') {
           setSoloSesionVerificacion(false)
@@ -780,11 +838,7 @@ export default function VotacionPublicaPage() {
           )
           return
         }
-        setError(
-          typeof data.error === 'string'
-            ? data.error
-            : 'Error al registrar la aceptación'
-        )
+        setError(typeof data.error === 'string' ? data.error : 'Error al registrar la aceptación')
         return
       }
       saveStoredSessionState({ step: 'votar', consentimientoAceptado: true, ts: Date.now() })
@@ -793,9 +847,11 @@ export default function VotacionPublicaPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ codigo, soloFlags: true }),
       })
-      const stJson = await stRes.json().catch(() => ({} as { asamblea?: { session_mode?: string } }))
+      const stJson = await stRes.json().catch(() => ({}) as { asamblea?: { session_mode?: string } })
       const modeAfter =
-        (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) || asamblea?.session_mode || sessionModeLive
+        (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) ||
+        asamblea?.session_mode ||
+        sessionModeLive
       if (modeAfter) setSessionModeLive(modeAfter)
       if (modeAfter === 'voting') {
         setSoloSesionVerificacion(false)
@@ -855,9 +911,11 @@ export default function VotacionPublicaPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ codigo, soloFlags: true }),
         })
-        const stJson = await stRes.json().catch(() => ({} as { asamblea?: { session_mode?: string } }))
+        const stJson = await stRes.json().catch(() => ({}) as { asamblea?: { session_mode?: string } })
         const modeAfter =
-          (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) || asamblea?.session_mode || sessionModeLive
+          (stJson.asamblea?.session_mode as AsambleaInfo['session_mode']) ||
+          asamblea?.session_mode ||
+          sessionModeLive
         if (modeAfter) setSessionModeLive(modeAfter)
         if (modeAfter === 'voting') {
           setSoloSesionVerificacion(false)
@@ -947,7 +1005,9 @@ export default function VotacionPublicaPage() {
       }
 
       if (!cargadoPorApi) {
-        console.warn('[votar] No se pudieron cargar preguntas (API). Reintenta o recarga; sin lectura directa por cliente para evitar RLS cruzado.')
+        console.warn(
+          '[votar] No se pudieron cargar preguntas (API). Reintenta o recarga; sin lectura directa por cliente para evitar RLS cruzado.'
+        )
         setPreguntas([])
         setEstadisticas({})
         setVotosActuales([])
@@ -971,12 +1031,14 @@ export default function VotacionPublicaPage() {
 
       // Cargar votos actuales del votante usando las unidades correctas
       if (unidadesParaUsar && unidadesParaUsar.length > 0) {
-        await cargarVotosActuales(preguntasConOpciones.map(p => p.id), unidadesParaUsar)
+        await cargarVotosActuales(
+          preguntasConOpciones.map((p) => p.id),
+          unidadesParaUsar
+        )
       }
 
       // Cargar estadísticas
-      await cargarEstadisticas(preguntasConOpciones.map(p => p.id))
-
+      await cargarEstadisticas(preguntasConOpciones.map((p) => p.id))
     } catch (error: any) {
       if (error?.message?.includes('AbortError') || error?.message?.includes('aborted')) return
       console.error('Error cargando preguntas:', error)
@@ -1072,8 +1134,7 @@ export default function VotacionPublicaPage() {
       }
 
       // Cargar estadísticas finales de preguntas cerradas
-      await cargarEstadisticasCerradas(preguntasConOpciones.map(p => p.id))
-
+      await cargarEstadisticasCerradas(preguntasConOpciones.map((p) => p.id))
     } catch (error: any) {
       // Ignorar errores de AbortError
       if (error?.message?.includes('AbortError') || error?.message?.includes('aborted')) return
@@ -1083,7 +1144,7 @@ export default function VotacionPublicaPage() {
 
   const cargarVotosActuales = async (preguntaIds: string[], unidadesParam?: UnidadInfo[]) => {
     const unidadesParaUsar = unidadesParam || unidades
-    
+
     if (!unidadesParaUsar || unidadesParaUsar.length === 0) return
 
     try {
@@ -1108,14 +1169,19 @@ export default function VotacionPublicaPage() {
     }
   }
 
-  const fetchEstadisticasBatch = async (preguntaIds: string[]): Promise<Record<string, EstadisticasPregunta>> => {
+  const fetchEstadisticasBatch = async (
+    preguntaIds: string[]
+  ): Promise<Record<string, EstadisticasPregunta>> => {
     const res = await fetch('/api/votar/estadisticas-preguntas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       cache: 'no-store',
       body: JSON.stringify({ codigo, preguntaIds }),
     })
-    const json = (await res.json().catch(() => ({}))) as { stats?: Record<string, EstadisticasPregunta>; total_unidades?: number }
+    const json = (await res.json().catch(() => ({}))) as {
+      stats?: Record<string, EstadisticasPregunta>
+      total_unidades?: number
+    }
     if (!res.ok || !json.stats || typeof json.stats !== 'object') return {}
     if (typeof json.total_unidades === 'number') setTotalUnidadesConjunto(json.total_unidades)
     return json.stats
@@ -1137,7 +1203,11 @@ export default function VotacionPublicaPage() {
 
       setEstadisticas(estadisticasMap)
     } catch (error: unknown) {
-      if (error instanceof Error && (error.message.includes('AbortError') || error.message.includes('aborted'))) return
+      if (
+        error instanceof Error &&
+        (error.message.includes('AbortError') || error.message.includes('aborted'))
+      )
+        return
       console.error('Error cargando estadísticas:', error)
     }
   }
@@ -1162,7 +1232,11 @@ export default function VotacionPublicaPage() {
       setEstadisticasCerradas(estadisticasMap)
     } catch (error: unknown) {
       // Ignorar errores de AbortError
-      if (error instanceof Error && (error.message.includes('AbortError') || error.message.includes('aborted'))) return
+      if (
+        error instanceof Error &&
+        (error.message.includes('AbortError') || error.message.includes('aborted'))
+      )
+        return
       console.error('Error cargando estadísticas cerradas:', error)
     }
   }
@@ -1272,8 +1346,7 @@ export default function VotacionPublicaPage() {
   // Si corrieran ambos a la vez, duplicaríamos /api/votar/estado-verificacion cada 5 s.
   useEffect(() => {
     if (!asamblea?.asamblea_id || step === 'validando' || step === 'error') return
-    const enPantallaConEmail =
-      (step === 'consentimiento' || step === 'votar') && !!email.trim()
+    const enPantallaConEmail = (step === 'consentimiento' || step === 'votar') && !!email.trim()
     if (enPantallaConEmail) return
 
     const fetchActiva = async () => {
@@ -1283,7 +1356,9 @@ export default function VotacionPublicaPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ codigo, soloFlags: true }),
         })
-        const json = await res.json().catch(() => ({} as { ok?: boolean; asamblea?: Record<string, unknown> }))
+        const json = await res
+          .json()
+          .catch(() => ({}) as { ok?: boolean; asamblea?: Record<string, unknown> })
         type FlagsAsamblea = {
           verificacion_asistencia_activa?: boolean
           verificacion_pregunta_id?: string | null
@@ -1303,13 +1378,20 @@ export default function VotacionPublicaPage() {
           setParticipationTimerEndAt(a.participacion_timer_end_at ?? null)
           setParticipationTimerDefaultMinutes(Number(a.participacion_timer_default_minutes ?? 5) || 5)
           setParticipationTimerEnabled(a.participacion_timer_enabled ?? true)
-          if (a.session_mode === 'inactive' || a.session_mode === 'verification' || a.session_mode === 'voting') {
+          if (
+            a.session_mode === 'inactive' ||
+            a.session_mode === 'verification' ||
+            a.session_mode === 'voting'
+          ) {
             setSessionModeLive(a.session_mode)
             setAsamblea((prev) =>
-              prev ? { ...prev, session_mode: a.session_mode, session_seq: a.session_seq ?? prev.session_seq } : prev
+              prev
+                ? { ...prev, session_mode: a.session_mode, session_seq: a.session_seq ?? prev.session_seq }
+                : prev
             )
           }
-          if (!primeraLecturaVerificacionRef.current && activa && !prevVerificacionActivaRef.current) setYaVerifico(false)
+          if (!primeraLecturaVerificacionRef.current && activa && !prevVerificacionActivaRef.current)
+            setYaVerifico(false)
           primeraLecturaVerificacionRef.current = false
           prevVerificacionActivaRef.current = activa
           verificacionActivaRef.current = activa
@@ -1350,7 +1432,11 @@ export default function VotacionPublicaPage() {
       setParticipationTimerEndAt(aData.participacion_timer_end_at ?? null)
       setParticipationTimerDefaultMinutes(Number(aData.participacion_timer_default_minutes ?? 5) || 5)
       setParticipationTimerEnabled(aData.participacion_timer_enabled ?? true)
-      if (aData.session_mode === 'inactive' || aData.session_mode === 'verification' || aData.session_mode === 'voting') {
+      if (
+        aData.session_mode === 'inactive' ||
+        aData.session_mode === 'verification' ||
+        aData.session_mode === 'voting'
+      ) {
         setSessionModeLive(aData.session_mode)
         setAsamblea((prev) =>
           prev
@@ -1401,19 +1487,21 @@ export default function VotacionPublicaPage() {
           email: emailVotante?.trim() || undefined,
         }),
       })
-      const json = await res.json().catch(() => ({} as Record<string, unknown>))
+      const json = await res.json().catch(() => ({}) as Record<string, unknown>)
       if (res.ok && json.ok && json.asamblea) {
-        aplicarDesdeApi(json as {
-          asamblea: {
-            verificacion_asistencia_activa?: boolean
-            verificacion_pregunta_id?: string | null
-            participacion_timer_end_at?: string | null
-            participacion_timer_default_minutes?: number | null
-            participacion_timer_enabled?: boolean | null
+        aplicarDesdeApi(
+          json as {
+            asamblea: {
+              verificacion_asistencia_activa?: boolean
+              verificacion_pregunta_id?: string | null
+              participacion_timer_end_at?: string | null
+              participacion_timer_default_minutes?: number | null
+              participacion_timer_enabled?: boolean | null
+            }
+            vData?: StatsVerif[] | null
+            yaVerificoRaw?: boolean | null
           }
-          vData?: StatsVerif[] | null
-          yaVerificoRaw?: boolean | null
-        })
+        )
         return
       }
     } catch {
@@ -1560,7 +1648,7 @@ export default function VotacionPublicaPage() {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
     })
   }
 
@@ -1592,14 +1680,22 @@ export default function VotacionPublicaPage() {
             <div className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
               <p className="font-semibold mb-1">Posibles razones:</p>
               <ul className="text-left space-y-1">
-                <li>• El administrador <strong>desactivó el acceso público</strong> a la votación (no es lo mismo que cerrar una pregunta)</li>
-                <li>• Tras mucho tiempo en segundo plano el móvil puede <strong>recargar la página</strong>; si el acceso se desactivó mientras tanto, verás este mensaje</li>
-                <li>• El código es incorrecto o el enlace está incompleto</li>
                 <li>
-                  • Si en el mismo dispositivo tienes abierta la <strong>cuenta de administración</strong> de otra copropiedad, prueba en <strong>ventana de incógnito</strong> o otro navegador
+                  • El administrador <strong>desactivó el acceso público</strong> a la votación (no es lo
+                  mismo que cerrar una pregunta)
                 </li>
                 <li>
-                  • En celular: abre el enlace en <strong>Chrome o Safari</strong> (no en el navegador interno de WhatsApp u otras apps); algunos lectores de QR alteran el código
+                  • Tras mucho tiempo en segundo plano el móvil puede <strong>recargar la página</strong>; si
+                  el acceso se desactivó mientras tanto, verás este mensaje
+                </li>
+                <li>• El código es incorrecto o el enlace está incompleto</li>
+                <li>
+                  • Si en el mismo dispositivo tienes abierta la <strong>cuenta de administración</strong> de
+                  otra copropiedad, prueba en <strong>ventana de incógnito</strong> o otro navegador
+                </li>
+                <li>
+                  • En celular: abre el enlace en <strong>Chrome o Safari</strong> (no en el navegador interno
+                  de WhatsApp u otras apps); algunos lectores de QR alteran el código
                 </li>
               </ul>
             </div>
@@ -1641,19 +1737,14 @@ export default function VotacionPublicaPage() {
                 <Alert className="mb-3 border-amber-200 dark:border-amber-800 bg-amber-50/90 dark:bg-amber-950/30">
                   <AlertTriangle className="h-4 w-4 text-amber-600" />
                   <AlertDescription className="text-amber-900 dark:text-amber-100 text-sm">
-                    El administrador aún no ha iniciado la sesión de verificación o votación. Esta página se actualizará sola cuando esté lista.
+                    El administrador aún no ha iniciado la sesión de verificación o votación. Esta página se
+                    actualizará sola cuando esté lista.
                   </AlertDescription>
                 </Alert>
               )}
-              <h2 className="font-bold text-gray-900 dark:text-white mb-2">
-                {asamblea.nombre}
-              </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                🏢 {asamblea.nombre_conjunto}
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                📅 {formatFecha(asamblea.fecha)}
-              </p>
+              <h2 className="font-bold text-gray-900 dark:text-white mb-2">{asamblea.nombre}</h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">🏢 {asamblea.nombre_conjunto}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">📅 {formatFecha(asamblea.fecha)}</p>
             </div>
           )}
 
@@ -1674,16 +1765,15 @@ export default function VotacionPublicaPage() {
                 onKeyPress={(e) => e.key === 'Enter' && handleValidarEmail()}
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                ℹ️ Ingresa el email, teléfono o número de identificación registrado en tu unidad o en tu poder (si eres tercero)
+                ℹ️ Ingresa el email, teléfono o número de identificación registrado en tu unidad o en tu poder
+                (si eres tercero)
               </p>
             </div>
 
             {error && (
               <Alert className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
                 <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
-                <AlertDescription className="text-red-800 dark:text-red-200">
-                  {error}
-                </AlertDescription>
+                <AlertDescription className="text-red-800 dark:text-red-200">{error}</AlertDescription>
               </Alert>
             )}
 
@@ -1710,7 +1800,8 @@ export default function VotacionPublicaPage() {
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
             <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-              🔒 Solo podrás votar si tu email, teléfono o identificación está registrado en una unidad o en un poder activo.
+              🔒 Solo podrás votar si tu email, teléfono o identificación está registrado en una unidad o en
+              un poder activo.
             </p>
           </div>
         </div>
@@ -1746,7 +1837,10 @@ export default function VotacionPublicaPage() {
           <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-200 dark:border-gray-700 text-left text-xs sm:text-sm text-gray-700 dark:text-gray-300 max-h-40 sm:max-h-48 overflow-y-auto min-w-0">
             <p className="font-semibold mb-2">Ley 1581 de 2012 (Colombia) — Protección de datos personales</p>
             <p className="mb-2">
-              Al continuar, usted acepta que sus datos personales (correo electrónico o teléfono, votos emitidos y actividad en la plataforma) sean tratados por <strong>Votaciones de Asambleas Online</strong> y por el administrador del conjunto únicamente para:
+              Al continuar, usted acepta que sus datos personales (correo electrónico o teléfono, votos
+              emitidos y actividad en la plataforma) sean tratados por{' '}
+              <strong>Votaciones de Asambleas Online</strong> y por el administrador del conjunto únicamente
+              para:
             </p>
             <ul className="list-disc list-inside space-y-1 mb-2">
               <li>Gestionar su participación en esta votación</li>
@@ -1754,7 +1848,8 @@ export default function VotacionPublicaPage() {
               <li>Cumplir con las obligaciones legales aplicables</li>
             </ul>
             <p>
-              Puede ejercer sus derechos de acceso, corrección y supresión de sus datos contactando al administrador de su conjunto o a través de los canales indicados en la plataforma.
+              Puede ejercer sus derechos de acceso, corrección y supresión de sus datos contactando al
+              administrador de su conjunto o a través de los canales indicados en la plataforma.
             </p>
           </div>
           <p className="text-xs text-center text-gray-600 dark:text-gray-400 mb-4">
@@ -1777,14 +1872,17 @@ export default function VotacionPublicaPage() {
               className="mt-1 shrink-0 rounded-sm border-gray-300 dark:border-gray-600 text-primary focus:ring-primary"
             />
             <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 wrap-break-word">
-              Acepto el tratamiento de mis datos personales conforme a lo indicado anteriormente y según la Ley 1581 de 2012.
+              Acepto el tratamiento de mis datos personales conforme a lo indicado anteriormente y según la
+              Ley 1581 de 2012.
             </span>
           </label>
 
           {error && (
             <Alert className="mb-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 min-w-0">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">{error}</AlertDescription>
+              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">
+                {error}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -1827,7 +1925,9 @@ export default function VotacionPublicaPage() {
         <div className="max-w-md w-full min-w-0 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700">
           <div className="text-center min-w-0 space-y-6">
             <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-linear-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center">
-              <span className="text-3xl sm:text-4xl" aria-hidden>🙏</span>
+              <span className="text-3xl sm:text-4xl" aria-hidden>
+                🙏
+              </span>
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -1839,7 +1939,9 @@ export default function VotacionPublicaPage() {
             </div>
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800 text-left">
               <p className="text-sm text-amber-900 dark:text-amber-200 wrap-break-word">
-                <strong>Sin aceptar el tratamiento de tus datos personales</strong> no es posible participar en la votación en línea. Esto es requerido por la Ley 1581 de 2012 (Colombia) para proteger tu información.
+                <strong>Sin aceptar el tratamiento de tus datos personales</strong> no es posible participar
+                en la votación en línea. Esto es requerido por la Ley 1581 de 2012 (Colombia) para proteger tu
+                información.
               </p>
               <p className="text-sm text-amber-800 dark:text-amber-300 mt-2 wrap-break-word">
                 Si cambias de opinión, puedes volver atrás y aceptar para continuar con tu voto.
@@ -1861,8 +1963,8 @@ export default function VotacionPublicaPage() {
 
   if (step === 'votar') {
     const totalCoeficiente = unidades.reduce((sum, u) => sum + u.coeficiente, 0)
-    const unidadesPropias = unidades.filter(u => !u.es_poder)
-    const unidadesPoderes = unidades.filter(u => u.es_poder)
+    const unidadesPropias = unidades.filter((u) => !u.es_poder)
+    const unidadesPoderes = unidades.filter((u) => u.es_poder)
     const idsYaRepresentados = new Set(unidades.map((u) => u.id))
     const opcionesOtorgantesPoder = unidadesDelegacionOpciones.filter((u) => !idsYaRepresentados.has(u.id))
     const todasVotadas =
@@ -1872,14 +1974,18 @@ export default function VotacionPublicaPage() {
       )
 
     const pctColor = (pct: number) =>
-      pct > 50 ? 'text-green-600 dark:text-green-400' :
-      pct >= 30 ? 'text-amber-600 dark:text-amber-400' :
-      'text-red-600 dark:text-red-400'
+      pct > 50
+        ? 'text-green-600 dark:text-green-400'
+        : pct >= 30
+          ? 'text-amber-600 dark:text-amber-400'
+          : 'text-red-600 dark:text-red-400'
 
     const pctBg = (pct: number) =>
-      pct > 50 ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' :
-      pct >= 30 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' :
-      'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+      pct > 50
+        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+        : pct >= 30
+          ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+          : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
 
     const TABS = [
       { id: 'votacion' as const, label: 'Votación', short: 'Votar' },
@@ -1899,14 +2005,16 @@ export default function VotacionPublicaPage() {
                 Confirmación de presencia (respaldo)
               </DialogTitle>
               <DialogDescription>
-                Tu presencia se detecta automáticamente en tiempo real. Si se solicita esta confirmación, úsala como respaldo para dejar constancia adicional en el acta.
+                Tu presencia se detecta automáticamente en tiempo real. Si se solicita esta confirmación,
+                úsala como respaldo para dejar constancia adicional en el acta.
               </DialogDescription>
             </DialogHeader>
             {statsVerificacion && statsVerificacion.total_verificados > 0 && (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 text-xs">
                 <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span className="text-indigo-700 dark:text-indigo-300">
-                  {statsVerificacion.total_verificados} unidades ya confirmaron ({statsVerificacion.porcentaje_verificado.toFixed(1)}%)
+                  {statsVerificacion.total_verificados} unidades ya confirmaron (
+                  {statsVerificacion.porcentaje_verificado.toFixed(1)}%)
                 </span>
               </div>
             )}
@@ -1956,7 +2064,8 @@ export default function VotacionPublicaPage() {
                 </p>
               ) : (
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Orden del día: {ordenDiaPublico.puntos.length} punto(s) programado(s). La mesa aún no indica el punto en curso.
+                  Orden del día: {ordenDiaPublico.puntos.length} punto(s) programado(s). La mesa aún no indica
+                  el punto en curso.
                 </p>
               )}
             </div>
@@ -1972,41 +2081,64 @@ export default function VotacionPublicaPage() {
                 Ayuda: cómo votar
               </DialogTitle>
               <DialogDescription>
-                Guía rápida para participar en la votación en línea. La lista de preguntas puede actualizarse en vivo cuando el administrador abre o cierra preguntas.
+                Guía rápida para participar en la votación en línea. La lista de preguntas puede actualizarse
+                en vivo cuando el administrador abre o cierra preguntas.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 text-sm text-gray-700 dark:text-gray-300">
               <div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Pasos de la votación</h4>
                 <ol className="list-decimal list-inside space-y-1 text-gray-600 dark:text-gray-400">
-                  <li><strong>Código de acceso</strong> — El enlace o QR que te enviaron ya incluye el código.</li>
-                  <li><strong>Email o teléfono</strong> — Ingresa el que está registrado en tu unidad o con el que tienes poderes.</li>
-                  <li><strong>Consentimiento</strong> — Acepta el tratamiento de datos (Ley 1581) para continuar.</li>
-                  <li><strong>Votar</strong> — En cada pregunta elige una opción por cada una de tus unidades (propias y poderes).</li>
+                  <li>
+                    <strong>Código de acceso</strong> — El enlace o QR que te enviaron ya incluye el código.
+                  </li>
+                  <li>
+                    <strong>Email o teléfono</strong> — Ingresa el que está registrado en tu unidad o con el
+                    que tienes poderes.
+                  </li>
+                  <li>
+                    <strong>Consentimiento</strong> — Acepta el tratamiento de datos (Ley 1581) para
+                    continuar.
+                  </li>
+                  <li>
+                    <strong>Votar</strong> — En cada pregunta elige una opción por cada una de tus unidades
+                    (propias y poderes).
+                  </li>
                 </ol>
               </div>
               <div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Tipos de votación</h4>
                 <p className="text-gray-600 dark:text-gray-400">
-                  <strong>Por coeficiente:</strong> el peso de tu voto es el % de copropiedad de tu unidad (Ley 675). <strong>Nominal:</strong> cada unidad cuenta como un voto. Los resultados se muestran según el tipo definido por el administrador.
+                  <strong>Por coeficiente:</strong> el peso de tu voto es el % de copropiedad de tu unidad
+                  (Ley 675). <strong>Nominal:</strong> cada unidad cuenta como un voto. Los resultados se
+                  muestran según el tipo definido por el administrador.
                 </p>
               </div>
               <div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Poderes</h4>
                 <p className="text-gray-600 dark:text-gray-400">
-                  Si te otorgaron un poder, verás esas unidades junto con las tuyas en la votación. Para declarar un poder nuevo o ver solicitudes en verificación, usa la pestaña <strong>Poderes</strong>.
+                  Si te otorgaron un poder, verás esas unidades junto con las tuyas en la votación. Para
+                  declarar un poder nuevo o ver solicitudes en verificación, usa la pestaña{' '}
+                  <strong>Poderes</strong>.
                 </p>
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Verificación de asistencia</h4>
+                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                  Verificación de asistencia
+                </h4>
                 <p className="text-gray-600 dark:text-gray-400">
-                  El quórum se actualiza automáticamente por presencia activa y voto. Si aparece esta confirmación, es un respaldo administrativo.
+                  El quórum se actualiza automáticamente por presencia activa y voto. Si aparece esta
+                  confirmación, es un respaldo administrativo.
                 </p>
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Actualización de la votación</h4>
+                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                  Actualización de la votación
+                </h4>
                 <p className="text-gray-600 dark:text-gray-400">
-                  Si el administrador abre o cierra preguntas mientras votas, la pantalla puede refrescarse sola para mostrar los cambios. Si no ves una pregunta nueva, usa el botón de actualizar de tu navegador o vuelve a entrar al enlace.
+                  Si el administrador abre o cierra preguntas mientras votas, la pantalla puede refrescarse
+                  sola para mostrar los cambios. Si no ves una pregunta nueva, usa el botón de actualizar de
+                  tu navegador o vuelve a entrar al enlace.
                 </p>
               </div>
             </div>
@@ -2018,9 +2150,7 @@ export default function VotacionPublicaPage() {
           <DialogContent className="max-w-xs rounded-2xl">
             <DialogHeader>
               <DialogTitle>Menú</DialogTitle>
-              <DialogDescription>
-                Opciones de tu sesión de votación.
-              </DialogDescription>
+              <DialogDescription>Opciones de tu sesión de votación.</DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
               <Button
@@ -2053,8 +2183,12 @@ export default function VotacionPublicaPage() {
           <div className="max-w-2xl mx-auto px-4 py-2">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{asamblea?.nombre_conjunto}</p>
-                <h1 className="text-sm font-bold text-gray-900 dark:text-white truncate">{asamblea?.nombre}</h1>
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                  {asamblea?.nombre_conjunto}
+                </p>
+                <h1 className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                  {asamblea?.nombre}
+                </h1>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -2088,10 +2222,18 @@ export default function VotacionPublicaPage() {
                   </span>
                 )}
                 {statsVerificacion && (
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(statsVerificacion.porcentaje_verificado)}`}>
-                    <UserCheck className={`w-3.5 h-3.5 shrink-0 ${pctColor(statsVerificacion.porcentaje_verificado)}`} />
-                    <span className={pctColor(statsVerificacion.porcentaje_verificado)}>{statsVerificacion.porcentaje_verificado.toFixed(1)}%</span>
-                    <span className="text-gray-500 dark:text-gray-400">({statsVerificacion.total_verificados} verif.)</span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(statsVerificacion.porcentaje_verificado)}`}
+                  >
+                    <UserCheck
+                      className={`w-3.5 h-3.5 shrink-0 ${pctColor(statsVerificacion.porcentaje_verificado)}`}
+                    />
+                    <span className={pctColor(statsVerificacion.porcentaje_verificado)}>
+                      {statsVerificacion.porcentaje_verificado.toFixed(1)}%
+                    </span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      ({statsVerificacion.total_verificados} verif.)
+                    </span>
                   </span>
                 )}
                 {(verificacionActiva || !!statsVerificacion) && (
@@ -2101,9 +2243,17 @@ export default function VotacionPublicaPage() {
                         ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300'
                         : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
                     }`}
-                    title={yaVerifico ? 'Tu asistencia quedó verificada en la última validación.' : 'Tu asistencia no quedó verificada en la última validación.'}
+                    title={
+                      yaVerifico
+                        ? 'Tu asistencia quedó verificada en la última validación.'
+                        : 'Tu asistencia no quedó verificada en la última validación.'
+                    }
                   >
-                    {yaVerifico ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                    {yaVerifico ? (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <XCircle className="w-3.5 h-3.5" />
+                    )}
                     {yaVerifico ? 'Presencia confirmada' : 'Presencia en validación'}
                   </span>
                 )}
@@ -2125,11 +2275,11 @@ export default function VotacionPublicaPage() {
                   <span className="hidden sm:inline truncate">{tab.label}</span>
                   <span className="sm:hidden truncate">{tab.short}</span>
                   {tab.id === 'votacion' && preguntas.length > 0 && (
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-green-500 text-white text-xs font-bold shrink-0">{preguntas.length}</span>
+                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-green-500 text-white text-xs font-bold shrink-0">
+                      {preguntas.length}
+                    </span>
                   )}
-                  {tab.id === 'avance' && todasVotadas && (
-                    <span className="text-green-500 shrink-0">✓</span>
-                  )}
+                  {tab.id === 'avance' && todasVotadas && <span className="text-green-500 shrink-0">✓</span>}
                   {tab.id === 'poderes' && misPoderesPendientes.length > 0 && (
                     <span className="inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full bg-amber-500 text-white text-xs font-bold shrink-0">
                       {misPoderesPendientes.length}
@@ -2142,7 +2292,6 @@ export default function VotacionPublicaPage() {
         </div>
 
         <div className="max-w-2xl mx-auto px-4 py-4 pb-10">
-
           {/* ── TAB 1: VOTACIÓN ── */}
           {tabActivo === 'votacion' && (
             <div className="space-y-4">
@@ -2150,7 +2299,9 @@ export default function VotacionPublicaPage() {
                 <Alert className="border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/40">
                   <UserCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   <AlertDescription className="text-indigo-900 dark:text-indigo-100 text-sm">
-                    Has aceptado el tratamiento de datos. El administrador aún no ha abierto la <strong>votación</strong>: cuando lo haga, las preguntas aparecerán aquí automáticamente. Puedes dejar esta página abierta.
+                    Has aceptado el tratamiento de datos. El administrador aún no ha abierto la{' '}
+                    <strong>votación</strong>: cuando lo haga, las preguntas aparecerán aquí automáticamente.
+                    Puedes dejar esta página abierta.
                   </AlertDescription>
                 </Alert>
               )}
@@ -2176,305 +2327,347 @@ export default function VotacionPublicaPage() {
                 </div>
               )}
 
-          {/* Tarjetas de votación */}
-          <div className="space-y-4">
-            {preguntas.length === 0 ? (
-              <>
-                <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700 text-center">
-                  <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    No hay preguntas abiertas
-                  </h2>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    En este momento no hay preguntas disponibles para votar. El administrador abrirá las preguntas cuando inicie la votación.
-                  </p>
-                </div>
-                {/* Cuando tampoco hay verificación de asistencia activa, mostrar QR para compartir acceso con quienes no han ingresado */}
-                {!verificacionActiva && urlVotacionCompartir && (
-                  <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700">
-                    <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-                      <div className="flex flex-col items-center shrink-0">
-                        <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-3">
-                          <QrCode className="w-5 h-5" aria-hidden />
-                          <span className="text-sm font-semibold">Comparte el acceso</span>
-                        </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 text-center mb-3 max-w-[220px]">
-                          Quienes ya están dentro pueden mostrar este QR para que otros ingresen a la votación.
-                        </p>
-                        <div className="bg-white p-3 sm:p-4 rounded-2xl shadow-inner border border-gray-100 dark:border-gray-700 w-[160px] h-[160px] sm:w-[200px] sm:h-[200px] flex items-center justify-center" role="img" aria-label="Código QR de acceso a la página de votación">
-                          <QRCodeSVG value={urlVotacionCompartir} size={200} level="H" includeMargin style={{ width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%' }} />
-                        </div>
-                      </div>
-                      <div className="flex-1 w-full sm:w-auto flex flex-col items-center sm:items-start gap-3">
-                        <p className="text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
-                          O copia el enlace y compártelo por WhatsApp, correo o mensaje:
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-2 w-full max-w-md">
-                          <input
-                            type="text"
-                            readOnly
-                            value={urlVotacionCompartir}
-                            className="flex-1 min-w-0 text-sm bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-gray-700 dark:text-gray-300 truncate"
-                            aria-label="Enlace de votación"
-                          />
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={async () => {
-                              if (copiandoEnlace) return
-                              setCopiandoEnlace(true)
-                              try {
-                                await navigator.clipboard.writeText(urlVotacionCompartir)
-                                toast.success('Enlace copiado. Compártelo con quien necesite ingresar.')
-                              } catch {
-                                toast.error('No se pudo copiar. Copia el enlace manualmente.')
-                              } finally {
-                                setCopiandoEnlace(false)
-                              }
-                            }}
-                            disabled={copiandoEnlace}
-                            className="shrink-0 inline-flex items-center gap-2 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
-                          >
-                            <Copy className="w-4 h-4" />
-                            {copiandoEnlace ? 'Copiado…' : 'Copiar enlace'}
-                          </Button>
-                        </div>
-                      </div>
+              {/* Tarjetas de votación */}
+              <div className="space-y-4">
+                {preguntas.length === 0 ? (
+                  <>
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700 text-center">
+                      <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                        No hay preguntas abiertas
+                      </h2>
+                      <p className="text-gray-600 dark:text-gray-400">
+                        En este momento no hay preguntas disponibles para votar. El administrador abrirá las
+                        preguntas cuando inicie la votación.
+                      </p>
                     </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              preguntas.map((pregunta, index) => {
-                const votoActual = votosActuales.find(v => v.pregunta_id === pregunta.id)
-                const stats = estadisticas[pregunta.id]
-
-                return (
-                  <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    {/* Header de la Pregunta */}
-                    <div className="bg-linear-to-r from-indigo-600 to-purple-600 p-4 sm:p-6">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-bold">
-                              Pregunta {index + 1}
-                            </span>
-                            <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center">
-                              <div className="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></div>
-                              ABIERTA
-                            </span>
-                            {statsVerificacion && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">
-                                <UserCheck className="w-3 h-3 shrink-0" />
-                                {statsVerificacion.porcentaje_verificado.toFixed(1)}%
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="text-lg sm:text-xl font-bold text-white mb-1 wrap-break-word">
-                            {pregunta.texto_pregunta}
-                          </h3>
-                          {pregunta.descripcion && (
-                            <p className="text-white/80 text-sm">
-                              {pregunta.descripcion}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 sm:p-6">
-                      {/* Resumen de votación */}
-                      {(() => {
-                        const votosDeEstaPregunta = votosActuales.filter(v => v.pregunta_id === pregunta.id)
-                        const unidadesVotadas = votosDeEstaPregunta.length
-                        const totalUnidades = unidades.length
-                        const porcentajeCompletado = totalUnidades > 0 ? (unidadesVotadas / totalUnidades) * 100 : 0
-
-                        return unidadesVotadas > 0 && (
-                          <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                            <div className="flex items-center justify-between mb-2">
-                              <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
-                                Tu progreso de votación
-                              </p>
-                              <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
-                                {unidadesVotadas}/{totalUnidades} unidades
-                              </span>
+                    {/* Cuando tampoco hay verificación de asistencia activa, mostrar QR para compartir acceso con quienes no han ingresado */}
+                    {!verificacionActiva && urlVotacionCompartir && (
+                      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700">
+                        <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                          <div className="flex flex-col items-center shrink-0">
+                            <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-3">
+                              <QrCode className="w-5 h-5" aria-hidden />
+                              <span className="text-sm font-semibold">Comparte el acceso</span>
                             </div>
-                            <div className="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
-                              <div 
-                                className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-500"
-                                style={{ width: `${porcentajeCompletado}%` }}
+                            <p className="text-xs text-gray-500 dark:text-gray-400 text-center mb-3 max-w-[220px]">
+                              Quienes ya están dentro pueden mostrar este QR para que otros ingresen a la
+                              votación.
+                            </p>
+                            <div
+                              className="bg-white p-3 sm:p-4 rounded-2xl shadow-inner border border-gray-100 dark:border-gray-700 w-[160px] h-[160px] sm:w-[200px] sm:h-[200px] flex items-center justify-center"
+                              role="img"
+                              aria-label="Código QR de acceso a la página de votación"
+                            >
+                              <QRCodeSVG
+                                value={urlVotacionCompartir}
+                                size={200}
+                                level="H"
+                                includeMargin
+                                style={{ width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%' }}
                               />
                             </div>
-                            {unidadesVotadas === totalUnidades && (
-                              <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center">
-                                <CheckCircle2 className="w-3 h-3 mr-1" />
-                                ¡Has votado con todas tus unidades!
-                              </p>
-                            )}
                           </div>
-                        )
-                      })()}
-
-                      {/* Votar una sola vez por todas las unidades pendientes */}
-                      {(() => {
-                        const pendientes = unidades.filter(
-                          (u) => !votosActuales.some((v) => v.pregunta_id === pregunta.id && v.unidad_id === u.id)
-                        )
-                        if (pendientes.length < 2) return null
-                        const elegida =
-                          votoConjunto?.preguntaId === pregunta.id
-                            ? pregunta.opciones.find((o) => o.id === votoConjunto.opcionId)
-                            : undefined
-                        return (
-                          <div className="mb-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
-                            {elegida ? (
-                              <div role="alert">
-                                <p className="text-sm text-indigo-950 dark:text-indigo-100">
-                                  Vas a votar <strong>«{elegida.texto}»</strong> por {pendientes.length} unidades:{' '}
-                                  {pendientes.map((u) => `${u.torre}-${u.numero}${u.es_poder ? ' (poder)' : ''}`).join(', ')}.
-                                </p>
-                                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleVotarPendientes(pregunta.id, elegida.id)}
-                                    disabled={votando === pregunta.id}
-                                    className="min-h-11 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-                                  >
-                                    Confirmar {pendientes.length} votos
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setVotoConjunto(null)}
-                                    className="min-h-11 rounded-xl border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-900 dark:border-indigo-700 dark:text-indigo-100"
-                                  >
-                                    Volver
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <>
-                                <p className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
-                                  Votar igual por mis {pendientes.length} unidades pendientes
-                                </p>
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                  {pregunta.opciones.map((opcion) => (
-                                    <button
-                                      key={opcion.id}
-                                      type="button"
-                                      onClick={() => setVotoConjunto({ preguntaId: pregunta.id, opcionId: opcion.id })}
-                                      disabled={votando === pregunta.id}
-                                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 disabled:opacity-50 dark:border-indigo-700 dark:bg-gray-800 dark:text-white"
-                                    >
-                                      <span
-                                        className="h-3 w-3 shrink-0 rounded-full"
-                                        style={{ backgroundColor: opcion.color }}
-                                        aria-hidden
-                                      />
-                                      {opcion.texto}
-                                    </button>
-                                  ))}
-                                </div>
-                                <p className="mt-2 text-xs text-indigo-900 dark:text-indigo-200">
-                                  O vota unidad por unidad más abajo.
-                                </p>
-                              </>
-                            )}
+                          <div className="flex-1 w-full sm:w-auto flex flex-col items-center sm:items-start gap-3">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
+                              O copia el enlace y compártelo por WhatsApp, correo o mensaje:
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-2 w-full max-w-md">
+                              <input
+                                type="text"
+                                readOnly
+                                value={urlVotacionCompartir}
+                                className="flex-1 min-w-0 text-sm bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2 text-gray-700 dark:text-gray-300 truncate"
+                                aria-label="Enlace de votación"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={async () => {
+                                  if (copiandoEnlace) return
+                                  setCopiandoEnlace(true)
+                                  try {
+                                    await navigator.clipboard.writeText(urlVotacionCompartir)
+                                    toast.success('Enlace copiado. Compártelo con quien necesite ingresar.')
+                                  } catch {
+                                    toast.error('No se pudo copiar. Copia el enlace manualmente.')
+                                  } finally {
+                                    setCopiandoEnlace(false)
+                                  }
+                                }}
+                                disabled={copiandoEnlace}
+                                className="shrink-0 inline-flex items-center gap-2 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                              >
+                                <Copy className="w-4 h-4" />
+                                {copiandoEnlace ? 'Copiado…' : 'Copiar enlace'}
+                              </Button>
+                            </div>
                           </div>
-                        )
-                      })()}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  preguntas.map((pregunta, index) => {
+                    const votoActual = votosActuales.find((v) => v.pregunta_id === pregunta.id)
+                    const stats = estadisticas[pregunta.id]
 
-                      {/* Votar por cada unidad */}
-                      <div className="space-y-6 mb-6">
-                        {unidades.map((unidad) => {
-                          const votoUnidad = votosActuales.find(v => v.pregunta_id === pregunta.id && v.unidad_id === unidad.id)
-                          
-                          return (
-                            <div key={unidad.id} className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900">
-                              {/* Header de la unidad: responsive para que "Votado" y opción no desborden */}
-                              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
-                                <div className="min-w-0 flex-1">
-                                  <p className="font-bold text-gray-900 dark:text-white truncate">
-                                    {unidad.torre} - {unidad.numero}
-                                  </p>
-                                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                    Coeficiente: {unidad.coeficiente.toFixed(6)}%
-                                    {unidad.es_poder && (
-                                      <span className="ml-2 text-purple-600 dark:text-purple-400">• Poder</span>
-                                    )}
-                                  </p>
-                                </div>
-                                {votoUnidad && (
-                                  <div className="shrink-0 flex flex-col items-end gap-0.5 text-right min-w-0 max-w-full">
-                                    <span className="text-xs bg-green-500 text-white px-2 py-1 rounded-full whitespace-nowrap">
-                                      ✓ Votado
-                                    </span>
-                                    <p className="text-xs text-green-600 dark:text-green-400 wrap-break-word line-clamp-2">
-                                      {votoUnidad.opcion_texto}
-                                    </p>
-                                  </div>
+                    return (
+                      <div
+                        key={pregunta.id}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+                      >
+                        {/* Header de la Pregunta */}
+                        <div className="bg-linear-to-r from-indigo-600 to-purple-600 p-4 sm:p-6">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-2">
+                                <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-bold">
+                                  Pregunta {index + 1}
+                                </span>
+                                <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center">
+                                  <div className="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></div>
+                                  ABIERTA
+                                </span>
+                                {statsVerificacion && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">
+                                    <UserCheck className="w-3 h-3 shrink-0" />
+                                    {statsVerificacion.porcentaje_verificado.toFixed(1)}%
+                                  </span>
                                 )}
                               </div>
+                              <h3 className="text-lg sm:text-xl font-bold text-white mb-1 wrap-break-word">
+                                {pregunta.texto_pregunta}
+                              </h3>
+                              {pregunta.descripcion && (
+                                <p className="text-white/80 text-sm">{pregunta.descripcion}</p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
 
-                              {/* Opciones de votación para esta unidad */}
-                              <div className="space-y-2">
-                                {pregunta.opciones.map((opcion) => {
-                                  const esVotoActual = votoUnidad?.opcion_id === opcion.id
-                                  const stats_opcion = stats?.resultados?.find(r => r.opcion_id === opcion.id)
-                                  const tipoVotBtn = stats?.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
-                                  const porcentajeTotal = stats_opcion ? pctRelevante(stats_opcion, tipoVotBtn) : 0
-                                  const porcentajeEmitidos = stats_opcion?.porcentaje_coeficiente_emitido ?? stats_opcion?.porcentaje_coeficiente ?? 0
+                        <div className="p-4 sm:p-6">
+                          {/* Resumen de votación */}
+                          {(() => {
+                            const votosDeEstaPregunta = votosActuales.filter(
+                              (v) => v.pregunta_id === pregunta.id
+                            )
+                            const unidadesVotadas = votosDeEstaPregunta.length
+                            const totalUnidades = unidades.length
+                            const porcentajeCompletado =
+                              totalUnidades > 0 ? (unidadesVotadas / totalUnidades) * 100 : 0
 
-                                  return (
-                                    <button
-                                      key={opcion.id}
-                                      onClick={() => handleVotar(pregunta.id, unidad.id, opcion.id)}
-                                      disabled={votando === pregunta.id}
-                                      aria-pressed={esVotoActual}
-                                      className={`
+                            return (
+                              unidadesVotadas > 0 && (
+                                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+                                      Tu progreso de votación
+                                    </p>
+                                    <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+                                      {unidadesVotadas}/{totalUnidades} unidades
+                                    </span>
+                                  </div>
+                                  <div className="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
+                                    <div
+                                      className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-500"
+                                      style={{ width: `${porcentajeCompletado}%` }}
+                                    />
+                                  </div>
+                                  {unidadesVotadas === totalUnidades && (
+                                    <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center">
+                                      <CheckCircle2 className="w-3 h-3 mr-1" />
+                                      ¡Has votado con todas tus unidades!
+                                    </p>
+                                  )}
+                                </div>
+                              )
+                            )
+                          })()}
+
+                          {/* Votar una sola vez por todas las unidades pendientes */}
+                          {(() => {
+                            const pendientes = unidades.filter(
+                              (u) =>
+                                !votosActuales.some(
+                                  (v) => v.pregunta_id === pregunta.id && v.unidad_id === u.id
+                                )
+                            )
+                            if (pendientes.length < 2) return null
+                            const elegida =
+                              votoConjunto?.preguntaId === pregunta.id
+                                ? pregunta.opciones.find((o) => o.id === votoConjunto.opcionId)
+                                : undefined
+                            return (
+                              <div className="mb-5 rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
+                                {elegida ? (
+                                  <div role="alert">
+                                    <p className="text-sm text-indigo-950 dark:text-indigo-100">
+                                      Vas a votar <strong>«{elegida.texto}»</strong> por {pendientes.length}{' '}
+                                      unidades:{' '}
+                                      {pendientes
+                                        .map((u) => `${u.torre}-${u.numero}${u.es_poder ? ' (poder)' : ''}`)
+                                        .join(', ')}
+                                      .
+                                    </p>
+                                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleVotarPendientes(pregunta.id, elegida.id)}
+                                        disabled={votando === pregunta.id}
+                                        className="min-h-11 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                      >
+                                        Confirmar {pendientes.length} votos
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setVotoConjunto(null)}
+                                        className="min-h-11 rounded-xl border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-900 dark:border-indigo-700 dark:text-indigo-100"
+                                      >
+                                        Volver
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <p className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
+                                      Votar igual por mis {pendientes.length} unidades pendientes
+                                    </p>
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                      {pregunta.opciones.map((opcion) => (
+                                        <button
+                                          key={opcion.id}
+                                          type="button"
+                                          onClick={() =>
+                                            setVotoConjunto({ preguntaId: pregunta.id, opcionId: opcion.id })
+                                          }
+                                          disabled={votando === pregunta.id}
+                                          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 disabled:opacity-50 dark:border-indigo-700 dark:bg-gray-800 dark:text-white"
+                                        >
+                                          <span
+                                            className="h-3 w-3 shrink-0 rounded-full"
+                                            style={{ backgroundColor: opcion.color }}
+                                            aria-hidden
+                                          />
+                                          {opcion.texto}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <p className="mt-2 text-xs text-indigo-900 dark:text-indigo-200">
+                                      O vota unidad por unidad más abajo.
+                                    </p>
+                                  </>
+                                )}
+                              </div>
+                            )
+                          })()}
+
+                          {/* Votar por cada unidad */}
+                          <div className="space-y-6 mb-6">
+                            {unidades.map((unidad) => {
+                              const votoUnidad = votosActuales.find(
+                                (v) => v.pregunta_id === pregunta.id && v.unidad_id === unidad.id
+                              )
+
+                              return (
+                                <div
+                                  key={unidad.id}
+                                  className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-900"
+                                >
+                                  {/* Header de la unidad: responsive para que "Votado" y opción no desborden */}
+                                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-200 dark:border-gray-700">
+                                    <div className="min-w-0 flex-1">
+                                      <p className="font-bold text-gray-900 dark:text-white truncate">
+                                        {unidad.torre} - {unidad.numero}
+                                      </p>
+                                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                        Coeficiente: {unidad.coeficiente.toFixed(6)}%
+                                        {unidad.es_poder && (
+                                          <span className="ml-2 text-purple-600 dark:text-purple-400">
+                                            • Poder
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                    {votoUnidad && (
+                                      <div className="shrink-0 flex flex-col items-end gap-0.5 text-right min-w-0 max-w-full">
+                                        <span className="text-xs bg-green-500 text-white px-2 py-1 rounded-full whitespace-nowrap">
+                                          ✓ Votado
+                                        </span>
+                                        <p className="text-xs text-green-600 dark:text-green-400 wrap-break-word line-clamp-2">
+                                          {votoUnidad.opcion_texto}
+                                        </p>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Opciones de votación para esta unidad */}
+                                  <div className="space-y-2">
+                                    {pregunta.opciones.map((opcion) => {
+                                      const esVotoActual = votoUnidad?.opcion_id === opcion.id
+                                      const stats_opcion = stats?.resultados?.find(
+                                        (r) => r.opcion_id === opcion.id
+                                      )
+                                      const tipoVotBtn =
+                                        stats?.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
+                                      const porcentajeTotal = stats_opcion
+                                        ? pctRelevante(stats_opcion, tipoVotBtn)
+                                        : 0
+                                      const porcentajeEmitidos =
+                                        stats_opcion?.porcentaje_coeficiente_emitido ??
+                                        stats_opcion?.porcentaje_coeficiente ??
+                                        0
+
+                                      return (
+                                        <button
+                                          key={opcion.id}
+                                          onClick={() => handleVotar(pregunta.id, unidad.id, opcion.id)}
+                                          disabled={votando === pregunta.id}
+                                          aria-pressed={esVotoActual}
+                                          className={`
                                         w-full min-w-0 text-left p-3.5 rounded-xl border-2 transition-all relative
-                                        ${esVotoActual 
-                                          ? 'border-green-500 bg-green-100 dark:bg-green-900/40 ring-2 ring-inset ring-green-400/80 dark:ring-green-600/80 shadow-xs' 
-                                          : 'border-gray-300 dark:border-gray-600 hover:border-indigo-400 dark:hover:border-indigo-500 bg-white dark:bg-gray-800'
+                                        ${
+                                          esVotoActual
+                                            ? 'border-green-500 bg-green-100 dark:bg-green-900/40 ring-2 ring-inset ring-green-400/80 dark:ring-green-600/80 shadow-xs'
+                                            : 'border-gray-300 dark:border-gray-600 hover:border-indigo-400 dark:hover:border-indigo-500 bg-white dark:bg-gray-800'
                                         }
                                         ${votando === pregunta.id ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                                       `}
-                                    >
-                                      <div className="flex items-start gap-2 min-w-0 w-full">
-                                        <div 
-                                          className="w-3 h-3 rounded-full border-2 shrink-0 mt-0.5"
-                                          style={{ 
-                                            backgroundColor: esVotoActual ? opcion.color : 'transparent',
-                                            borderColor: opcion.color 
-                                          }}
-                                        />
-                                        <div className="min-w-0 flex-1 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                                          <span className="text-sm font-medium text-gray-900 dark:text-white wrap-break-word text-left">
-                                            {opcion.texto}
-                                          </span>
-                                          {esVotoActual && (
-                                            <span className="text-xs sm:text-xs bg-green-700 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0 self-start sm:self-center">
-                                              ✓ Seleccionada
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-                                    </button>
-                                  )
-                                })}
-                              </div>
-                            </div>
-                          )
-                        })}
+                                        >
+                                          <div className="flex items-start gap-2 min-w-0 w-full">
+                                            <div
+                                              className="w-3 h-3 rounded-full border-2 shrink-0 mt-0.5"
+                                              style={{
+                                                backgroundColor: esVotoActual ? opcion.color : 'transparent',
+                                                borderColor: opcion.color,
+                                              }}
+                                            />
+                                            <div className="min-w-0 flex-1 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                                              <span className="text-sm font-medium text-gray-900 dark:text-white wrap-break-word text-left">
+                                                {opcion.texto}
+                                              </span>
+                                              {esVotoActual && (
+                                                <span className="text-xs sm:text-xs bg-green-700 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0 self-start sm:self-center">
+                                                  ✓ Seleccionada
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
-
+                    )
+                  })
+                )}
+              </div>
             </div>
           )}
 
@@ -2483,39 +2676,54 @@ export default function VotacionPublicaPage() {
             <div className="space-y-4">
               {/* Chip de quórum verificado global */}
               {(verificacionActiva || statsVerificacion) && (
-                <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border text-sm ${
-                  statsVerificacion?.quorum_alcanzado
-                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                    : (statsVerificacion?.porcentaje_verificado ?? 0) >= 30
-                    ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                    : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
-                }`}>
-                  <UserCheck className={`w-4 h-4 shrink-0 ${statsVerificacion ? pctColor(statsVerificacion.porcentaje_verificado) : 'text-slate-400'}`} />
+                <div
+                  className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border text-sm ${
+                    statsVerificacion?.quorum_alcanzado
+                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                      : (statsVerificacion?.porcentaje_verificado ?? 0) >= 30
+                        ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+                        : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
+                  }`}
+                >
+                  <UserCheck
+                    className={`w-4 h-4 shrink-0 ${statsVerificacion ? pctColor(statsVerificacion.porcentaje_verificado) : 'text-slate-400'}`}
+                  />
                   {statsVerificacion ? (
                     <>
                       <span className="font-medium text-gray-800 dark:text-gray-200">
-                        Asistencia general: <span className={`font-bold ${pctColor(statsVerificacion.porcentaje_verificado)}`}>{statsVerificacion.porcentaje_verificado.toFixed(1)}%</span>
+                        Asistencia general:{' '}
+                        <span className={`font-bold ${pctColor(statsVerificacion.porcentaje_verificado)}`}>
+                          {statsVerificacion.porcentaje_verificado.toFixed(1)}%
+                        </span>
                       </span>
                       <span className="text-xs text-gray-500 dark:text-gray-400">
-                        ({statsVerificacion.total_verificados} unidades · coef. {statsVerificacion.coeficiente_verificado.toFixed(4)}%)
+                        ({statsVerificacion.total_verificados} unidades · coef.{' '}
+                        {statsVerificacion.coeficiente_verificado.toFixed(4)}%)
                       </span>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                        statsVerificacion.quorum_alcanzado
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                          : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-                      }`}>
-                        {statsVerificacion.quorum_alcanzado ? '✓ Quórum alcanzado (Ley 675 Art. 45)' : '✗ Quórum pendiente (>50%)'}
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                          statsVerificacion.quorum_alcanzado
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                            : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                        }`}
+                      >
+                        {statsVerificacion.quorum_alcanzado
+                          ? '✓ Quórum alcanzado (Ley 675 Art. 45)'
+                          : '✗ Quórum pendiente (>50%)'}
                       </span>
                     </>
                   ) : (
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Cargando avance de presencia y quórum…</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">
+                      Cargando avance de presencia y quórum…
+                    </span>
                   )}
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Umbral de aprobación: {UMBRAL_APROBACION_DEFECTO}% (mayoría simple). Se actualiza automáticamente.
+                  Umbral de aprobación: {UMBRAL_APROBACION_DEFECTO}% (mayoría simple). Se actualiza
+                  automáticamente.
                 </p>
                 <Button
                   onClick={refrescarDatos}
@@ -2540,11 +2748,16 @@ export default function VotacionPublicaPage() {
                     const stats = estadisticas[pregunta.id]
                     if (!stats) {
                       return (
-                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs px-4 py-3">
+                        <div
+                          key={pregunta.id}
+                          className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs px-4 py-3"
+                        >
                           <p className="font-semibold text-gray-900 dark:text-white text-sm">
                             P{index + 1}: {pregunta.texto_pregunta}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Cargando resultados de votación…</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Cargando resultados de votación…
+                          </p>
                         </div>
                       )
                     }
@@ -2558,13 +2771,18 @@ export default function VotacionPublicaPage() {
                     const resultados = stats.resultados ?? []
                     const algunaAprobada = evaluarResultados(resultados, tipoVot, umbral).aprobado
                     return (
-                      <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
+                      <div
+                        key={pregunta.id}
+                        className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs"
+                      >
                         <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-sm truncate max-w-[65%]">
                             P{index + 1}: {pregunta.texto_pregunta}
                           </h4>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${algunaAprobada ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'}`}>
+                            <span
+                              className={`text-xs font-medium px-2 py-0.5 rounded-full ${algunaAprobada ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'}`}
+                            >
                               {algunaAprobada ? '✓ Aprobada' : '○ Pendiente'}
                             </span>
                           </div>
@@ -2594,11 +2812,11 @@ export default function VotacionPublicaPage() {
                                       </>
                                     ) : (
                                       <>
-                                        {tvPub} {(tvPub === 1 ? 'unidad' : 'unidades')} ·{' '}
+                                        {tvPub} {tvPub === 1 ? 'unidad' : 'unidades'} ·{' '}
                                       </>
                                     )}
-                                    {participacion.toFixed(2)}% coef. emitido · {pendienteParticipacion.toFixed(2)}% pendiente
-                                    (del conjunto)
+                                    {participacion.toFixed(2)}% coef. emitido ·{' '}
+                                    {pendienteParticipacion.toFixed(2)}% pendiente (del conjunto)
                                   </>
                                 ) : (
                                   <>
@@ -2616,57 +2834,104 @@ export default function VotacionPublicaPage() {
                                       </>
                                     ) : (
                                       <>
-                                        {tvPub} {(tvPub === 1 ? 'unidad' : 'unidades')} ·{' '}
+                                        {tvPub} {tvPub === 1 ? 'unidad' : 'unidades'} ·{' '}
                                       </>
                                     )}
-                                    {participacion.toFixed(2)}% · {pendienteParticipacion.toFixed(2)}% pendiente
+                                    {participacion.toFixed(2)}% · {pendienteParticipacion.toFixed(2)}%
+                                    pendiente
                                   </>
                                 )}
                               </span>
                             </div>
                             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                              <div className="bg-indigo-500 h-2 rounded-full transition-all duration-500" style={{ width: `${Math.min(participacion, 100)}%` }} />
+                              <div
+                                className="bg-indigo-500 h-2 rounded-full transition-all duration-500"
+                                style={{ width: `${Math.min(participacion, 100)}%` }}
+                              />
                             </div>
                           </div>
                           <div className="space-y-2">
-                            {resultados.map((r: { opcion_id?: string; opcion_texto?: string; color?: string; votos_cantidad?: number; votos_coeficiente?: number; porcentaje_coeficiente_total?: number; porcentaje_coeficiente?: number; porcentaje_nominal_total?: number; porcentaje_votos_emitidos?: number }, ri: number) => {
-                              const pct = pctRelevante(r, tipoVot)
-                              const pasaUmbral = pct >= umbral
-                              const nUnid = r.votos_cantidad ?? 0
-                              return (
-                                <div key={r.opcion_id ?? `opt-${index}-${ri}`} className="flex items-center gap-2">
-                                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.color || '#6366f1' }} />
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex justify-between gap-2 text-xs mb-0.5">
-                                      <span className="text-gray-700 dark:text-gray-300 truncate">{r.opcion_texto ?? '—'}</span>
-                                      <span className={`font-medium shrink-0 text-right ${pasaUmbral ? 'text-green-600 dark:text-green-400' : ''}`}>
-                                        <span className="tabular-nums">{pct.toFixed(2)}%{pasaUmbral ? ' ✓' : ''}</span>
-                                      </span>
-                                    </div>
-                                    <div className="flex justify-end text-xs text-gray-500 dark:text-gray-400 leading-tight">
-                                      {nUnid} {nUnid === 1 ? 'unidad' : 'unidades'}
-                                    </div>
-                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden relative">
-                                      <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: r.color || '#6366f1' }} />
-                                      {pct < umbral && umbral <= 100 && (
-                                        <div className="absolute top-0 bottom-0 w-0.5 bg-amber-500" style={{ left: `${umbral}%` }} title={`Umbral ${umbral}%`} />
-                                      )}
+                            {resultados.map(
+                              (
+                                r: {
+                                  opcion_id?: string
+                                  opcion_texto?: string
+                                  color?: string
+                                  votos_cantidad?: number
+                                  votos_coeficiente?: number
+                                  porcentaje_coeficiente_total?: number
+                                  porcentaje_coeficiente?: number
+                                  porcentaje_nominal_total?: number
+                                  porcentaje_votos_emitidos?: number
+                                },
+                                ri: number
+                              ) => {
+                                const pct = pctRelevante(r, tipoVot)
+                                const pasaUmbral = pct >= umbral
+                                const nUnid = r.votos_cantidad ?? 0
+                                return (
+                                  <div
+                                    key={r.opcion_id ?? `opt-${index}-${ri}`}
+                                    className="flex items-center gap-2"
+                                  >
+                                    <div
+                                      className="w-2 h-2 rounded-full shrink-0"
+                                      style={{ backgroundColor: r.color || '#6366f1' }}
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex justify-between gap-2 text-xs mb-0.5">
+                                        <span className="text-gray-700 dark:text-gray-300 truncate">
+                                          {r.opcion_texto ?? '—'}
+                                        </span>
+                                        <span
+                                          className={`font-medium shrink-0 text-right ${pasaUmbral ? 'text-green-600 dark:text-green-400' : ''}`}
+                                        >
+                                          <span className="tabular-nums">
+                                            {pct.toFixed(2)}%{pasaUmbral ? ' ✓' : ''}
+                                          </span>
+                                        </span>
+                                      </div>
+                                      <div className="flex justify-end text-xs text-gray-500 dark:text-gray-400 leading-tight">
+                                        {nUnid} {nUnid === 1 ? 'unidad' : 'unidades'}
+                                      </div>
+                                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden relative">
+                                        <div
+                                          className="h-full rounded-full transition-all duration-500"
+                                          style={{
+                                            width: `${Math.min(pct, 100)}%`,
+                                            backgroundColor: r.color || '#6366f1',
+                                          }}
+                                        />
+                                        {pct < umbral && umbral <= 100 && (
+                                          <div
+                                            className="absolute top-0 bottom-0 w-0.5 bg-amber-500"
+                                            style={{ left: `${umbral}%` }}
+                                            title={`Umbral ${umbral}%`}
+                                          />
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
+                                )
+                              }
+                            )}
+                          </div>
+                          {resultados.length > 0 &&
+                            (() => {
+                              const { aprobado, pct, opcion } = evaluarResultados(resultados, tipoVot, umbral)
+                              return (
+                                <div
+                                  className={`py-1.5 px-3 rounded-lg text-center text-xs font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}
+                                >
+                                  {aprobado ? '✓ Aprobado' : '○ Pendiente'} — {opcion?.texto ?? 'Sin votos'}:{' '}
+                                  {pct.toFixed(2)}% (necesita ≥{umbral}%)
                                 </div>
                               )
-                            })}
-                          </div>
-                          {resultados.length > 0 && (() => {
-                            const { aprobado, pct, opcion } = evaluarResultados(resultados, tipoVot, umbral)
-                            return (
-                              <div className={`py-1.5 px-3 rounded-lg text-center text-xs font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}>
-                                {aprobado ? '✓ Aprobado' : '○ Pendiente'} — {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}% (necesita ≥{umbral}%)
-                              </div>
-                            )
-                          })()}
+                            })()}
                           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                            {tipoVot === 'nominal' ? 'Porcentajes sobre total de unidades (nominal)' : 'Porcentajes sobre coeficiente total del conjunto (Ley 675)'}
+                            {tipoVot === 'nominal'
+                              ? 'Porcentajes sobre total de unidades (nominal)'
+                              : 'Porcentajes sobre coeficiente total del conjunto (Ley 675)'}
                           </p>
                         </div>
                       </div>
@@ -2680,7 +2945,9 @@ export default function VotacionPublicaPage() {
                 {preguntasCerradas.length === 0 && preguntas.length === 0 && (
                   <div className="text-center py-10">
                     <Clock className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-                    <p className="text-gray-500 dark:text-gray-400 text-sm">El administrador abrirá las preguntas cuando inicie la votación.</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-sm">
+                      El administrador abrirá las preguntas cuando inicie la votación.
+                    </p>
                   </div>
                 )}
                 {preguntasCerradas.length > 0 && (
@@ -2691,15 +2958,20 @@ export default function VotacionPublicaPage() {
                     </h3>
                     {preguntasCerradas.map((pregunta, index) => {
                       const stats = estadisticasCerradas[pregunta.id]
-                      const misVotos = votosHistorico.filter(v => v.pregunta_id === pregunta.id)
+                      const misVotos = votosHistorico.filter((v) => v.pregunta_id === pregunta.id)
                       return (
-                        <div key={pregunta.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
+                        <div
+                          key={pregunta.id}
+                          className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs"
+                        >
                           <div className="px-4 py-3 bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 flex flex-wrap items-center justify-between gap-2">
                             <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm truncate max-w-[70%]">
                               P{index + 1}: {pregunta.texto_pregunta}
                             </h4>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-xs font-bold bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">CERRADA</span>
+                              <span className="text-xs font-bold bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
+                                CERRADA
+                              </span>
                             </div>
                           </div>
                           <div className="p-4 space-y-3">
@@ -2709,57 +2981,89 @@ export default function VotacionPublicaPage() {
                                   <CheckCircle2 className="w-3.5 h-3.5 text-green-600" /> Tus votos:
                                 </p>
                                 {misVotos.map((voto) => {
-                                  const unidad = unidades.find(u => u.id === voto.unidad_id)
+                                  const unidad = unidades.find((u) => u.id === voto.unidad_id)
                                   return (
-                                    <div key={`${voto.pregunta_id}-${voto.unidad_id}`} className="flex justify-between text-xs">
-                                      <span className="text-gray-600 dark:text-gray-400">{unidad?.torre} - {unidad?.numero}:</span>
-                                      <span className="font-semibold text-green-700 dark:text-green-400">{voto.opcion_texto}</span>
+                                    <div
+                                      key={`${voto.pregunta_id}-${voto.unidad_id}`}
+                                      className="flex justify-between text-xs"
+                                    >
+                                      <span className="text-gray-600 dark:text-gray-400">
+                                        {unidad?.torre} - {unidad?.numero}:
+                                      </span>
+                                      <span className="font-semibold text-green-700 dark:text-green-400">
+                                        {voto.opcion_texto}
+                                      </span>
                                     </div>
                                   )
                                 })}
                               </div>
                             )}
-                            {stats && stats.resultados && stats.resultados.length > 0 && (() => {
-                              const tipoVotCerrada = stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
-                              return (
-                                <div className="space-y-2">
-                                  {stats.resultados.map((resultado: any) => {
-                                    const porcentaje = pctRelevante(resultado, tipoVotCerrada)
-                                    return (
-                                      <div key={resultado.opcion_id}>
-                                        <div className="flex items-center justify-between mb-0.5">
-                                          <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{resultado.opcion_texto}</span>
-                                          <span className="text-xs font-bold text-gray-900 dark:text-white">{porcentaje.toFixed(2)}%</span>
-                                        </div>
-                                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
-                                          <div className="h-full transition-all duration-500 rounded-full" style={{ width: `${Math.min(porcentaje, 100)}%`, backgroundColor: resultado.color || '#6366f1' }} />
-                                        </div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                          {(resultado.votos_cantidad || 0) === 1
-                                            ? '1 unidad'
-                                            : `${resultado.votos_cantidad || 0} unidades`}
-                                        </p>
-                                      </div>
-                                    )
-                                  })}
-                                  <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
-                                    {(() => {
-                                      const tipoVotCerrada2 = stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
-                                      const umbralEfectivo = pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
-                                      const { aprobado, pct, opcion } = evaluarResultados(stats.resultados, tipoVotCerrada2, umbralEfectivo)
+                            {stats &&
+                              stats.resultados &&
+                              stats.resultados.length > 0 &&
+                              (() => {
+                                const tipoVotCerrada =
+                                  stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
+                                return (
+                                  <div className="space-y-2">
+                                    {stats.resultados.map((resultado: any) => {
+                                      const porcentaje = pctRelevante(resultado, tipoVotCerrada)
                                       return (
-                                        <div className="flex justify-between items-center text-xs">
-                                          <span className="text-gray-500 dark:text-gray-400">Umbral: {umbralEfectivo}%</span>
-                                          <span className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                            {aprobado ? '✓ Aprobado' : '○ No aprobado'} · {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}%
-                                          </span>
+                                        <div key={resultado.opcion_id}>
+                                          <div className="flex items-center justify-between mb-0.5">
+                                            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                              {resultado.opcion_texto}
+                                            </span>
+                                            <span className="text-xs font-bold text-gray-900 dark:text-white">
+                                              {porcentaje.toFixed(2)}%
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
+                                            <div
+                                              className="h-full transition-all duration-500 rounded-full"
+                                              style={{
+                                                width: `${Math.min(porcentaje, 100)}%`,
+                                                backgroundColor: resultado.color || '#6366f1',
+                                              }}
+                                            />
+                                          </div>
+                                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                            {(resultado.votos_cantidad || 0) === 1
+                                              ? '1 unidad'
+                                              : `${resultado.votos_cantidad || 0} unidades`}
+                                          </p>
                                         </div>
                                       )
-                                    })()}
+                                    })}
+                                    <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                                      {(() => {
+                                        const tipoVotCerrada2 =
+                                          stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
+                                        const umbralEfectivo =
+                                          pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
+                                        const { aprobado, pct, opcion } = evaluarResultados(
+                                          stats.resultados,
+                                          tipoVotCerrada2,
+                                          umbralEfectivo
+                                        )
+                                        return (
+                                          <div className="flex justify-between items-center text-xs">
+                                            <span className="text-gray-500 dark:text-gray-400">
+                                              Umbral: {umbralEfectivo}%
+                                            </span>
+                                            <span
+                                              className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                                            >
+                                              {aprobado ? '✓ Aprobado' : '○ No aprobado'} ·{' '}
+                                              {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}%
+                                            </span>
+                                          </div>
+                                        )
+                                      })()}
+                                    </div>
                                   </div>
-                                </div>
-                              )
-                            })()}
+                                )
+                              })()}
                           </div>
                         </div>
                       )
@@ -2779,12 +3083,14 @@ export default function VotacionPublicaPage() {
                   Poderes y delegación
                 </h2>
                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-relaxed">
-                  Aquí registras si otro apartamento te delegó el voto, o revisas el estado de tus solicitudes. La votación en sí sigue en la pestaña <strong>Votación</strong>.
+                  Aquí registras si otro apartamento te delegó el voto, o revisas el estado de tus
+                  solicitudes. La votación en sí sigue en la pestaña <strong>Votación</strong>.
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 pt-3 border-t border-gray-200 dark:border-gray-600 leading-relaxed">
-                  Los poderes se <strong>activan a discreción del administrador</strong> del conjunto. Solo se tendrán en cuenta las
-                  solicitudes presentadas <strong>dentro del plazo</strong> que defina la administración; de forma habitual se solicita
-                  entregar la documentación hasta <strong>24 horas antes</strong> de la asamblea.
+                  Los poderes se <strong>activan a discreción del administrador</strong> del conjunto. Solo se
+                  tendrán en cuenta las solicitudes presentadas <strong>dentro del plazo</strong> que defina
+                  la administración; de forma habitual se solicita entregar la documentación hasta{' '}
+                  <strong>24 horas antes</strong> de la asamblea.
                 </p>
               </div>
 
@@ -2796,7 +3102,8 @@ export default function VotacionPublicaPage() {
                   </h3>
                   <p className="text-xs text-gray-600 dark:text-gray-400">
                     Si otro apartamento te delegó el voto, indícalo aquí. La solicitud{' '}
-                    <strong>no activa el poder para votar</strong> hasta que un administrador lo verifique (documento o acta) en la tabla de poderes.
+                    <strong>no activa el poder para votar</strong> hasta que un administrador lo verifique
+                    (documento o acta) en la tabla de poderes.
                   </p>
                   {cargandoDelegacion ? (
                     <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -2806,7 +3113,10 @@ export default function VotacionPublicaPage() {
                   ) : (
                     <>
                       <div className="space-y-1.5">
-                        <label htmlFor="poder-otorgante" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                        <label
+                          htmlFor="poder-otorgante"
+                          className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                        >
                           Unidad que otorga el poder <span className="text-red-500">*</span>
                         </label>
                         <select
@@ -2829,7 +3139,10 @@ export default function VotacionPublicaPage() {
                         )}
                       </div>
                       <div className="space-y-1.5">
-                        <label htmlFor="poder-nombre-receptor" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                        <label
+                          htmlFor="poder-nombre-receptor"
+                          className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                        >
                           Tu nombre (apoderado) — opcional
                         </label>
                         <input
@@ -2842,7 +3155,10 @@ export default function VotacionPublicaPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label htmlFor="poder-obs" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                        <label
+                          htmlFor="poder-obs"
+                          className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                        >
                           Notas — opcional
                         </label>
                         <textarea
@@ -2855,10 +3171,14 @@ export default function VotacionPublicaPage() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Documento escaneado — opcional</span>
+                        <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                          Documento escaneado — opcional
+                        </span>
                         <label className="flex items-center gap-2 cursor-pointer text-xs text-indigo-600 dark:text-indigo-400">
                           <Upload className="w-4 h-4" />
-                          <span>{archivoPoderVotante ? archivoPoderVotante.name : 'Elegir PDF o Word (máx. 2 MB)'}</span>
+                          <span>
+                            {archivoPoderVotante ? archivoPoderVotante.name : 'Elegir PDF o Word (máx. 2 MB)'}
+                          </span>
                           <input
                             type="file"
                             accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -2890,11 +3210,15 @@ export default function VotacionPublicaPage() {
               {unidades.length > 0 && (
                 <div className="bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-gray-900 dark:text-white text-sm">Tus solicitudes pendientes</h3>
+                    <h3 className="font-bold text-gray-900 dark:text-white text-sm">
+                      Tus solicitudes pendientes
+                    </h3>
                     {cargandoMisPendientes && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
                   </div>
                   {misPoderesPendientes.length === 0 && !cargandoMisPendientes ? (
-                    <p className="text-xs text-gray-500 dark:text-gray-400">No tienes solicitudes en verificación.</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      No tienes solicitudes en verificación.
+                    </p>
                   ) : (
                     <ul className="space-y-2">
                       {misPoderesPendientes.map((p) => (
@@ -2922,7 +3246,9 @@ export default function VotacionPublicaPage() {
                               Ver documento cargado
                             </a>
                           )}
-                          <p className="text-indigo-700 dark:text-indigo-300 mt-1.5 font-medium">En espera de verificación del administrador</p>
+                          <p className="text-indigo-700 dark:text-indigo-300 mt-1.5 font-medium">
+                            En espera de verificación del administrador
+                          </p>
                           <Button
                             type="button"
                             variant="outline"
@@ -2988,12 +3314,21 @@ export default function VotacionPublicaPage() {
                 </h3>
                 {unidadesPropias.length > 0 && (
                   <div className="mb-3">
-                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">🏠 Tus unidades:</p>
+                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                      🏠 Tus unidades:
+                    </p>
                     <div className="space-y-1.5">
                       {unidadesPropias.map((unidad) => (
-                        <div key={unidad.id} className="bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                          <span className="font-semibold text-gray-900 dark:text-white text-sm">{unidad.torre} - {unidad.numero}</span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">Coef. {unidad.coeficiente.toFixed(4)}%</span>
+                        <div
+                          key={unidad.id}
+                          className="bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-gray-200 dark:border-gray-700 flex justify-between items-center"
+                        >
+                          <span className="font-semibold text-gray-900 dark:text-white text-sm">
+                            {unidad.torre} - {unidad.numero}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            Coef. {unidad.coeficiente.toFixed(4)}%
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -3001,13 +3336,22 @@ export default function VotacionPublicaPage() {
                 )}
                 {unidadesPoderes.length > 0 && (
                   <div className="mb-3">
-                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">📝 Poderes:</p>
+                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                      📝 Poderes:
+                    </p>
                     <div className="space-y-1.5">
                       {unidadesPoderes.map((unidad) => (
-                        <div key={unidad.id} className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-2.5 border border-purple-200 dark:border-purple-800">
+                        <div
+                          key={unidad.id}
+                          className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-2.5 border border-purple-200 dark:border-purple-800"
+                        >
                           <div className="flex justify-between items-center">
-                            <span className="font-semibold text-gray-900 dark:text-white text-sm">{unidad.torre} - {unidad.numero}</span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">Coef. {unidad.coeficiente.toFixed(4)}%</span>
+                            <span className="font-semibold text-gray-900 dark:text-white text-sm">
+                              {unidad.torre} - {unidad.numero}
+                            </span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                              Coef. {unidad.coeficiente.toFixed(4)}%
+                            </span>
                           </div>
                         </div>
                       ))}
@@ -3017,8 +3361,12 @@ export default function VotacionPublicaPage() {
                 <div className="pt-3 border-t border-green-200 dark:border-green-800 flex justify-between items-center">
                   <span className="font-bold text-gray-900 dark:text-white text-sm">TOTAL:</span>
                   <div className="text-right">
-                    <p className="font-bold text-gray-900 dark:text-white text-sm">{unidades.length} unidad{unidades.length !== 1 ? 'es' : ''}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{totalCoeficiente.toFixed(6)}% coeficiente</p>
+                    <p className="font-bold text-gray-900 dark:text-white text-sm">
+                      {unidades.length} unidad{unidades.length !== 1 ? 'es' : ''}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {totalCoeficiente.toFixed(6)}% coeficiente
+                    </p>
                   </div>
                 </div>
                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-3 text-center sm:text-left">
@@ -3048,7 +3396,11 @@ export default function VotacionPublicaPage() {
                   disabled={verificando}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors disabled:opacity-60"
                 >
-                  {verificando ? <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" /> : <UserCheck className="w-4 h-4" />}
+                  {verificando ? (
+                    <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                  ) : (
+                    <UserCheck className="w-4 h-4" />
+                  )}
                   Verificar mi asistencia ahora
                 </button>
               )}
@@ -3071,9 +3423,7 @@ export default function VotacionPublicaPage() {
             <DialogContent className="max-w-md rounded-2xl">
               <DialogHeader>
                 <DialogTitle className="text-gray-900 dark:text-white">Certificado de mis votos</DialogTitle>
-                <DialogDescription>
-                  Este certificado no consume tokens; límite: 3 por hora.
-                </DialogDescription>
+                <DialogDescription>Este certificado no consume tokens; límite: 3 por hora.</DialogDescription>
               </DialogHeader>
               <div className="flex flex-col-reverse sm:flex-row gap-3 mt-2">
                 <Button
@@ -3136,9 +3486,7 @@ export default function VotacionPublicaPage() {
                     <History className="w-6 h-6 mr-3 text-purple-600 dark:text-purple-400" />
                     Historial de Votaciones
                   </h2>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    Preguntas cerradas
-                  </span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Preguntas cerradas</span>
                 </div>
 
                 {preguntasCerradas.length === 0 ? (
@@ -3152,10 +3500,13 @@ export default function VotacionPublicaPage() {
                   <div className="space-y-6">
                     {preguntasCerradas.map((pregunta, index) => {
                       const stats = estadisticasCerradas[pregunta.id]
-                      const misVotos = votosHistorico.filter(v => v.pregunta_id === pregunta.id)
+                      const misVotos = votosHistorico.filter((v) => v.pregunta_id === pregunta.id)
 
                       return (
-                        <div key={pregunta.id} className="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div
+                          key={pregunta.id}
+                          className="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+                        >
                           {/* Header */}
                           <div className="bg-linear-to-r from-gray-600 to-gray-700 p-4">
                             <div className="flex items-center gap-2 mb-2">
@@ -3166,13 +3517,9 @@ export default function VotacionPublicaPage() {
                                 CERRADA
                               </span>
                             </div>
-                            <h3 className="text-lg font-bold text-white">
-                              {pregunta.texto_pregunta}
-                            </h3>
+                            <h3 className="text-lg font-bold text-white">{pregunta.texto_pregunta}</h3>
                             {pregunta.descripcion && (
-                              <p className="text-white/80 text-sm mt-1">
-                                {pregunta.descripcion}
-                              </p>
+                              <p className="text-white/80 text-sm mt-1">{pregunta.descripcion}</p>
                             )}
                           </div>
 
@@ -3186,9 +3533,12 @@ export default function VotacionPublicaPage() {
                                 </h4>
                                 <div className="space-y-2">
                                   {misVotos.map((voto) => {
-                                    const unidad = unidades.find(u => u.id === voto.unidad_id)
+                                    const unidad = unidades.find((u) => u.id === voto.unidad_id)
                                     return (
-                                      <div key={`${voto.pregunta_id}-${voto.unidad_id}`} className="flex items-center justify-between text-sm">
+                                      <div
+                                        key={`${voto.pregunta_id}-${voto.unidad_id}`}
+                                        className="flex items-center justify-between text-sm"
+                                      >
                                         <span className="text-gray-700 dark:text-gray-300">
                                           {unidad?.torre} - {unidad?.numero}:
                                         </span>
@@ -3203,101 +3553,126 @@ export default function VotacionPublicaPage() {
                             )}
 
                             {/* Resultados Finales */}
-                            {stats && stats.resultados && stats.resultados.length > 0 && (() => {
-                              const tipoVotCerrada = stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
-                              const tvC = stats.total_votos || 0
-                              const tuC = totalUnidadesConjunto
-                              const sinVC = tuC != null ? Math.max(0, tuC - tvC) : null
-                              const ppC = stats.porcentaje_participacion || 0
-                              const pendC = Math.max(0, 100 - ppC)
-                              return (
-                              <div>
-                                <h4 className="font-bold text-gray-900 dark:text-white mb-3">
-                                  📊 Resultados finales:
-                                </h4>
-                                <div className="space-y-2">
-                                  {stats.resultados.map((resultado: any) => {
-                                    const porcentaje = pctRelevante(resultado, tipoVotCerrada)
-                                    return (
-                                      <div key={resultado.opcion_id} className="relative">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            {resultado.opcion_texto}
-                                          </span>
-                                          <span className="text-sm font-bold text-gray-900 dark:text-white">
-                                            {porcentaje.toFixed(2)}%
-                                          </span>
-                                        </div>
-                                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
-                                          <div
-                                            className="h-full transition-all duration-500 rounded-full"
-                                            style={{
-                                              width: `${Math.min(porcentaje, 100)}%`,
-                                              backgroundColor: resultado.color || '#6366f1'
-                                            }}
-                                          />
-                                        </div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                          {resultado.votos_cantidad || 0} voto{(resultado.votos_cantidad || 0) !== 1 ? 's' : ''}
-                                          {tipoVotCerrada === 'coeficiente' && (
-                                            <> • {parseFloat(resultado.votos_coeficiente || 0).toFixed(2)}% coeficiente</>
-                                          )}
-                                        </p>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
+                            {stats &&
+                              stats.resultados &&
+                              stats.resultados.length > 0 &&
+                              (() => {
+                                const tipoVotCerrada =
+                                  stats.tipo_votacion ?? pregunta.tipo_votacion ?? 'coeficiente'
+                                const tvC = stats.total_votos || 0
+                                const tuC = totalUnidadesConjunto
+                                const sinVC = tuC != null ? Math.max(0, tuC - tvC) : null
+                                const ppC = stats.porcentaje_participacion || 0
+                                const pendC = Math.max(0, 100 - ppC)
+                                return (
+                                  <div>
+                                    <h4 className="font-bold text-gray-900 dark:text-white mb-3">
+                                      📊 Resultados finales:
+                                    </h4>
+                                    <div className="space-y-2">
+                                      {stats.resultados.map((resultado: any) => {
+                                        const porcentaje = pctRelevante(resultado, tipoVotCerrada)
+                                        return (
+                                          <div key={resultado.opcion_id} className="relative">
+                                            <div className="flex items-center justify-between mb-1">
+                                              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                {resultado.opcion_texto}
+                                              </span>
+                                              <span className="text-sm font-bold text-gray-900 dark:text-white">
+                                                {porcentaje.toFixed(2)}%
+                                              </span>
+                                            </div>
+                                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
+                                              <div
+                                                className="h-full transition-all duration-500 rounded-full"
+                                                style={{
+                                                  width: `${Math.min(porcentaje, 100)}%`,
+                                                  backgroundColor: resultado.color || '#6366f1',
+                                                }}
+                                              />
+                                            </div>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                              {resultado.votos_cantidad || 0} voto
+                                              {(resultado.votos_cantidad || 0) !== 1 ? 's' : ''}
+                                              {tipoVotCerrada === 'coeficiente' && (
+                                                <>
+                                                  {' '}
+                                                  • {parseFloat(resultado.votos_coeficiente || 0).toFixed(2)}%
+                                                  coeficiente
+                                                </>
+                                              )}
+                                            </p>
+                                          </div>
+                                        )
+                                      })}
+                                    </div>
 
-                                {/* Siempre hay umbral: el definido o el por defecto (mayoría simple 51%) */}
-                                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                  {(() => {
-                                    const umbralEfectivo = pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
-                                    const { aprobado, pct, opcion } = evaluarResultados(stats.resultados, tipoVotCerrada, umbralEfectivo)
-                                    return (
-                                      <div className="flex justify-between items-center text-sm">
+                                    {/* Siempre hay umbral: el definido o el por defecto (mayoría simple 51%) */}
+                                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                      {(() => {
+                                        const umbralEfectivo =
+                                          pregunta.umbral_aprobacion ?? UMBRAL_APROBACION_DEFECTO
+                                        const { aprobado, pct, opcion } = evaluarResultados(
+                                          stats.resultados,
+                                          tipoVotCerrada,
+                                          umbralEfectivo
+                                        )
+                                        return (
+                                          <div className="flex justify-between items-center text-sm">
+                                            <span className="text-gray-600 dark:text-gray-400">
+                                              Umbral de aprobación: {umbralEfectivo}%
+                                              {pregunta.umbral_aprobacion == null && (
+                                                <span className="text-gray-500 dark:text-gray-400 ml-1">
+                                                  (mayoría simple)
+                                                </span>
+                                              )}
+                                            </span>
+                                            <span
+                                              className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                                            >
+                                              {aprobado ? '✓ Aprobado' : '○ No aprobado'} —{' '}
+                                              {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}% (umbral ≥
+                                              {umbralEfectivo}%)
+                                            </span>
+                                          </div>
+                                        )
+                                      })()}
+                                    </div>
+                                    {/* Participación Total */}
+                                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                      <div className="flex justify-between items-center text-sm flex-wrap gap-x-2 gap-y-1">
                                         <span className="text-gray-600 dark:text-gray-400">
-                                          Umbral de aprobación: {umbralEfectivo}%
-                                          {pregunta.umbral_aprobacion == null && (
-                                            <span className="text-gray-500 dark:text-gray-400 ml-1">(mayoría simple)</span>
-                                          )}
+                                          Participación en esta pregunta
+                                          {tipoVotCerrada === 'coeficiente'
+                                            ? ' (coeficiente del conjunto)'
+                                            : ' (unidades)'}
+                                          :
                                         </span>
-                                        <span className={`font-semibold ${aprobado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                                          {aprobado ? '✓ Aprobado' : '○ No aprobado'} — {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(2)}% (umbral ≥{umbralEfectivo}%)
-                                        </span>
-                                      </div>
-                                    )
-                                  })()}
-                                </div>
-                                {/* Participación Total */}
-                                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                  <div className="flex justify-between items-center text-sm flex-wrap gap-x-2 gap-y-1">
-                                    <span className="text-gray-600 dark:text-gray-400">
-                                      Participación en esta pregunta
-                                      {tipoVotCerrada === 'coeficiente' ? ' (coeficiente del conjunto)' : ' (unidades)'}:
-                                    </span>
-                                    <span className="font-bold text-gray-900 dark:text-white text-right max-w-[min(100%,20rem)]">
-                                      {tuC != null ? (
-                                        <>
-                                          <span className="tabular-nums">{tvC}</span>/
-                                          <span className="tabular-nums">{tuC}</span>
-                                          {' · '}
-                                          {sinVC != null && sinVC > 0 && (
+                                        <span className="font-bold text-gray-900 dark:text-white text-right max-w-[min(100%,20rem)]">
+                                          {tuC != null ? (
                                             <>
-                                              <span className="tabular-nums">{sinVC}</span> sin votar ·{' '}
+                                              <span className="tabular-nums">{tvC}</span>/
+                                              <span className="tabular-nums">{tuC}</span>
+                                              {' · '}
+                                              {sinVC != null && sinVC > 0 && (
+                                                <>
+                                                  <span className="tabular-nums">{sinVC}</span> sin votar
+                                                  ·{' '}
+                                                </>
+                                              )}
+                                            </>
+                                          ) : (
+                                            <>
+                                              {tvC} {tvC === 1 ? 'voto' : 'votos'} ·{' '}
                                             </>
                                           )}
-                                        </>
-                                      ) : (
-                                        <>
-                                          {tvC} {tvC === 1 ? 'voto' : 'votos'} ·{' '}
-                                        </>
-                                      )}
-                                      {ppC.toFixed(2)}% emitido · {pendC.toFixed(2)}% pendiente
-                                    </span>
+                                          {ppC.toFixed(2)}% emitido · {pendC.toFixed(2)}% pendiente
+                                        </span>
+                                      </div>
+                                    </div>
                                   </div>
-                                </div>
-                              </div>
-                            )})()}
+                                )
+                              })()}
                           </div>
                         </div>
                       )

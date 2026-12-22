@@ -9,22 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import {
-  Upload,
-  FileSpreadsheet,
-  ArrowLeft,
-  AlertTriangle,
-  Download,
-  BookOpen,
-} from 'lucide-react'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Upload, FileSpreadsheet, ArrowLeft, AlertTriangle, Download, BookOpen } from 'lucide-react'
 import {
   mensajeErrorInsertPoder,
   emailContactoUnidad,
@@ -48,7 +34,11 @@ interface PoderRow {
 
 /** Normaliza texto de columna "Tipo apoderado" */
 function parseTipoApoderado(raw: string): TipoApoderadoImport | null {
-  const t = raw.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const t = raw
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
   if (!t) return null
   if (['tercero', 'externo', 't', '3', 'sin unidad', 'no unidad'].includes(t)) return 'tercero'
   if (['unidad', 'u', 'conjunto', 'propietario'].includes(t)) return 'unidad'
@@ -73,7 +63,10 @@ function inferirTipoApoderado(
   }
   if (tieneUnidad) return { tipo: 'unidad' }
   if (tieneTercero) return { tipo: 'tercero' }
-  return { tipo: 'unidad', error: 'Indique unidad receptora (torre/número) o bien identificador y nombre del apoderado tercero.' }
+  return {
+    tipo: 'unidad',
+    error: 'Indique unidad receptora (torre/número) o bien identificador y nombre del apoderado tercero.',
+  }
 }
 
 function processData(jsonData: unknown[]): { rows: PoderRow[]; errores: string[] } {
@@ -84,7 +77,13 @@ function processData(jsonData: unknown[]): { rows: PoderRow[]; errores: string[]
     const row = raw as Record<string, unknown>
     const rowNum = index + 2
 
-    const torreOtorga = cellFlexible(row, 'Torre otorga', 'torre_otorga', 'torre_otorgante', 'Torre otorgante')
+    const torreOtorga = cellFlexible(
+      row,
+      'Torre otorga',
+      'torre_otorga',
+      'torre_otorgante',
+      'Torre otorgante'
+    )
     const numeroOtorga = cellFlexible(
       row,
       'Número otorga',
@@ -95,7 +94,14 @@ function processData(jsonData: unknown[]): { rows: PoderRow[]; errores: string[]
       'Numero otorgante',
       'Unidad (otorga)'
     )
-    const torreRecibe = cellFlexible(row, 'Torre recibe', 'torre_recibe', 'torre_receptor', 'Torre/Bloque recibe', 'Torre receptora')
+    const torreRecibe = cellFlexible(
+      row,
+      'Torre recibe',
+      'torre_recibe',
+      'torre_receptor',
+      'Torre/Bloque recibe',
+      'Torre receptora'
+    )
     const numeroRecibe = cellFlexible(
       row,
       'Número recibe',
@@ -149,7 +155,9 @@ function processData(jsonData: unknown[]): { rows: PoderRow[]; errores: string[]
       }
     } else {
       if (!identificadorTercero) {
-        errores.push(`Fila ${rowNum}: Apoderado tercero — falta "Identificador apoderado" (email, teléfono o documento con el que votará).`)
+        errores.push(
+          `Fila ${rowNum}: Apoderado tercero — falta "Identificador apoderado" (email, teléfono o documento con el que votará).`
+        )
         return
       }
       if (!nombreTercero) {
@@ -227,7 +235,9 @@ export default function ImportarPoderesPage() {
     if (!file) return
 
     if (asambleaEstado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para importar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para importar poderes.'
+      )
       e.target.value = ''
       return
     }
@@ -277,7 +287,9 @@ export default function ImportarPoderesPage() {
       const { rows: rowsProcesados, errores } = processData(filas)
 
       if (errores.length > 0) {
-        setError(`Errores:\n${errores.slice(0, 25).join('\n')}${errores.length > 25 ? `\n... y ${errores.length - 25} más` : ''}`)
+        setError(
+          `Errores:\n${errores.slice(0, 25).join('\n')}${errores.length > 25 ? `\n... y ${errores.length - 25} más` : ''}`
+        )
         return
       }
 
@@ -298,7 +310,9 @@ export default function ImportarPoderesPage() {
     if (!organizationId || rows.length === 0) return
 
     if (asambleaEstado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para importar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para importar poderes.'
+      )
       return
     }
 
@@ -306,12 +320,19 @@ export default function ImportarPoderesPage() {
     setError('')
 
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) throw new Error('No hay usuario autenticado')
 
       const unidadesByKey = new Map<
         string,
-        { id: string; email_propietario: string | null; email: string | null; nombre_propietario: string | null }
+        {
+          id: string
+          email_propietario: string | null
+          email: string | null
+          nombre_propietario: string | null
+        }
       >()
       const { data: unidadesData } = await supabase
         .from('unidades')
@@ -421,7 +442,9 @@ export default function ImportarPoderesPage() {
       }
 
       if (errores.length > 0) {
-        setError(errores.slice(0, 12).join('\n') + (errores.length > 12 ? `\n... y ${errores.length - 12} más` : ''))
+        setError(
+          errores.slice(0, 12).join('\n') + (errores.length > 12 ? `\n... y ${errores.length - 12} más` : '')
+        )
         setLoading(false)
         return
       }
@@ -478,7 +501,16 @@ export default function ImportarPoderesPage() {
     const ejemplos = [
       headers,
       ['A', '101', 'unidad', 'A', '102', '', '', 'Delega el apto 101 al propietario del 102'],
-      ['B', '305', 'tercero', '', '', '3001234567', 'María Gómez Ruiz', 'Apoderado sin unidad en el conjunto'],
+      [
+        'B',
+        '305',
+        'tercero',
+        '',
+        '',
+        '3001234567',
+        'María Gómez Ruiz',
+        'Apoderado sin unidad en el conjunto',
+      ],
     ]
     const wsEj = XLSX.utils.aoa_to_sheet(ejemplos)
     XLSX.utils.book_append_sheet(wb, wsEj, 'Ejemplos')
@@ -489,10 +521,16 @@ export default function ImportarPoderesPage() {
       ['Hoja "Poderes": deje solo sus filas de datos (puede borrar la fila en blanco).'],
       ['Hoja "Ejemplos": referencia; no la suba o bórrela antes de importar si está en el mismo archivo.'],
       [''],
-      ['Tipo apoderado = unidad  → complete Torre/Número recibe; deje vacíos identificador y nombre apoderado.'],
-      ['Tipo apoderado = tercero → deje vacíos Torre/Número recibe; complete identificador (email/tel/doc) y nombre.'],
+      [
+        'Tipo apoderado = unidad  → complete Torre/Número recibe; deje vacíos identificador y nombre apoderado.',
+      ],
+      [
+        'Tipo apoderado = tercero → deje vacíos Torre/Número recibe; complete identificador (email/tel/doc) y nombre.',
+      ],
       [''],
-      ['Si omite "Tipo apoderado", se infiere: hay número recibe = unidad; hay identificador+nombre sin unidad = tercero.'],
+      [
+        'Si omite "Tipo apoderado", se infiere: hay número recibe = unidad; hay identificador+nombre sin unidad = tercero.',
+      ],
     ]
     const wsGuia = XLSX.utils.aoa_to_sheet(nota)
     XLSX.utils.book_append_sheet(wb, wsGuia, 'Guía')
@@ -523,7 +561,9 @@ export default function ImportarPoderesPage() {
                 <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Importar poderes</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                  Importar poderes
+                </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{asambleaNombre}</p>
               </div>
             </div>
@@ -550,10 +590,13 @@ export default function ImportarPoderesPage() {
           <div className="flex items-start gap-3">
             <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
             <div className="min-w-0 space-y-3 text-sm text-gray-700 dark:text-gray-300">
-              <p className="font-semibold text-gray-900 dark:text-white">Estructura del archivo (CSV o Excel)</p>
+              <p className="font-semibold text-gray-900 dark:text-white">
+                Estructura del archivo (CSV o Excel)
+              </p>
               <p>
-                Primera fila: encabezados. Se lee la hoja <strong className="text-indigo-700 dark:text-indigo-300">Poderes</strong>{' '}
-                si existe; si no, la primera hoja.
+                Primera fila: encabezados. Se lee la hoja{' '}
+                <strong className="text-indigo-700 dark:text-indigo-300">Poderes</strong> si existe; si no, la
+                primera hoja.
               </p>
               <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900/80">
                 <table className="w-full text-xs sm:text-sm min-w-[640px]">
@@ -579,20 +622,27 @@ export default function ImportarPoderesPage() {
                       <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">Tipo apoderado</td>
                       <td className="p-2">Recomendado</td>
                       <td className="p-2">
-                        <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded-sm">unidad</code> (apoderado es otro apto) o{' '}
-                        <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded-sm">tercero</code> (persona sin unidad). Si lo omite,
-                        se deduce por las demás columnas.
+                        <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded-sm">unidad</code>{' '}
+                        (apoderado es otro apto) o{' '}
+                        <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded-sm">tercero</code> (persona
+                        sin unidad). Si lo omite, se deduce por las demás columnas.
                       </td>
                     </tr>
                     <tr>
-                      <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">Torre / Número recibe</td>
+                      <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">
+                        Torre / Número recibe
+                      </td>
                       <td className="p-2">Si tipo = unidad</td>
                       <td className="p-2">Unidad del apoderado en el conjunto. Vacíos si tipo = tercero.</td>
                     </tr>
                     <tr>
-                      <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">Identificador apoderado</td>
+                      <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">
+                        Identificador apoderado
+                      </td>
                       <td className="p-2">Si tipo = tercero</td>
-                      <td className="p-2">Email, teléfono o documento con el que votará (igual que en registro manual).</td>
+                      <td className="p-2">
+                        Email, teléfono o documento con el que votará (igual que en registro manual).
+                      </td>
                     </tr>
                     <tr>
                       <td className="p-2 font-mono text-indigo-700 dark:text-indigo-300">Nombre apoderado</td>
@@ -609,7 +659,9 @@ export default function ImportarPoderesPage() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                 <div className="rounded-lg bg-white/80 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 p-3">
-                  <p className="font-semibold text-gray-900 dark:text-white mb-1">Ejemplo — apoderado = unidad</p>
+                  <p className="font-semibold text-gray-900 dark:text-white mb-1">
+                    Ejemplo — apoderado = unidad
+                  </p>
                   <pre className="font-mono text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
                     {`Torre otorga: A
 Número otorga: 101
@@ -621,7 +673,9 @@ Nombre apoderado: (vacío)`}
                   </pre>
                 </div>
                 <div className="rounded-lg bg-white/80 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 p-3">
-                  <p className="font-semibold text-gray-900 dark:text-white mb-1">Ejemplo — apoderado = tercero</p>
+                  <p className="font-semibold text-gray-900 dark:text-white mb-1">
+                    Ejemplo — apoderado = tercero
+                  </p>
                   <pre className="font-mono text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
                     {`Torre otorga: B
 Número otorga: 305
@@ -641,12 +695,13 @@ Nombre apoderado: María Gómez Ruiz`}
           <AlertTitle>Reglas al importar</AlertTitle>
           <AlertDescription className="text-sm space-y-2">
             <p>
-              No puede repetirse la misma combinación <strong>unidad que otorga</strong> + <strong>mismo identificador de apoderado</strong>{' '}
-              mientras el poder siga activo. Varios apartamentos pueden delegar en la misma persona (hasta el límite por apoderado).
+              No puede repetirse la misma combinación <strong>unidad que otorga</strong> +{' '}
+              <strong>mismo identificador de apoderado</strong> mientras el poder siga activo. Varios
+              apartamentos pueden delegar en la misma persona (hasta el límite por apoderado).
             </p>
             <p className="text-gray-600 dark:text-gray-400">
-              Descargue la plantilla: incluye hoja <strong>Poderes</strong> (solo encabezados), <strong>Ejemplos</strong> (dos filas) y{' '}
-              <strong>Guía</strong> (texto breve).
+              Descargue la plantilla: incluye hoja <strong>Poderes</strong> (solo encabezados),{' '}
+              <strong>Ejemplos</strong> (dos filas) y <strong>Guía</strong> (texto breve).
             </p>
           </AlertDescription>
         </Alert>
@@ -739,9 +794,7 @@ Nombre apoderado: María Gómez Ruiz`}
                             <div className="text-gray-600 dark:text-gray-400">{row.nombre_apoderado}</div>
                           </div>
                         ) : (
-                          <span>
-                            {(row.torre_recibe || '—') + ' · ' + row.numero_recibe}
-                          </span>
+                          <span>{(row.torre_recibe || '—') + ' · ' + row.numero_recibe}</span>
                         )}
                       </TableCell>
                       <TableCell className="max-w-[140px] truncate" title={row.observaciones}>
@@ -751,7 +804,9 @@ Nombre apoderado: María Gómez Ruiz`}
                   ))}
                 </TableBody>
               </Table>
-              {rows.length > 50 && <p className="p-4 text-sm text-gray-500">... y {rows.length - 50} filas más</p>}
+              {rows.length > 50 && (
+                <p className="p-4 text-sm text-gray-500">... y {rows.length - 50} filas más</p>
+              )}
             </div>
           </div>
         )}

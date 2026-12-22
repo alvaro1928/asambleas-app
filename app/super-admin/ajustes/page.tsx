@@ -49,7 +49,11 @@ export default function SuperAdminAjustesPage() {
       const data = await res.json()
       setTituloLanding(data.titulo ?? '')
       setSubtituloLanding(data.subtitulo ?? '')
-      setColorPrincipalHex(data.color_principal_hex && /^#[0-9A-Fa-f]{6}$/.test(data.color_principal_hex) ? data.color_principal_hex : '#4f46e5')
+      setColorPrincipalHex(
+        data.color_principal_hex && /^#[0-9A-Fa-f]{6}$/.test(data.color_principal_hex)
+          ? data.color_principal_hex
+          : '#4f46e5'
+      )
       setWhatsappNumber(data.whatsapp_number ?? '')
       if (data.precio_por_token_cop != null) setPrecioPorTokenCop(data.precio_por_token_cop)
       if (data.bono_bienvenida_tokens != null) setBonoBienvenidaTokens(data.bono_bienvenida_tokens)
@@ -86,12 +90,24 @@ export default function SuperAdminAjustesPage() {
           subtitulo: subtituloLanding.trim(),
           color_principal_hex: /^#[0-9A-Fa-f]{6}$/.test(colorPrincipalHex) ? colorPrincipalHex : '#4f46e5',
           whatsapp_number: whatsappNumber.trim() || null,
-          precio_por_token_cop: typeof precioPorTokenCop === 'number' ? precioPorTokenCop : (typeof precioPorTokenCop === 'string' && precioPorTokenCop !== '' ? parseInt(precioPorTokenCop, 10) : null),
-          bono_bienvenida_tokens: typeof bonoBienvenidaTokens === 'number' ? bonoBienvenidaTokens : (typeof bonoBienvenidaTokens === 'string' && bonoBienvenidaTokens !== '' ? parseInt(bonoBienvenidaTokens, 10) : null),
+          precio_por_token_cop:
+            typeof precioPorTokenCop === 'number'
+              ? precioPorTokenCop
+              : typeof precioPorTokenCop === 'string' && precioPorTokenCop !== ''
+                ? parseInt(precioPorTokenCop, 10)
+                : null,
+          bono_bienvenida_tokens:
+            typeof bonoBienvenidaTokens === 'number'
+              ? bonoBienvenidaTokens
+              : typeof bonoBienvenidaTokens === 'string' && bonoBienvenidaTokens !== ''
+                ? parseInt(bonoBienvenidaTokens, 10)
+                : null,
           cta_whatsapp_text: ctaWhatsappText.trim() || 'Contactanos',
           acta_blockchain_ots_enabled: actaBlockchainOtsEnabled,
           ventana_gracia_activacion_dias:
-            typeof ventanaGraciaActivacionDias === 'number' && ventanaGraciaActivacionDias >= 1 && ventanaGraciaActivacionDias <= 90
+            typeof ventanaGraciaActivacionDias === 'number' &&
+            ventanaGraciaActivacionDias >= 1 &&
+            ventanaGraciaActivacionDias <= 90
               ? ventanaGraciaActivacionDias
               : 5,
         }),
@@ -101,7 +117,9 @@ export default function SuperAdminAjustesPage() {
         toast.error(err.error || 'Error al guardar')
         return
       }
-      toast.success('Ajustes guardados. La landing mostrará el nuevo precio y el color principal al recargar la página.')
+      toast.success(
+        'Ajustes guardados. La landing mostrará el nuevo precio y el color principal al recargar la página.'
+      )
     } catch (e) {
       console.error(e)
       toast.error('Error al guardar')
@@ -147,7 +165,8 @@ export default function SuperAdminAjustesPage() {
         credentials: 'include',
         body: JSON.stringify({
           host: smtpHost.trim() || null,
-          port: typeof smtpPort === 'number' ? smtpPort : (smtpPort !== '' ? parseInt(String(smtpPort), 10) : 465),
+          port:
+            typeof smtpPort === 'number' ? smtpPort : smtpPort !== '' ? parseInt(String(smtpPort), 10) : 465,
           secure: smtpSecure,
           user: smtpUser.trim() || null,
           pass: smtpPass.trim() || null,
@@ -193,7 +212,9 @@ export default function SuperAdminAjustesPage() {
             <Shield className="w-8 h-8 text-amber-500" />
             <div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">Ajustes globales</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Landing, color principal y configuración de negocio</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Landing, color principal y configuración de negocio
+              </p>
             </div>
           </div>
         </div>
@@ -203,7 +224,9 @@ export default function SuperAdminAjustesPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="p-6 space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Título landing (hero)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Título landing (hero)
+              </label>
               <input
                 type="text"
                 value={tituloLanding}
@@ -213,7 +236,9 @@ export default function SuperAdminAjustesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subtítulo landing (hero)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Subtítulo landing (hero)
+              </label>
               <textarea
                 value={subtituloLanding}
                 onChange={(e) => setSubtituloLanding(e.target.value)}
@@ -223,7 +248,9 @@ export default function SuperAdminAjustesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Color principal (hex)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Color principal (hex)
+              </label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -239,10 +266,14 @@ export default function SuperAdminAjustesPage() {
                   className="w-32 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 font-mono text-gray-900 dark:text-white"
                 />
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Se aplica como variable CSS --color-primary en la app (landing, botones, acentos).</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Se aplica como variable CSS --color-primary en la app (landing, botones, acentos).
+              </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">WhatsApp de contacto (opcional)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                WhatsApp de contacto (opcional)
+              </label>
               <input
                 type="text"
                 value={whatsappNumber}
@@ -250,10 +281,14 @@ export default function SuperAdminAjustesPage() {
                 placeholder="Ej. 573001234567"
                 className="w-full max-w-xs rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Los créditos se venden en la app; este botón es para contacto general.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Los créditos se venden en la app; este botón es para contacto general.
+              </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Texto del botón WhatsApp/Contacto</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Texto del botón WhatsApp/Contacto
+              </label>
               <input
                 type="text"
                 value={ctaWhatsappText}
@@ -261,35 +296,52 @@ export default function SuperAdminAjustesPage() {
                 placeholder="Contactanos"
                 className="w-full max-w-xs rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Ej. Contactanos. Vacío = &quot;Contactanos&quot;</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Ej. Contactanos. Vacío = &quot;Contactanos&quot;
+              </p>
             </div>
             <hr className="border-gray-200 dark:border-gray-700" />
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Configuración de Negocio</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Precio por token (crédito) y bono de bienvenida. La landing y el dashboard muestran estos valores.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Precio por token (crédito) y bono de bienvenida. La landing y el dashboard muestran estos
+              valores.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Precio por token (crédito) (COP)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Precio por token (crédito) (COP)
+                </label>
                 <input
                   type="number"
                   min={0}
                   value={precioPorTokenCop}
-                  onChange={(e) => setPrecioPorTokenCop(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 0)}
+                  onChange={(e) =>
+                    setPrecioPorTokenCop(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 0)
+                  }
                   placeholder="10000"
                   className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Precio mostrado al comprar créditos (tokens/créditos).</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Precio mostrado al comprar créditos (tokens/créditos).
+                </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Bono de bienvenida (tokens/créditos)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Bono de bienvenida (tokens/créditos)
+                </label>
                 <input
                   type="number"
                   min={0}
                   value={bonoBienvenidaTokens}
-                  onChange={(e) => setBonoBienvenidaTokens(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 0)}
+                  onChange={(e) =>
+                    setBonoBienvenidaTokens(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 0)
+                  }
                   placeholder="50"
                   className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Tokens (créditos) gratuitos que recibe cada nuevo gestor.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Tokens (créditos) gratuitos que recibe cada nuevo gestor.
+                </p>
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -308,7 +360,9 @@ export default function SuperAdminAjustesPage() {
                   className="w-full max-w-xs rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                 />
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Por defecto 5 días. Mientras dure, el gestor puede editar preguntas y unidades; al vencer el plazo la estructura se congela o al pulsar &quot;Finalizar Asamblea&quot;. Valor entre 1 y 90.
+                  Por defecto 5 días. Mientras dure, el gestor puede editar preguntas y unidades; al vencer el
+                  plazo la estructura se congela o al pulsar &quot;Finalizar Asamblea&quot;. Valor entre 1 y
+                  90.
                 </p>
               </div>
             </div>
@@ -323,16 +377,25 @@ export default function SuperAdminAjustesPage() {
               Certificación blockchain del acta
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Si está activado, cada vez que se <strong>cierre una asamblea</strong> (botón &quot;Finalizar Asamblea&quot; o cierre automático al vencer la ventana de gracia configurada arriba), el acta se sellará automáticamente en la blockchain de Bitcoin mediante OpenTimestamps. La prueba .ots se guarda en la asamblea; los gestores pueden descargarla desde la página del acta y verificar en opentimestamps.org. Es gratuito y tecnología abierta.
+              Si está activado, cada vez que se <strong>cierre una asamblea</strong> (botón &quot;Finalizar
+              Asamblea&quot; o cierre automático al vencer la ventana de gracia configurada arriba), el acta
+              se sellará automáticamente en la blockchain de Bitcoin mediante OpenTimestamps. La prueba .ots
+              se guarda en la asamblea; los gestores pueden descargarla desde la página del acta y verificar
+              en opentimestamps.org. Es gratuito y tecnología abierta.
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Los usuarios no ven esta opción: solo deben cerrar la asamblea para que el acta quede definitiva y certificada (si está activada aquí).
+              Los usuarios no ven esta opción: solo deben cerrar la asamblea para que el acta quede definitiva
+              y certificada (si está activada aquí).
             </p>
             <div className="flex items-center justify-between rounded-2xl border border-gray-200 dark:border-gray-600 p-4 bg-gray-50 dark:bg-gray-800/50 mt-3">
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">Certificación blockchain (OpenTimestamps)</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  Certificación blockchain (OpenTimestamps)
+                </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {actaBlockchainOtsEnabled ? 'Activa: al finalizar una asamblea se generará el certificado .ots.' : 'Desactivada: no se generará el certificado .ots al finalizar.'}
+                  {actaBlockchainOtsEnabled
+                    ? 'Activa: al finalizar una asamblea se generará el certificado .ots.'
+                    : 'Desactivada: no se generará el certificado .ots al finalizar.'}
                 </p>
               </div>
               <button
@@ -361,11 +424,14 @@ export default function SuperAdminAjustesPage() {
               Correo (SMTP)
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Para que el botón &quot;Enviar enlace por correo&quot; funcione desde el servidor. Si lo configuras aquí tiene prioridad sobre las variables de entorno (Resend o SMTP en .env).
+              Para que el botón &quot;Enviar enlace por correo&quot; funcione desde el servidor. Si lo
+              configuras aquí tiene prioridad sobre las variables de entorno (Resend o SMTP en .env).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Servidor (host)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Servidor (host)
+                </label>
                 <input
                   type="text"
                   value={smtpHost}
@@ -375,13 +441,17 @@ export default function SuperAdminAjustesPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Puerto</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Puerto
+                </label>
                 <input
                   type="number"
                   min={1}
                   max={65535}
                   value={smtpPort}
-                  onChange={(e) => setSmtpPort(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 465)}
+                  onChange={(e) =>
+                    setSmtpPort(e.target.value === '' ? '' : parseInt(e.target.value, 10) || 465)
+                  }
                   placeholder="465"
                   className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                 />
@@ -395,10 +465,14 @@ export default function SuperAdminAjustesPage() {
                   onChange={(e) => setSmtpSecure(e.target.checked)}
                   className="rounded-sm border-gray-300 dark:border-gray-600"
                 />
-                <label htmlFor="smtpSecure" className="text-sm text-gray-700 dark:text-gray-300">Conexión segura (SSL)</label>
+                <label htmlFor="smtpSecure" className="text-sm text-gray-700 dark:text-gray-300">
+                  Conexión segura (SSL)
+                </label>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Usuario / correo</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Usuario / correo
+                </label>
                 <input
                   type="text"
                   value={smtpUser}
@@ -408,7 +482,9 @@ export default function SuperAdminAjustesPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contraseña</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Contraseña
+                </label>
                 <input
                   type="password"
                   value={smtpPass}
@@ -417,18 +493,24 @@ export default function SuperAdminAjustesPage() {
                   className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                   autoComplete="off"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">La misma que usas en el cliente de correo (ej. Hostinger).</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  La misma que usas en el cliente de correo (ej. Hostinger).
+                </p>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Remitente (From)</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Remitente (From)
+                </label>
                 <input
                   type="text"
                   value={smtpFromAddress}
                   onChange={(e) => setSmtpFromAddress(e.target.value)}
-                  placeholder='Votaciones &lt;contactanos@epbco.cloud&gt;'
+                  placeholder="Votaciones &lt;contactanos@epbco.cloud&gt;"
                   className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
                 />
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Nombre y correo que verá el destinatario. Opcional; si está vacío se usa el usuario.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Nombre y correo que verá el destinatario. Opcional; si está vacío se usa el usuario.
+                </p>
               </div>
             </div>
             <Button onClick={handleSaveSmtp} disabled={savingSmtp} variant="outline" className="gap-2">

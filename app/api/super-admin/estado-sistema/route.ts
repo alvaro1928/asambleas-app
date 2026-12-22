@@ -27,11 +27,9 @@ export async function GET() {
       return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const tokensPorPago = 1
 
@@ -48,12 +46,15 @@ export async function GET() {
       .eq('key', 'landing')
       .maybeSingle()
 
-    const bonoBienvenida = configRow?.bono_bienvenida_tokens != null ? Number(configRow.bono_bienvenida_tokens) : 50
+    const bonoBienvenida =
+      configRow?.bono_bienvenida_tokens != null ? Number(configRow.bono_bienvenida_tokens) : 50
 
     let userIds = new Set<string>()
     const { data: perfilesUser } = await admin.from('profiles').select('user_id')
     if (perfilesUser && perfilesUser.length > 0) {
-      const ids = (perfilesUser as { user_id?: string }[]).map((p) => p.user_id).filter((x): x is string => Boolean(x))
+      const ids = (perfilesUser as { user_id?: string }[])
+        .map((p) => p.user_id)
+        .filter((x): x is string => Boolean(x))
       userIds = new Set(ids)
     }
     if (userIds.size === 0) {
@@ -66,8 +67,19 @@ export async function GET() {
     const tokensRegaladosEstimado = bonoBienvenida * userIds.size
 
     // Ranking: una fila por usuario (dedupe por user_id o id). Consolidar tokens = max de todas sus filas en profiles.
-    type ProfileRow = { id?: string; user_id?: string; email?: string | null; full_name?: string | null; tokens_disponibles?: number }
-    let ranking: Array<{ user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }> = []
+    type ProfileRow = {
+      id?: string
+      user_id?: string
+      email?: string | null
+      full_name?: string | null
+      tokens_disponibles?: number
+    }
+    let ranking: Array<{
+      user_id: string
+      email: string | null
+      full_name: string | null
+      tokens_disponibles: number
+    }> = []
     const { data: allRows } = await admin
       .from('profiles')
       .select('id, user_id, email, full_name, tokens_disponibles')
@@ -91,7 +103,12 @@ export async function GET() {
         }
       }
       ranking = Array.from(byUser.entries())
-        .map(([user_id, v]) => ({ user_id, email: v.email, full_name: v.full_name, tokens_disponibles: v.tokens }))
+        .map(([user_id, v]) => ({
+          user_id,
+          email: v.email,
+          full_name: v.full_name,
+          tokens_disponibles: v.tokens,
+        }))
         .sort((a, b) => b.tokens_disponibles - a.tokens_disponibles)
         .slice(0, 20)
 
@@ -101,7 +118,8 @@ export async function GET() {
           try {
             const { data: authUser } = await admin.auth.admin.getUserById(r.user_id)
             const authEmail = authUser?.user?.email ?? null
-            const authName = authUser?.user?.user_metadata?.full_name ?? authUser?.user?.user_metadata?.name ?? null
+            const authName =
+              authUser?.user?.user_metadata?.full_name ?? authUser?.user?.user_metadata?.name ?? null
             if (authEmail) r.email = authEmail
             if (authName) r.full_name = authName
           } catch {

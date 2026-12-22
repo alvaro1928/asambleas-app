@@ -94,7 +94,10 @@ export async function POST(request: NextRequest) {
     if (!unidad) return responder({ error: 'Esta unidad no está autorizada para tu identificador' }, 403)
     if (!consentimiento.data) {
       return responder(
-        { error: 'Se abrió una nueva sesión: recarga la página y acepta el tratamiento de datos para votar', code: 'CONSENTIMIENTO' },
+        {
+          error: 'Se abrió una nueva sesión: recarga la página y acepta el tratamiento de datos para votar',
+          code: 'CONSENTIMIENTO',
+        },
         403
       )
     }
@@ -108,7 +111,9 @@ export async function POST(request: NextRequest) {
       p_es_poder: unidad.es_poder,
       p_poder_id: unidad.poder_id,
       p_ip_address:
-        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || null,
+        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        request.headers.get('x-real-ip') ||
+        null,
       p_user_agent: request.headers.get('user-agent') || null,
     })
     // P0001 = RAISE EXCEPTION propio (pregunta cerrada, opción ajena): el mensaje es para el votante.

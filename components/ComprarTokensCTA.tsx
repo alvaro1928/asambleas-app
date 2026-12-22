@@ -106,7 +106,7 @@ export function ComprarTokensCTA({
               : `rounded-3xl bg-slate-100 dark:bg-slate-800/50 p-4 ${className}`
       }
     >
-      {(isModal && (isBlocked || isLow)) && (
+      {isModal && (isBlocked || isLow) && (
         <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 mb-2">
           Saldo insuficiente para esta operación.
         </p>
@@ -132,12 +132,8 @@ export function ComprarTokensCTA({
           />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-            {titulo}
-          </h3>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {subtitulo}
-          </p>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white">{titulo}</h3>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{subtitulo}</p>
         </div>
       </div>
 
@@ -152,9 +148,7 @@ export function ComprarTokensCTA({
             <ShoppingCart className="w-4 h-4 mr-2" />
             {loading ? 'Generando enlace...' : 'Comprar más tokens'}
             {typeof precioCop === 'number' && precioCop > 0 && !loading && (
-              <span className="ml-1 opacity-90">
-                ({formatPrecio(precioCop)} / token)
-              </span>
+              <span className="ml-1 opacity-90">({formatPrecio(precioCop)} / token)</span>
             )}
           </Button>
         )}
@@ -167,7 +161,8 @@ export function ComprarTokensCTA({
 
       {showComprar && typeof precioCop === 'number' && precioCop > 0 && (isBlocked || isLow) && (
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-          Los tokens se acreditan en tu billetera (gestor). 1 token = 1 unidad al activar la asamblea. Recarga el dashboard para ver tu saldo.
+          Los tokens se acreditan en tu billetera (gestor). 1 token = 1 unidad al activar la asamblea. Recarga
+          el dashboard para ver tu saldo.
         </p>
       )}
     </div>

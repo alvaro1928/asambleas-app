@@ -39,7 +39,9 @@ function useRedirectOAuthCode() {
 }
 
 function buildWhatsAppUrl(whatsappNumber: string, nombreConjunto: string) {
-  const text = nombreConjunto.trim() ? `Hola, contacto desde la web (${nombreConjunto}).` : 'Hola, tengo una consulta.'
+  const text = nombreConjunto.trim()
+    ? `Hola, contacto desde la web (${nombreConjunto}).`
+    : 'Hola, tengo una consulta.'
   return `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`
 }
 
@@ -70,9 +72,7 @@ function HeroTitle({ titulo, accent }: { titulo: string; accent: string }) {
 export default function Home() {
   useRedirectOAuthCode()
   const [nombreConjunto, setNombreConjunto] = useState('')
-  const [titulo, setTitulo] = useState(
-    'Asambleas Online: quórum automático en tiempo real y acta trazable'
-  )
+  const [titulo, setTitulo] = useState('Asambleas Online: quórum automático en tiempo real y acta trazable')
   const [subtitulo, setSubtitulo] = useState(
     'Presencia activa, cálculo por coeficiente, snapshots históricos para acta y trazabilidad auditable. Mantén la votación actual sin fricción manual.'
   )
@@ -223,7 +223,10 @@ export default function Home() {
                 </div>
               </div>
               <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tighter text-[#0b1c30] md:text-6xl lg:text-7xl">
-                <HeroTitle titulo={titulo || 'Asambleas digitales para propiedad horizontal'} accent={colorPrincipalHex} />
+                <HeroTitle
+                  titulo={titulo || 'Asambleas digitales para propiedad horizontal'}
+                  accent={colorPrincipalHex}
+                />
               </h1>
               <p className="max-w-xl text-xl leading-relaxed text-[#464554]">
                 {subtitulo ||
@@ -325,8 +328,9 @@ export default function Home() {
                   Quórum automático, presencia en tiempo real y acta con snapshots históricos
                 </p>
                 <p className="mt-1 text-sm text-indigo-100">
-                  Recalcula automáticamente al entrar, salir, reconectar o votar. Conserva trazabilidad auditable y
-                  genera acta con evidencia histórica; sellado opcional en Bitcoin (OpenTimestamps).
+                  Recalcula automáticamente al entrar, salir, reconectar o votar. Conserva trazabilidad
+                  auditable y genera acta con evidencia histórica; sellado opcional en Bitcoin
+                  (OpenTimestamps).
                 </p>
               </div>
             </div>
@@ -355,8 +359,8 @@ export default function Home() {
                 <div className="space-y-4">
                   <h3 className="text-3xl font-bold tracking-tight">Votación conforme a la norma</h3>
                   <p className="max-w-md text-lg text-[#464554]">
-                    Voto por coeficiente de copropiedad o nominal; preguntas abiertas y cerradas, umbral de aprobación
-                    y resultados en tiempo real para el conjunto.
+                    Voto por coeficiente de copropiedad o nominal; preguntas abiertas y cerradas, umbral de
+                    aprobación y resultados en tiempo real para el conjunto.
                   </p>
                 </div>
               </div>
@@ -371,8 +375,8 @@ export default function Home() {
                   </div>
                   <h3 className="mb-4 text-2xl font-bold">Quórum automático por presencia</h3>
                   <p className="text-sm text-white/80">
-                    Presencia detectada en tiempo real, cálculo por coeficiente representado y respaldo manual solo
-                    para contingencias administrativas.
+                    Presencia detectada en tiempo real, cálculo por coeficiente representado y respaldo manual
+                    solo para contingencias administrativas.
                   </p>
                 </div>
                 <Users
@@ -381,7 +385,10 @@ export default function Home() {
                 />
               </div>
 
-              <div id="blockchain" className="space-y-6 rounded-4xl bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)]">
+              <div
+                id="blockchain"
+                className="space-y-6 rounded-4xl bg-white p-8 shadow-[0_20px_40px_rgba(11,28,48,0.05)]"
+              >
                 <div className="inline-block rounded-xl bg-[#ffdbcd] p-3 text-[#692400]">
                   <Link2 className="h-6 w-6" aria-hidden />
                 </div>
@@ -396,8 +403,8 @@ export default function Home() {
                 <div className="flex-1 space-y-4">
                   <h3 className="text-xl font-bold">Actas y documentos</h3>
                   <p className="text-sm text-[#464554]">
-                    Acta descargable, certificados de voto para el copropietario y exportación pensada para auditoría.
-                    Datos segregados por conjunto y tratamiento según consentimiento (Ley 1581).
+                    Acta descargable, certificados de voto para el copropietario y exportación pensada para
+                    auditoría. Datos segregados por conjunto y tratamiento según consentimiento (Ley 1581).
                   </p>
                 </div>
                 <div className="flex aspect-square w-1/3 max-w-[140px] items-center justify-center rounded-2xl bg-[#e5eeff]">
@@ -437,7 +444,9 @@ export default function Home() {
         {/* Cómo funciona */}
         <section id="como-funciona" className="bg-[#f8f9ff] px-6 py-24 lg:px-12">
           <div className="mx-auto mb-20 max-w-7xl text-center">
-            <h2 className="mb-6 text-4xl font-extrabold tracking-tighter text-[#0b1c30] md:text-5xl">¿Cómo funciona?</h2>
+            <h2 className="mb-6 text-4xl font-extrabold tracking-tighter text-[#0b1c30] md:text-5xl">
+              ¿Cómo funciona?
+            </h2>
             <p className="mx-auto max-w-2xl text-lg text-[#464554]">
               Tres pasos para convocar, votar y cerrar con acta, con las funciones que ya tiene la plataforma.
             </p>
@@ -474,7 +483,9 @@ export default function Home() {
           <div className="mx-auto mt-14 flex max-w-4xl flex-col flex-wrap items-center justify-center gap-4 text-center sm:flex-row sm:gap-8">
             <div className="flex items-center gap-2 text-[#0b1c30]">
               <FileText className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
-              <span className="text-sm">Acta con snapshots históricos, certificados de voto y trazabilidad</span>
+              <span className="text-sm">
+                Acta con snapshots históricos, certificados de voto y trazabilidad
+              </span>
             </div>
             <div className="flex items-center gap-2 text-[#0b1c30]">
               <Shield className="h-5 w-5 shrink-0 text-purple-600" aria-hidden />
@@ -544,8 +555,12 @@ export default function Home() {
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-lg font-semibold text-[#0b1c30]">Créditos y condiciones de uso</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#464554]">
-              Algunas funciones usan créditos digitales (tokens) de la billetera del gestor. Precios y reglas en los{' '}
-              <Link href="/terminos" className={cn('font-medium text-[#4338ca] underline underline-offset-2', focusRing)}>
+              Algunas funciones usan créditos digitales (tokens) de la billetera del gestor. Precios y reglas
+              en los{' '}
+              <Link
+                href="/terminos"
+                className={cn('font-medium text-[#4338ca] underline underline-offset-2', focusRing)}
+              >
                 Términos y documentos legales
               </Link>
               .
@@ -561,8 +576,8 @@ export default function Home() {
                 ¿Listo para organizar su próxima asamblea?
               </h2>
               <p className="text-lg text-white/85">
-                Cree el conjunto en el panel, cargue unidades y convoque la votación con los canales que ya usa la
-                plataforma (enlace, código, WhatsApp, QR).
+                Cree el conjunto en el panel, cargue unidades y convoque la votación con los canales que ya
+                usa la plataforma (enlace, código, WhatsApp, QR).
               </p>
             </div>
             <div className="relative z-10 flex w-full flex-col gap-4 md:w-auto">
@@ -579,8 +594,14 @@ export default function Home() {
               </Link>
               <p className="text-center text-sm text-white/65">Acceso con su cuenta de administrador</p>
             </div>
-            <div className="absolute -right-48 -top-48 h-96 w-96 rounded-full bg-white/10 blur-[80px]" aria-hidden />
-            <div className="absolute -bottom-32 -left-32 h-64 w-64 rounded-full bg-black/10 blur-[50px]" aria-hidden />
+            <div
+              className="absolute -right-48 -top-48 h-96 w-96 rounded-full bg-white/10 blur-[80px]"
+              aria-hidden
+            />
+            <div
+              className="absolute -bottom-32 -left-32 h-64 w-64 rounded-full bg-black/10 blur-[50px]"
+              aria-hidden
+            />
           </div>
         </section>
       </div>

@@ -37,7 +37,9 @@ const fechaLarga = (s: string) =>
   new Date(`${s}T12:00:00`).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' })
 
 /** Supabase devuelve máximo 1000 filas por consulta: se piden por páginas para no dejar asistentes por fuera. */
-async function todas<T>(pagina: (desde: number, hasta: number) => PromiseLike<{ data: unknown }>): Promise<T[]> {
+async function todas<T>(
+  pagina: (desde: number, hasta: number) => PromiseLike<{ data: unknown }>
+): Promise<T[]> {
   const filas: T[] = []
   for (let desde = 0; ; desde += 1000) {
     const { data } = await pagina(desde, desde + 999)
@@ -108,7 +110,9 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
             }
           })
           .sort((a, b) =>
-            `${a.torre ?? ''} ${a.numero}`.localeCompare(`${b.torre ?? ''} ${b.numero}`, 'es', { numeric: true })
+            `${a.torre ?? ''} ${a.numero}`.localeCompare(`${b.torre ?? ''} ${b.numero}`, 'es', {
+              numeric: true,
+            })
           )
       )
     }
@@ -121,7 +125,11 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
   const totalCoeficiente = useMemo(() => asistentes.reduce((s, a) => s + a.coeficiente, 0), [asistentes])
 
   const reunion = [
-    ['Tipo de reunión', datos.tipo && `${mayuscula(datos.tipo)}${datos.segunda_convocatoria ? ', en segunda convocatoria' : ''}`],
+    [
+      'Tipo de reunión',
+      datos.tipo &&
+        `${mayuscula(datos.tipo)}${datos.segunda_convocatoria ? ', en segunda convocatoria' : ''}`,
+    ],
     ['Modalidad', datos.modalidad && mayuscula(datos.modalidad)],
     [
       'Convocatoria',
@@ -134,13 +142,25 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
         .join(', '),
     ],
     ['Lugar', datos.lugar],
-    ['Horario', [datos.hora_inicio && `de ${datos.hora_inicio}`, datos.hora_fin && `a ${datos.hora_fin}`].filter(Boolean).join(' ')],
-    ['Presidente', [datos.presidente_nombre, datos.presidente_documento].filter(Boolean).join(', documento ')],
-    ['Secretario', [datos.secretario_nombre, datos.secretario_documento].filter(Boolean).join(', documento ')],
+    [
+      'Horario',
+      [datos.hora_inicio && `de ${datos.hora_inicio}`, datos.hora_fin && `a ${datos.hora_fin}`]
+        .filter(Boolean)
+        .join(' '),
+    ],
+    [
+      'Presidente',
+      [datos.presidente_nombre, datos.presidente_documento].filter(Boolean).join(', documento '),
+    ],
+    [
+      'Secretario',
+      [datos.secretario_nombre, datos.secretario_documento].filter(Boolean).join(', documento '),
+    ],
     ['Comisión verificadora', datos.verificadores],
   ].filter((fila): fila is [string, string] => !!fila[1])
 
-  const titulo = 'text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200'
+  const titulo =
+    'text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200'
 
   return (
     <>
@@ -177,8 +197,8 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
         <section className="acta-section">
           <h2 className={titulo}>Asistentes</h2>
           <p className="mb-2 text-sm text-gray-800">
-            {asistentes.length} unidades presentes o representadas, con {totalCoeficiente.toFixed(2)}% de coeficiente. Se
-            incluyen las que verificaron asistencia o votaron.
+            {asistentes.length} unidades presentes o representadas, con {totalCoeficiente.toFixed(2)}% de
+            coeficiente. Se incluyen las que verificaron asistencia o votaron.
           </p>
           <table className="text-xs">
             <thead>
@@ -206,7 +226,9 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
       {datos.desarrollo?.trim() && (
         <section className="acta-section">
           <h2 className={titulo}>Desarrollo de la reunión</h2>
-          <p className="text-sm leading-relaxed whitespace-pre-line text-gray-900">{datos.desarrollo.trim()}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-gray-900">
+            {datos.desarrollo.trim()}
+          </p>
         </section>
       )}
     </>

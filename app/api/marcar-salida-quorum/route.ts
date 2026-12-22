@@ -13,17 +13,14 @@ export async function POST(request: NextRequest) {
     const { asamblea_id, email } = body
 
     if (!asamblea_id || !email || typeof email !== 'string' || !email.trim()) {
-      return NextResponse.json(
-        { error: 'Faltan asamblea_id o email' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Faltan asamblea_id o email' }, { status: 400 })
     }
 
     const supabase = getSupabaseAdminClient()
 
     const { error } = await supabase.rpc('marcar_salida_quorum', {
       p_asamblea_id: asamblea_id,
-      p_email_votante: email.trim()
+      p_email_votante: email.trim(),
     })
 
     if (error) {

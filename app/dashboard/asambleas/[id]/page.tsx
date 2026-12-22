@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { 
-  ArrowLeft, 
-  Plus, 
+import {
+  ArrowLeft,
+  Plus,
   Edit,
   Trash2,
   Calendar,
@@ -62,9 +62,10 @@ import { evaluarAprobacion } from '@/lib/resultado-votacion'
 import { shouldUseDemoUnits } from '@/lib/demo-sandbox'
 
 /** URL canónica del sitio para enlaces de votación (WhatsApp, correo, copiar). Ver https://www.asamblea.online */
-const SITE_URL = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL)
-  ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-  : 'https://www.asamblea.online'
+const SITE_URL =
+  typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL
+    ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
+    : 'https://www.asamblea.online'
 import { StickyBanner } from '@/components/StickyBanner'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph'
@@ -80,7 +81,11 @@ function mensajeConfirmacionActivarVotacionPublica(isDemo: boolean, sessionSeq: 
     sessionSeq > 1
       ? 'Tras haber cerrado el acceso antes, el número de sesión ya cambió: esta es una nueva ronda de privacidad y los votantes deberán aceptar LOPD de nuevo al entrar.\n\n'
       : ''
-  return base + reapertura + 'Se generará o mantendrá el código y el enlace para compartir. Los votantes podrán identificarse, aceptar privacidad y votar cuando haya preguntas abiertas.\n\n¿Activar la votación pública?'
+  return (
+    base +
+    reapertura +
+    'Se generará o mantendrá el código y el enlace para compartir. Los votantes podrán identificarse, aceptar privacidad y votar cuando haya preguntas abiertas.\n\n¿Activar la votación pública?'
+  )
 }
 
 interface Asamblea {
@@ -215,7 +220,7 @@ export default function AsambleaDetailPage() {
   const [opciones, setOpciones] = useState<OpcionPregunta[]>([
     { texto_opcion: 'A favor', orden: 1, color: '#10b981' },
     { texto_opcion: 'En contra', orden: 2, color: '#ef4444' },
-    { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' }
+    { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' },
   ])
   const [opcionesPreguntas, setOpcionesPreguntas] = useState<{ [key: string]: OpcionPregunta[] }>({})
   const [puntosOrdenDia, setPuntosOrdenDia] = useState<PuntoOrdenDia[]>([])
@@ -233,7 +238,12 @@ export default function AsambleaDetailPage() {
   const [quorum, setQuorum] = useState<QuorumData | null>(null)
   const [quorumPresencia, setQuorumPresencia] = useState<QuorumPresenceData | null>(null)
   const [loadingStats, setLoadingStats] = useState(false)
-  interface VerifStats { total_verificados: number; coeficiente_verificado: number; porcentaje_verificado: number; quorum_alcanzado: boolean }
+  interface VerifStats {
+    total_verificados: number
+    coeficiente_verificado: number
+    porcentaje_verificado: number
+    quorum_alcanzado: boolean
+  }
   const [statsVerificacion, setStatsVerificacion] = useState<VerifStats | null>(null)
   const [togglingVerif, setTogglingVerif] = useState(false)
   /** Sesiones cerradas de verificación con pregunta_id null (asamblea en general), para historial y persistencia de asistencia */
@@ -305,7 +315,10 @@ export default function AsambleaDetailPage() {
   const [puedeOperar, setPuedeOperar] = useState(false)
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
   const [costoOperacion, setCostoOperacion] = useState(0)
-  const [planLimits, setPlanLimits] = useState({ max_preguntas_por_asamblea: 2, incluye_acta_detallada: false })
+  const [planLimits, setPlanLimits] = useState({
+    max_preguntas_por_asamblea: 2,
+    incluye_acta_detallada: false,
+  })
   const [precioProCop, setPrecioProCop] = useState<number | null>(null)
   const [whatsappNumber, setWhatsappNumber] = useState<string | null>(null)
   const [sinTokensModalOpen, setSinTokensModalOpen] = useState(false)
@@ -367,7 +380,17 @@ export default function AsambleaDetailPage() {
 
   // Enviar enlace a cada unidad (WhatsApp o correo por separado)
   const [showModalEnviarEnlace, setShowModalEnviarEnlace] = useState(false)
-  const [unidadesParaEnvio, setUnidadesParaEnvio] = useState<Array<{ id: string; torre: string; numero: string; email_propietario?: string | null; telefono_propietario?: string | null; email?: string | null; telefono?: string | null }>>([])
+  const [unidadesParaEnvio, setUnidadesParaEnvio] = useState<
+    Array<{
+      id: string
+      torre: string
+      numero: string
+      email_propietario?: string | null
+      telefono_propietario?: string | null
+      email?: string | null
+      telefono?: string | null
+    }>
+  >([])
   const [loadingUnidadesEnvio, setLoadingUnidadesEnvio] = useState(false)
   const [enviandoCorreoTodos, setEnviandoCorreoTodos] = useState(false)
   const [enviandoCorreoEmail, setEnviandoCorreoEmail] = useState<string | null>(null)
@@ -421,7 +444,7 @@ export default function AsambleaDetailPage() {
   // Cargar datos iniciales
   useEffect(() => {
     loadData()
-    
+
     // Mostrar mensaje de éxito si viene de crear
     if (searchParams.get('success') === 'created') {
       setSuccessMessage('Asamblea creada exitosamente')
@@ -432,7 +455,12 @@ export default function AsambleaDetailPage() {
 
   // Sincroniza el default del cronómetro para que el input siempre refleje DB (solo si no usamos prefs; ahora el default viene de Config).
   useEffect(() => {
-    const dm = Number(asamblea?.participacion_timer_default_minutes ?? prefsAsamblea.participacion_timer_default_minutes ?? 5) || 5
+    const dm =
+      Number(
+        asamblea?.participacion_timer_default_minutes ??
+          prefsAsamblea.participacion_timer_default_minutes ??
+          5
+      ) || 5
     setTimerDefaultDraftMinutes(dm)
   }, [asamblea?.participacion_timer_default_minutes, prefsAsamblea.participacion_timer_default_minutes])
 
@@ -441,7 +469,9 @@ export default function AsambleaDetailPage() {
     if (!userId || !asamblea?.organization_id) return
     supabase
       .from('configuracion_asamblea')
-      .select('mostrar_quorum, mostrar_quorum_tarjetas, mostrar_quorum_historico, mostrar_delegado, mostrar_cronometro, mostrar_poderes, participacion_timer_default_minutes')
+      .select(
+        'mostrar_quorum, mostrar_quorum_tarjetas, mostrar_quorum_historico, mostrar_delegado, mostrar_cronometro, mostrar_poderes, participacion_timer_default_minutes'
+      )
       .eq('user_id', userId)
       .eq('organization_id', asamblea.organization_id)
       .maybeSingle()
@@ -464,8 +494,12 @@ export default function AsambleaDetailPage() {
   // Al volver a la pestaña o al dar foco a la ventana, refrescar (quórum y validaciones hechas en Acceso)
   useEffect(() => {
     if (typeof document === 'undefined' || !params.id) return
-    const refresh = () => { loadData() }
-    const onVisibility = () => { if (document.visibilityState === 'visible') refresh() }
+    const refresh = () => {
+      loadData()
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('focus', refresh)
     return () => {
@@ -489,7 +523,7 @@ export default function AsambleaDetailPage() {
         .eq('id', params.id)
         .single()
       if (verifData) {
-        setAsamblea((prev) => prev ? { ...prev, ...verifData } : prev)
+        setAsamblea((prev) => (prev ? { ...prev, ...verifData } : prev))
         await loadQuorum(undefined, {
           verificacion_asistencia_activa: !!verifData.verificacion_asistencia_activa,
         })
@@ -516,7 +550,9 @@ export default function AsambleaDetailPage() {
 
   const loadData = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -527,7 +563,7 @@ export default function AsambleaDetailPage() {
           method: 'GET',
           credentials: 'include',
         })
-        const superJson = await superRes.json().catch(() => ({} as { can_use_real_units_in_demo?: boolean }))
+        const superJson = await superRes.json().catch(() => ({}) as { can_use_real_units_in_demo?: boolean })
         setCanUseSandboxReales(superJson.can_use_real_units_in_demo === true)
       } catch {
         setCanUseSandboxReales(false)
@@ -574,7 +610,7 @@ export default function AsambleaDetailPage() {
         (asambleaData as { estado?: string }).estado === 'activa' &&
         activadaEn &&
         !esDemo &&
-        (Date.now() - new Date(activadaEn).getTime() >= GRACE_MS_LOAD)
+        Date.now() - new Date(activadaEn).getTime() >= GRACE_MS_LOAD
       ) {
         const { error: updateErr } = await supabase
           .from('asambleas')
@@ -592,11 +628,13 @@ export default function AsambleaDetailPage() {
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ asamblea_id: params.id }),
-          }).then(async (certRes) => {
-            const certData = await certRes.json().catch(() => ({}))
-            if (!certRes.ok) console.warn('Certificación blockchain (cierre automático):', certData?.error)
-            else if (certData.skipped) console.info('Certificación blockchain desactivada en Ajustes.')
-          }).catch(() => {})
+          })
+            .then(async (certRes) => {
+              const certData = await certRes.json().catch(() => ({}))
+              if (!certRes.ok) console.warn('Certificación blockchain (cierre automático):', certData?.error)
+              else if (certData.skipped) console.info('Certificación blockchain desactivada en Ajustes.')
+            })
+            .catch(() => {})
         } else {
           setAsamblea(asambleaData)
         }
@@ -606,7 +644,9 @@ export default function AsambleaDetailPage() {
 
       // Billetera por gestor: organization-status devuelve tokens, unidades y puede_operar
       const orgId = asambleaData.organization_id
-      const statusRes = await fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(orgId ?? '')}`)
+      const statusRes = await fetch(
+        `/api/dashboard/organization-status?organization_id=${encodeURIComponent(orgId ?? '')}`
+      )
       const statusData = statusRes.ok ? await statusRes.json() : null
       const tokens = Math.max(0, Number(statusData?.tokens_disponibles ?? 0))
       const unidades = Math.max(0, Number(statusData?.unidades_conjunto ?? 0))
@@ -620,13 +660,18 @@ export default function AsambleaDetailPage() {
       const configRes = await fetch('/api/configuracion-global', { cache: 'no-store' })
       const configData = configRes.ok ? await configRes.json() : null
       if (configData?.precio_por_token_cop != null) setPrecioProCop(Number(configData.precio_por_token_cop))
-      if (configData?.whatsapp_number != null && typeof configData.whatsapp_number === 'string') setWhatsappNumber(configData.whatsapp_number)
+      if (configData?.whatsapp_number != null && typeof configData.whatsapp_number === 'string')
+        setWhatsappNumber(configData.whatsapp_number)
       const { data: configPoderes } = await supabase
         .from('configuracion_poderes')
         .select('plantilla_mensaje_invitacion')
         .eq('organization_id', orgId)
         .maybeSingle()
-      setPlantillaMensajeInvitacion((configPoderes as { plantilla_mensaje_invitacion?: string | null } | null)?.plantilla_mensaje_invitacion?.trim() || '')
+      setPlantillaMensajeInvitacion(
+        (
+          configPoderes as { plantilla_mensaje_invitacion?: string | null } | null
+        )?.plantilla_mensaje_invitacion?.trim() || ''
+      )
 
       // Cargar preguntas
       const { data: preguntasData, error: preguntasError } = await supabase
@@ -639,23 +684,23 @@ export default function AsambleaDetailPage() {
         console.error('Error loading preguntas:', preguntasError)
       } else {
         setPreguntas(preguntasData || [])
-        
+
         // Cargar opciones para cada pregunta
         if (preguntasData && preguntasData.length > 0) {
           const opcionesMap: { [key: string]: OpcionPregunta[] } = {}
-          
+
           for (const pregunta of preguntasData) {
             const { data: opcionesData } = await supabase
               .from('opciones_pregunta')
               .select('*')
               .eq('pregunta_id', pregunta.id)
               .order('orden', { ascending: true })
-            
+
             if (opcionesData) {
               opcionesMap[pregunta.id] = opcionesData
             }
           }
-          
+
           setOpcionesPreguntas(opcionesMap)
         }
       }
@@ -697,7 +742,7 @@ export default function AsambleaDetailPage() {
 
       for (const pregunta of list) {
         const { data, error } = await supabase.rpc('calcular_estadisticas_pregunta', {
-          p_pregunta_id: pregunta.id
+          p_pregunta_id: pregunta.id,
         })
 
         if (!error && data && data.length > 0) {
@@ -714,7 +759,12 @@ export default function AsambleaDetailPage() {
             resultados = statsData.resultados
           } else if (statsData.resultados != null) {
             resultados = statsData.resultados || []
-          } else if (data.length >= 1 && (data as any[]).every((row: any) => row.opcion_id != null && row.texto_opcion != null && row.resultados == null)) {
+          } else if (
+            data.length >= 1 &&
+            (data as any[]).every(
+              (row: any) => row.opcion_id != null && row.texto_opcion != null && row.resultados == null
+            )
+          ) {
             // Formato antiguo del RPC: una fila por opción con votos_count en cada fila
             resultados = (data as any[]).map((row: any) => ({
               opcion_id: row.opcion_id,
@@ -723,7 +773,7 @@ export default function AsambleaDetailPage() {
               votos_cantidad: row.votos_count,
               votos_coeficiente: row.votos_coeficiente,
               porcentaje_votos_emitidos: row.porcentaje_nominal,
-              porcentaje_coeficiente_total: row.porcentaje_coeficiente
+              porcentaje_coeficiente_total: row.porcentaje_coeficiente,
             }))
           }
 
@@ -735,7 +785,12 @@ export default function AsambleaDetailPage() {
             votos_count: Math.max(0, Number(r.votos_cantidad ?? r.votos_count ?? 0)),
             votos_coeficiente: parseFloat(r.votos_coeficiente) || 0,
             porcentaje_nominal: parseFloat(r.porcentaje_nominal_total ?? r.porcentaje_votos_emitidos ?? 0),
-            porcentaje_coeficiente: parseFloat(r.porcentaje_coeficiente_total || r.porcentaje_coeficiente_emitido || r.porcentaje_coeficiente || 0)
+            porcentaje_coeficiente: parseFloat(
+              r.porcentaje_coeficiente_total ||
+                r.porcentaje_coeficiente_emitido ||
+                r.porcentaje_coeficiente ||
+                0
+            ),
           }))
 
           const sumUnidades = estadisticasFormateadas.reduce((s, o) => s + o.votos_count, 0)
@@ -750,7 +805,9 @@ export default function AsambleaDetailPage() {
             coeficiente_total_conjunto: Number.isFinite(cconj) && cconj > 0 ? cconj : 100,
             porcentaje_participacion: Number.isFinite(pp)
               ? pp
-              : (Number.isFinite(cconj) && cconj > 0 ? (sumCoefOpciones / cconj) * 100 : 0),
+              : Number.isFinite(cconj) && cconj > 0
+                ? (sumCoefOpciones / cconj) * 100
+                : 0,
           }
 
           statsMap[pregunta.id] = estadisticasFormateadas
@@ -769,7 +826,8 @@ export default function AsambleaDetailPage() {
     verificacionOverride?: { verificacion_asistencia_activa?: boolean },
     preguntasOverride?: Pregunta[]
   ) => {
-    const verifActiva = verificacionOverride?.verificacion_asistencia_activa ?? !!(asamblea?.verificacion_asistencia_activa)
+    const verifActiva =
+      verificacionOverride?.verificacion_asistencia_activa ?? !!asamblea?.verificacion_asistencia_activa
     try {
       const selectedConjuntoId = localStorage.getItem('selectedConjuntoId')
       if (!selectedConjuntoId) return
@@ -823,7 +881,12 @@ export default function AsambleaDetailPage() {
           if (ultima) {
             setStatsVerificacion(ultima)
           } else {
-            setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+            setStatsVerificacion({
+              total_verificados: 0,
+              coeficiente_verificado: 0,
+              porcentaje_verificado: 0,
+              quorum_alcanzado: false,
+            })
           }
         }
       }
@@ -832,65 +895,70 @@ export default function AsambleaDetailPage() {
       // - Con pregunta abierta: usar siempre la última pregunta abierta.
       // - Sin pregunta abierta: mostrar tarjetas en cero (base = total de unidades).
       {
-      const isDemoAsam = asambleaOverride?.is_demo ?? asamblea?.is_demo
-      const usarReales = asambleaOverride?.sandbox_usar_unidades_reales ?? asamblea?.sandbox_usar_unidades_reales
-      const soloUnidadesDemoFallback = isDemoAsam === true && !(usarReales === true)
+        const isDemoAsam = asambleaOverride?.is_demo ?? asamblea?.is_demo
+        const usarReales =
+          asambleaOverride?.sandbox_usar_unidades_reales ?? asamblea?.sandbox_usar_unidades_reales
+        const soloUnidadesDemoFallback = isDemoAsam === true && !(usarReales === true)
 
-      // Obtener total de unidades del conjunto (solo reales o solo demo, según la asamblea)
-      const { data: unidadesData } = await supabase
-        .from('unidades')
-        .select('id, coeficiente')
-        .eq('organization_id', selectedConjuntoId)
-        .eq('is_demo', soloUnidadesDemoFallback)
+        // Obtener total de unidades del conjunto (solo reales o solo demo, según la asamblea)
+        const { data: unidadesData } = await supabase
+          .from('unidades')
+          .select('id, coeficiente')
+          .eq('organization_id', selectedConjuntoId)
+          .eq('is_demo', soloUnidadesDemoFallback)
 
-      const totalUnidades = unidadesData?.length || 0
-      const coeficienteTotal = unidadesData?.reduce((sum, u) => sum + u.coeficiente, 0) || 0
-      if (!usarPreguntaAbierta) {
-        setQuorum({
-          total_unidades: totalUnidades,
-          unidades_votantes: 0,
-          unidades_pendientes: 0,
-          coeficiente_total: coeficienteTotal,
-          coeficiente_votante: 0,
-          coeficiente_pendiente: 0,
-          porcentaje_participacion_nominal: 0,
-          porcentaje_participacion_coeficiente: 0,
-          quorum_alcanzado: false,
-        })
-      } else {
-      const idsUnidadesValidas = new Set(unidadesData?.map(u => u.id) || [])
+        const totalUnidades = unidadesData?.length || 0
+        const coeficienteTotal = unidadesData?.reduce((sum, u) => sum + u.coeficiente, 0) || 0
+        if (!usarPreguntaAbierta) {
+          setQuorum({
+            total_unidades: totalUnidades,
+            unidades_votantes: 0,
+            unidades_pendientes: 0,
+            coeficiente_total: coeficienteTotal,
+            coeficiente_votante: 0,
+            coeficiente_pendiente: 0,
+            porcentaje_participacion_nominal: 0,
+            porcentaje_participacion_coeficiente: 0,
+            quorum_alcanzado: false,
+          })
+        } else {
+          const idsUnidadesValidas = new Set(unidadesData?.map((u) => u.id) || [])
 
-      const preguntaIds = usarPreguntaAbierta
-        ? [ultimaPreguntaAbierta!.id]
-        : preguntasFuente.map((p) => p.id)
-      // Obtener unidades que han votado (solo contar votos de unidades del mismo tipo: reales o demo)
-      const { data: votosData } = await supabase
-        .from('votos')
-        .select('unidad_id')
-        .in('pregunta_id', preguntaIds)
+          const preguntaIds = usarPreguntaAbierta
+            ? [ultimaPreguntaAbierta!.id]
+            : preguntasFuente.map((p) => p.id)
+          // Obtener unidades que han votado (solo contar votos de unidades del mismo tipo: reales o demo)
+          const { data: votosData } = await supabase
+            .from('votos')
+            .select('unidad_id')
+            .in('pregunta_id', preguntaIds)
 
-      const votosFiltrados = (votosData || []).filter((v: any) => idsUnidadesValidas.has(v.unidad_id))
-      const unidadesVotantesSet = new Set(votosFiltrados.map((v: { unidad_id: string }) => v.unidad_id))
-      const unidadesVotantes = unidadesVotantesSet.size
+          const votosFiltrados = (votosData || []).filter((v: any) => idsUnidadesValidas.has(v.unidad_id))
+          const unidadesVotantesSet = new Set(votosFiltrados.map((v: { unidad_id: string }) => v.unidad_id))
+          const unidadesVotantes = unidadesVotantesSet.size
 
-      const mapaCoef = new Map((unidadesData || []).map(u => [u.id, u.coeficiente]))
-      const coeficienteVotante = Array.from(unidadesVotantesSet).reduce((sum, uid) => sum + (mapaCoef.get(uid) ?? 0), 0)
+          const mapaCoef = new Map((unidadesData || []).map((u) => [u.id, u.coeficiente]))
+          const coeficienteVotante = Array.from(unidadesVotantesSet).reduce(
+            (sum, uid) => sum + (mapaCoef.get(uid) ?? 0),
+            0
+          )
 
-      const porcentajeNominal = totalUnidades > 0 ? (unidadesVotantes / totalUnidades) * 100 : 0
-      const porcentajeCoeficiente = coeficienteTotal > 0 ? (coeficienteVotante / coeficienteTotal) * 100 : 0
+          const porcentajeNominal = totalUnidades > 0 ? (unidadesVotantes / totalUnidades) * 100 : 0
+          const porcentajeCoeficiente =
+            coeficienteTotal > 0 ? (coeficienteVotante / coeficienteTotal) * 100 : 0
 
-      setQuorum({
-        total_unidades: totalUnidades,
-        unidades_votantes: unidadesVotantes,
-        unidades_pendientes: totalUnidades - unidadesVotantes,
-        coeficiente_total: coeficienteTotal,
-        coeficiente_votante: coeficienteVotante,
-        coeficiente_pendiente: coeficienteTotal - coeficienteVotante,
-        porcentaje_participacion_nominal: porcentajeNominal,
-        porcentaje_participacion_coeficiente: porcentajeCoeficiente,
-        quorum_alcanzado: porcentajeCoeficiente >= 50
-      })
-      }
+          setQuorum({
+            total_unidades: totalUnidades,
+            unidades_votantes: unidadesVotantes,
+            unidades_pendientes: totalUnidades - unidadesVotantes,
+            coeficiente_total: coeficienteTotal,
+            coeficiente_votante: coeficienteVotante,
+            coeficiente_pendiente: coeficienteTotal - coeficienteVotante,
+            porcentaje_participacion_nominal: porcentajeNominal,
+            porcentaje_participacion_coeficiente: porcentajeCoeficiente,
+            quorum_alcanzado: porcentajeCoeficiente >= 50,
+          })
+        }
       }
 
       try {
@@ -899,7 +967,7 @@ export default function AsambleaDetailPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             asamblea_id: params.id,
-            pregunta_id: usarPreguntaAbierta ? ultimaPreguntaAbierta?.id ?? null : null,
+            pregunta_id: usarPreguntaAbierta ? (ultimaPreguntaAbierta?.id ?? null) : null,
             force_recalculate: true,
           }),
         })
@@ -917,7 +985,9 @@ export default function AsambleaDetailPage() {
     try {
       const { data: todasSesiones } = await supabase
         .from('verificacion_asamblea_sesiones')
-        .select('id, pregunta_id, cierre_at, total_verificados, coeficiente_verificado, porcentaje_verificado, quorum_alcanzado')
+        .select(
+          'id, pregunta_id, cierre_at, total_verificados, coeficiente_verificado, porcentaje_verificado, quorum_alcanzado'
+        )
         .eq('asamblea_id', params.id)
         .not('cierre_at', 'is', null)
         .order('cierre_at', { ascending: false })
@@ -932,14 +1002,23 @@ export default function AsambleaDetailPage() {
       }))
       const generales = lista
         .filter((s: { pregunta_id: string | null }) => s.pregunta_id == null)
-        .map((s: { id: string; cierre_at: string; total_verificados: number; coeficiente_verificado: number; porcentaje_verificado: number; quorum_alcanzado: boolean }) => ({
-          id: s.id,
-          cierre_at: s.cierre_at,
-          total_verificados: s.total_verificados,
-          coeficiente_verificado: s.coeficiente_verificado,
-          porcentaje_verificado: s.porcentaje_verificado,
-          quorum_alcanzado: s.quorum_alcanzado,
-        }))
+        .map(
+          (s: {
+            id: string
+            cierre_at: string
+            total_verificados: number
+            coeficiente_verificado: number
+            porcentaje_verificado: number
+            quorum_alcanzado: boolean
+          }) => ({
+            id: s.id,
+            cierre_at: s.cierre_at,
+            total_verificados: s.total_verificados,
+            coeficiente_verificado: s.coeficiente_verificado,
+            porcentaje_verificado: s.porcentaje_verificado,
+            quorum_alcanzado: s.quorum_alcanzado,
+          })
+        )
       setSesionesQuorumGeneral(generales)
       // Rellenar tarjeta "Asistencia verificada": última sesión GENERAL cuando la verificación no está activa
       if (!verifActiva) {
@@ -953,7 +1032,12 @@ export default function AsambleaDetailPage() {
           })
         } else {
           // Sin sesión general: el recuadro es solo de asistencia general, debe mostrar 0% (no datos de una pregunta)
-          setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+          setStatsVerificacion({
+            total_verificados: 0,
+            coeficiente_verificado: 0,
+            porcentaje_verificado: 0,
+            quorum_alcanzado: false,
+          })
         }
       }
     } catch {
@@ -963,18 +1047,22 @@ export default function AsambleaDetailPage() {
 
   const handleActivarVotacion = async () => {
     if (!asamblea) return
-    if (!window.confirm(mensajeConfirmacionActivarVotacionPublica(asamblea.is_demo === true, asamblea.session_seq ?? 1))) {
+    if (
+      !window.confirm(
+        mensajeConfirmacionActivarVotacionPublica(asamblea.is_demo === true, asamblea.session_seq ?? 1)
+      )
+    ) {
       return
     }
 
     try {
       const { data, error } = await supabase.rpc('activar_votacion_publica', {
         p_asamblea_id: asamblea.id,
-        p_base_url: SITE_URL
+        p_base_url: SITE_URL,
       })
-      
+
       if (error) throw error
-      
+
       setSuccessMessage(
         'Votación pública activada. El cobro de tokens aplica cuando los votantes aceptan LOPD al conectarse, no solo por activar el acceso.'
       )
@@ -998,14 +1086,14 @@ export default function AsambleaDetailPage() {
     ) {
       return
     }
-    
+
     try {
       const { data, error } = await supabase.rpc('desactivar_votacion_publica', {
-        p_asamblea_id: asamblea.id
+        p_asamblea_id: asamblea.id,
       })
-      
+
       if (error) throw error
-      
+
       setSuccessMessage(
         'Acceso público cerrado. La próxima vez que actives la votación pública será una nueva sesión de privacidad (LOPD); el cobro seguirá las reglas cuando los votantes se conecten.'
       )
@@ -1022,7 +1110,9 @@ export default function AsambleaDetailPage() {
     const enabledNuevo = !enabledActual
 
     if (!enabledNuevo) {
-      const ok = confirm('¿Desactivar el cronómetro transversal de participación? Se ocultará en Acceso, Asistir y Votar.')
+      const ok = confirm(
+        '¿Desactivar el cronómetro transversal de participación? Se ocultará en Acceso, Asistir y Votar.'
+      )
       if (!ok) return
     }
 
@@ -1072,7 +1162,11 @@ export default function AsambleaDetailPage() {
       if (!res.ok) throw new Error(data?.error || 'Error al guardar default')
 
       if (typeof data?.participacion_timer_default_minutes === 'number') {
-        setAsamblea((prev) => (prev ? { ...prev, participacion_timer_default_minutes: data.participacion_timer_default_minutes } : prev))
+        setAsamblea((prev) =>
+          prev
+            ? { ...prev, participacion_timer_default_minutes: data.participacion_timer_default_minutes }
+            : prev
+        )
       }
       toast.success('Default del cronómetro guardado')
     } catch (e: any) {
@@ -1162,8 +1256,14 @@ export default function AsambleaDetailPage() {
 
   const toggleSeleccionarTodasRegistro = () => {
     const visibles = unidadesListaRegistroVoto.map((u) => u.id)
-    const todasVisiblesSeleccionadas = visibles.length > 0 && visibles.every((id) => unidadesRegistroSeleccionadas.includes(id))
-    if (!todasVisiblesSeleccionadas && visibles.length > 0 && !window.confirm('¿Seleccionar todas las unidades mostradas?')) return
+    const todasVisiblesSeleccionadas =
+      visibles.length > 0 && visibles.every((id) => unidadesRegistroSeleccionadas.includes(id))
+    if (
+      !todasVisiblesSeleccionadas &&
+      visibles.length > 0 &&
+      !window.confirm('¿Seleccionar todas las unidades mostradas?')
+    )
+      return
     setUnidadesRegistroSeleccionadas((prev) => {
       if (todasVisiblesSeleccionadas) return prev.filter((id) => !visibles.includes(id))
       return Array.from(new Set([...prev, ...visibles]))
@@ -1183,7 +1283,8 @@ export default function AsambleaDetailPage() {
     setSavingRegistroVoto(true)
     const controller = new AbortController()
     const timeoutMs = 180000
-    const timeoutId = typeof window !== 'undefined' ? window.setTimeout(() => controller.abort(), timeoutMs) : undefined
+    const timeoutId =
+      typeof window !== 'undefined' ? window.setTimeout(() => controller.abort(), timeoutMs) : undefined
     try {
       const res = await fetch('/api/admin/registrar-voto', {
         method: 'POST',
@@ -1197,7 +1298,7 @@ export default function AsambleaDetailPage() {
           votos: votosPayload,
         }),
       })
-      const data = await res.json().catch(() => ({} as Record<string, unknown>))
+      const data = await res.json().catch(() => ({}) as Record<string, unknown>)
       if (!res.ok) {
         if (res.status === 402) {
           setShowRegistroVotoAdmin(false)
@@ -1211,7 +1312,7 @@ export default function AsambleaDetailPage() {
         const msg =
           res.status === 403
             ? 'No tienes permiso para registrar votos en esta asamblea. Verifica que pertenezcas al conjunto.'
-            : ((data.error as string) || 'Error al registrar votos')
+            : (data.error as string) || 'Error al registrar votos'
         toast.error(msg)
         return
       }
@@ -1398,7 +1499,7 @@ export default function AsambleaDetailPage() {
         total: d.total ?? 0,
         errores: d.errores,
       })
-      if ((d.enviados ?? 0) >= 1 && !(d.errores?.length)) setEmailAdicionalEnvio('')
+      if ((d.enviados ?? 0) >= 1 && !d.errores?.length) setEmailAdicionalEnvio('')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Error al enviar el correo')
     } finally {
@@ -1425,8 +1526,7 @@ export default function AsambleaDetailPage() {
     }
   }
 
-  const envioCorreoEnCurso =
-    enviandoCorreoTodos || enviandoCorreoAdicional || enviandoCorreoEmail !== null
+  const envioCorreoEnCurso = enviandoCorreoTodos || enviandoCorreoAdicional || enviandoCorreoEmail !== null
 
   const handleOpenChangeModalEnviarEnlace = (open: boolean) => {
     if (open) {
@@ -1449,7 +1549,7 @@ export default function AsambleaDetailPage() {
     }
 
     // Validar que haya al menos 2 opciones
-    const opcionesValidas = opciones.filter(o => o.texto_opcion.trim())
+    const opcionesValidas = opciones.filter((o) => o.texto_opcion.trim())
     if (opcionesValidas.length < 2) {
       toast.error('Debes tener al menos 2 opciones de respuesta')
       return
@@ -1457,9 +1557,7 @@ export default function AsambleaDetailPage() {
 
     setSavingPregunta(true)
     try {
-      const nextOrden = preguntas.length > 0 
-        ? Math.max(...preguntas.map(p => p.orden)) + 1 
-        : 1
+      const nextOrden = preguntas.length > 0 ? Math.max(...preguntas.map((p) => p.orden)) + 1 : 1
 
       // Crear pregunta
       const { data: pregunta, error } = await supabase
@@ -1484,7 +1582,7 @@ export default function AsambleaDetailPage() {
         pregunta_id: pregunta.id,
         texto_opcion: opcion.texto_opcion.trim(),
         orden: index + 1,
-        color: opcion.color
+        color: opcion.color,
       }))
 
       const { data: opcionesCreadas, error: opcionesError } = await supabase
@@ -1497,9 +1595,9 @@ export default function AsambleaDetailPage() {
       setPreguntas([...preguntas, pregunta])
       setOpcionesPreguntas({
         ...opcionesPreguntas,
-        [pregunta.id]: opcionesCreadas || []
+        [pregunta.id]: opcionesCreadas || [],
       })
-      
+
       setShowNewPregunta(false)
       setNewPregunta({
         texto_pregunta: '',
@@ -1511,9 +1609,9 @@ export default function AsambleaDetailPage() {
       setOpciones([
         { texto_opcion: 'A favor', orden: 1, color: '#10b981' },
         { texto_opcion: 'En contra', orden: 2, color: '#ef4444' },
-        { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' }
+        { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' },
       ])
-      
+
       setSuccessMessage('Pregunta agregada exitosamente')
       setTimeout(() => setSuccessMessage(''), 3000)
     } catch (error: any) {
@@ -1529,14 +1627,11 @@ export default function AsambleaDetailPage() {
 
     setDeleting(true)
     try {
-      const { error } = await supabase
-        .from('preguntas')
-        .delete()
-        .eq('id', deletingPregunta.id)
+      const { error } = await supabase.from('preguntas').delete().eq('id', deletingPregunta.id)
 
       if (error) throw error
 
-      setPreguntas(preguntas.filter(p => p.id !== deletingPregunta.id))
+      setPreguntas(preguntas.filter((p) => p.id !== deletingPregunta.id))
       setDeletingPregunta(null)
       setSuccessMessage('Pregunta eliminada')
       setTimeout(() => setSuccessMessage(''), 3000)
@@ -1548,10 +1643,16 @@ export default function AsambleaDetailPage() {
     }
   }
 
-  const handleChangeEstadoPregunta = async (preguntaId: string, nuevoEstado: 'pendiente' | 'abierta' | 'cerrada') => {
+  const handleChangeEstadoPregunta = async (
+    preguntaId: string,
+    nuevoEstado: 'pendiente' | 'abierta' | 'cerrada'
+  ) => {
     try {
       // Compatibilidad: datos antiguos podían tener verificacion_pregunta_id; al cerrar esa pregunta se cierra la verificación.
-      const cerramosVerificacion = nuevoEstado === 'cerrada' && asamblea?.verificacion_asistencia_activa && asamblea?.verificacion_pregunta_id === preguntaId
+      const cerramosVerificacion =
+        nuevoEstado === 'cerrada' &&
+        asamblea?.verificacion_asistencia_activa &&
+        asamblea?.verificacion_pregunta_id === preguntaId
       if (cerramosVerificacion) {
         const { error: errVer } = await supabase
           .from('asambleas')
@@ -1568,16 +1669,11 @@ export default function AsambleaDetailPage() {
         })
       }
 
-      const { error } = await supabase
-        .from('preguntas')
-        .update({ estado: nuevoEstado })
-        .eq('id', preguntaId)
+      const { error } = await supabase.from('preguntas').update({ estado: nuevoEstado }).eq('id', preguntaId)
 
       if (error) throw error
 
-      setPreguntas(preguntas.map(p =>
-        p.id === preguntaId ? { ...p, estado: nuevoEstado } : p
-      ))
+      setPreguntas(preguntas.map((p) => (p.id === preguntaId ? { ...p, estado: nuevoEstado } : p)))
 
       if (nuevoEstado === 'abierta' || nuevoEstado === 'cerrada') {
         await fetch('/api/dashboard/quorum-presencia', {
@@ -1595,7 +1691,7 @@ export default function AsambleaDetailPage() {
       const mensajes = {
         pendiente: 'Pregunta cerrada',
         abierta: 'Votación abierta - Los propietarios ya pueden votar',
-        cerrada: 'Votación cerrada'
+        cerrada: 'Votación cerrada',
       }
 
       setSuccessMessage(mensajes[nuevoEstado])
@@ -1690,7 +1786,8 @@ export default function AsambleaDetailPage() {
   }
 
   const handleEliminarPuntoOrden = async (punto: PuntoOrdenDia) => {
-    if (!window.confirm(`¿Eliminar el punto «${punto.titulo}»? Las preguntas asociadas quedarán sin punto.`)) return
+    if (!window.confirm(`¿Eliminar el punto «${punto.titulo}»? Las preguntas asociadas quedarán sin punto.`))
+      return
     try {
       const { error } = await supabase.from('puntos_orden_dia').delete().eq('id', punto.id)
       if (error) throw error
@@ -1803,10 +1900,7 @@ export default function AsambleaDetailPage() {
   }
 
   const addOpcion = () => {
-    setOpciones([
-      ...opciones,
-      { texto_opcion: '', orden: opciones.length + 1, color: '#6366f1' }
-    ])
+    setOpciones([...opciones, { texto_opcion: '', orden: opciones.length + 1, color: '#6366f1' }])
   }
 
   const removeOpcion = (index: number) => {
@@ -1831,10 +1925,7 @@ export default function AsambleaDetailPage() {
 
   const addEditOpcion = () => {
     const maxOrden = editOpciones.length > 0 ? Math.max(...editOpciones.map((o) => o.orden)) : 0
-    setEditOpciones([
-      ...editOpciones,
-      { texto_opcion: '', orden: maxOrden + 1, color: '#6366f1' },
-    ])
+    setEditOpciones([...editOpciones, { texto_opcion: '', orden: maxOrden + 1, color: '#6366f1' }])
   }
 
   const removeEditOpcion = async (index: number) => {
@@ -1846,10 +1937,7 @@ export default function AsambleaDetailPage() {
       return
     }
 
-    if (
-      (editingPregunta.estado === 'abierta' || editingPregunta.estado === 'cerrada') &&
-      op.id
-    ) {
+    if ((editingPregunta.estado === 'abierta' || editingPregunta.estado === 'cerrada') && op.id) {
       if (
         !window.confirm(
           '¿Eliminar esta opción de respuesta?\n\nSe borrarán también todos los votos registrados para esa opción. Esta acción no se puede deshacer.'
@@ -1898,18 +1986,21 @@ export default function AsambleaDetailPage() {
       texto_pregunta: pregunta.texto_pregunta,
       descripcion: pregunta.descripcion || '',
       tipo_votacion: pregunta.tipo_votacion,
-      umbral_aprobacion: (pregunta as Pregunta & { umbral_aprobacion?: number | null }).umbral_aprobacion ?? null,
+      umbral_aprobacion:
+        (pregunta as Pregunta & { umbral_aprobacion?: number | null }).umbral_aprobacion ?? null,
       punto_orden_dia_id: pregunta.punto_orden_dia_id ?? null,
     })
 
     // Cargar opciones actuales (pendiente: todas editables; abierta/cerrada: existentes solo lectura, se pueden añadir nuevas)
     const opcionesActuales = opcionesPreguntas[pregunta.id] || []
-    setEditOpciones(opcionesActuales.map(op => ({
-      id: op.id,
-      texto_opcion: op.texto_opcion,
-      orden: op.orden,
-      color: op.color
-    })))
+    setEditOpciones(
+      opcionesActuales.map((op) => ({
+        id: op.id,
+        texto_opcion: op.texto_opcion,
+        orden: op.orden,
+        color: op.color,
+      }))
+    )
   }
 
   const handleSaveEdit = async () => {
@@ -2005,7 +2096,10 @@ export default function AsambleaDetailPage() {
           color: o.color || '#6366f1',
         }))
 
-        const { data: creadas, error: insErr } = await supabase.from('opciones_pregunta').insert(inserts).select()
+        const { data: creadas, error: insErr } = await supabase
+          .from('opciones_pregunta')
+          .insert(inserts)
+          .select()
 
         if (insErr) throw insErr
 
@@ -2035,14 +2129,28 @@ export default function AsambleaDetailPage() {
 
   const getEstadoPreguntaBadge = (estado: string) => {
     const badges = {
-      pendiente: { icon: Clock, text: 'Pendiente', className: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300' },
-      abierta: { icon: Play, text: 'Abierta', className: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-      cerrada: { icon: CheckCircle2, text: 'Cerrada', className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' }
+      pendiente: {
+        icon: Clock,
+        text: 'Pendiente',
+        className: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+      },
+      abierta: {
+        icon: Play,
+        text: 'Abierta',
+        className: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+      },
+      cerrada: {
+        icon: CheckCircle2,
+        text: 'Cerrada',
+        className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+      },
     }
     const badge = badges[estado as keyof typeof badges]
     const Icon = badge.icon
     return (
-      <span className={`inline-flex items-center px-2 py-1 rounded-sm text-xs font-medium ${badge.className}`}>
+      <span
+        className={`inline-flex items-center px-2 py-1 rounded-sm text-xs font-medium ${badge.className}`}
+      >
         <Icon className="w-3 h-3 mr-1" />
         {badge.text}
       </span>
@@ -2053,15 +2161,14 @@ export default function AsambleaDetailPage() {
     if (!asamblea) return
 
     try {
-      const payload: { estado: string; activated_at?: string; pago_realizado?: boolean } = { estado: nuevoEstado }
+      const payload: { estado: string; activated_at?: string; pago_realizado?: boolean } = {
+        estado: nuevoEstado,
+      }
       if (nuevoEstado === 'activa') {
         payload.activated_at = new Date().toISOString()
         payload.pago_realizado = true
       }
-      const { error } = await supabase
-        .from('asambleas')
-        .update(payload)
-        .eq('id', asamblea.id)
+      const { error } = await supabase.from('asambleas').update(payload).eq('id', asamblea.id)
 
       if (error) throw error
 
@@ -2094,31 +2201,39 @@ export default function AsambleaDetailPage() {
 
   const GRACE_MS = ventanaGraciaDias * 24 * 60 * 60 * 1000
   const horasGracia = ventanaGraciaDias * 24
-  const withinGracePeriod = asamblea?.estado === 'activa'
-    ? (
-        // Para sandbox: si por algún motivo `activated_at` viene vacío,
+  const withinGracePeriod =
+    asamblea?.estado === 'activa'
+      ? // Para sandbox: si por algún motivo `activated_at` viene vacío,
         // no bloquear edición; asumimos que está dentro de la gracia.
         asamblea.is_demo === true && !asamblea.activated_at
-          ? true
-          : (asamblea.activated_at ? (Date.now() - new Date(asamblea.activated_at).getTime() < GRACE_MS) : false)
-      )
-    : false
+        ? true
+        : asamblea.activated_at
+          ? Date.now() - new Date(asamblea.activated_at).getTime() < GRACE_MS
+          : false
+      : false
   // Solo lectura cuando está finalizada (o en demo según reglas). Mientras esté activa se puede editar; al vencer la ventana se cierra automáticamente.
   const isReadOnlyStructure = asamblea
-    ? (asamblea.estado === 'finalizada' || (asamblea.is_demo && asamblea.estado === 'activa' && !withinGracePeriod))
+    ? asamblea.estado === 'finalizada' ||
+      (asamblea.is_demo && asamblea.estado === 'activa' && !withinGracePeriod)
     : false
   // Acta disponible: si está activa (y se pagó o es demo) o si está finalizada (siempre se puede descargar el acta final)
-  const actaDisponible = asamblea && (
-    asamblea.estado === 'finalizada' ||
-    (asamblea.estado === 'activa' && (asamblea.pago_realizado === true || asamblea.is_demo === true))
-  )
+  const actaDisponible =
+    asamblea &&
+    (asamblea.estado === 'finalizada' ||
+      (asamblea.estado === 'activa' && (asamblea.pago_realizado === true || asamblea.is_demo === true)))
 
   const handleFinalizarAsamblea = async () => {
     if (!asamblea || asamblea.is_demo) return
     setFinalizando(true)
     try {
-      await supabase.rpc('cerrar_sesiones_verificacion_abiertas', { p_asamblea_id: asamblea.id }).then(() => {})
-      await supabase.from('preguntas').update({ estado: 'cerrada' }).eq('asamblea_id', asamblea.id).eq('estado', 'abierta')
+      await supabase
+        .rpc('cerrar_sesiones_verificacion_abiertas', { p_asamblea_id: asamblea.id })
+        .then(() => {})
+      await supabase
+        .from('preguntas')
+        .update({ estado: 'cerrada' })
+        .eq('asamblea_id', asamblea.id)
+        .eq('estado', 'abierta')
       if (asamblea.acceso_publico) {
         await supabase.rpc('desactivar_votacion_publica', { p_asamblea_id: asamblea.id }).then(() => {})
       }
@@ -2168,7 +2283,9 @@ export default function AsambleaDetailPage() {
           toast.success('Certificado .ots generado. Descárgalo desde la página del acta.')
         }
       } catch (_) {
-        toast.error('No se pudo conectar con el servidor de certificación. Intenta descargar el certificado más tarde desde la página del acta.')
+        toast.error(
+          'No se pudo conectar con el servidor de certificación. Intenta descargar el certificado más tarde desde la página del acta.'
+        )
       }
     } catch (e: any) {
       toast.error(e?.message ?? 'Error al finalizar')
@@ -2195,9 +2312,18 @@ export default function AsambleaDetailPage() {
       setShowModalConfirmarReabrir(false)
       if (data.tokens_restantes != null) setTokensDisponibles(Math.max(0, Number(data.tokens_restantes)))
       setAsamblea((prev) =>
-        prev ? { ...prev, estado: 'activa', activated_at: data.activated_at ?? new Date().toISOString(), pago_realizado: true } : null
+        prev
+          ? {
+              ...prev,
+              estado: 'activa',
+              activated_at: data.activated_at ?? new Date().toISOString(),
+              pago_realizado: true,
+            }
+          : null
       )
-      setSuccessMessage('Asamblea reabierta. No se cobró tokens al reabrir; el consumo por unidad vuelve al aceptar privacidad en la sesión pública.')
+      setSuccessMessage(
+        'Asamblea reabierta. No se cobró tokens al reabrir; el consumo por unidad vuelve al aceptar privacidad en la sesión pública.'
+      )
       setTimeout(() => setSuccessMessage(''), 6000)
       loadData()
     } catch (e: any) {
@@ -2226,7 +2352,11 @@ export default function AsambleaDetailPage() {
       setAsamblea({ ...asamblea, sandbox_usar_unidades_reales: usarReales })
       await loadQuorum({ ...asamblea, sandbox_usar_unidades_reales: usarReales })
       await loadEstadisticas()
-      toast.success(usarReales ? 'Ahora la simulación usa las unidades reales del conjunto.' : 'Ahora la simulación usa las 10 unidades de demostración.')
+      toast.success(
+        usarReales
+          ? 'Ahora la simulación usa las unidades reales del conjunto.'
+          : 'Ahora la simulación usa las 10 unidades de demostración.'
+      )
     } catch (e: any) {
       toast.error(e?.message ?? 'Error al actualizar')
     } finally {
@@ -2236,7 +2366,9 @@ export default function AsambleaDetailPage() {
 
   const cargarStatsVerificacion = async (override?: { verificacion_asistencia_activa: boolean }) => {
     if (!asamblea?.id) return
-    const verifActiva = override ? !!override.verificacion_asistencia_activa : !!asamblea.verificacion_asistencia_activa
+    const verifActiva = override
+      ? !!override.verificacion_asistencia_activa
+      : !!asamblea.verificacion_asistencia_activa
     if (verifActiva) {
       const { data } = await supabase.rpc('calcular_verificacion_quorum', {
         p_asamblea_id: asamblea.id,
@@ -2254,7 +2386,12 @@ export default function AsambleaDetailPage() {
       } else {
         // Verificación activa = sesión nueva en curso; si no hay datos aún, debe iniciar en 0
         // (evita parpadeo mostrando temporalmente la última sesión cerrada).
-        setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+        setStatsVerificacion({
+          total_verificados: 0,
+          coeficiente_verificado: 0,
+          porcentaje_verificado: 0,
+          quorum_alcanzado: false,
+        })
       }
     } else {
       const { data: sesionesData } = await supabase
@@ -2266,7 +2403,12 @@ export default function AsambleaDetailPage() {
         .order('cierre_at', { ascending: false })
         .limit(1)
       if (sesionesData?.length) {
-        const s = sesionesData[0] as { total_verificados?: number; coeficiente_verificado?: number; porcentaje_verificado?: number; quorum_alcanzado?: boolean }
+        const s = sesionesData[0] as {
+          total_verificados?: number
+          coeficiente_verificado?: number
+          porcentaje_verificado?: number
+          quorum_alcanzado?: boolean
+        }
         setStatsVerificacion({
           total_verificados: Number(s.total_verificados) ?? 0,
           coeficiente_verificado: Number(s.coeficiente_verificado) ?? 0,
@@ -2274,7 +2416,12 @@ export default function AsambleaDetailPage() {
           quorum_alcanzado: !!s.quorum_alcanzado,
         })
       } else {
-        setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+        setStatsVerificacion({
+          total_verificados: 0,
+          coeficiente_verificado: 0,
+          porcentaje_verificado: 0,
+          quorum_alcanzado: false,
+        })
       }
     }
   }
@@ -2375,7 +2522,10 @@ export default function AsambleaDetailPage() {
       handleToggleVerificacion()
       return
     }
-    if (typeof window !== 'undefined' && window.localStorage.getItem(AVISO_REABRIR_QUORUM_OMITIR_KEY) === '1') {
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem(AVISO_REABRIR_QUORUM_OMITIR_KEY) === '1'
+    ) {
       handleToggleVerificacion()
       return
     }
@@ -2429,7 +2579,9 @@ export default function AsambleaDetailPage() {
       await navigator.clipboard.writeText(urlDelegado)
       setCopiadoToken(true)
       setTimeout(() => setCopiadoToken(false), 2000)
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   const handleReiniciarSimulacion = async () => {
@@ -2441,7 +2593,10 @@ export default function AsambleaDetailPage() {
         const { error: votosError } = await supabase.from('votos').delete().in('pregunta_id', preguntaIds)
         if (votosError) throw votosError
       }
-      const { error: quorumError } = await supabase.from('quorum_asamblea').delete().eq('asamblea_id', asamblea.id)
+      const { error: quorumError } = await supabase
+        .from('quorum_asamblea')
+        .delete()
+        .eq('asamblea_id', asamblea.id)
       if (quorumError) console.warn('quorum_asamblea delete:', quorumError)
       setShowModalConfirmarReiniciarDemo(false)
       toast.success('Simulación reiniciada. Los votos se han borrado; puedes votar de nuevo.')
@@ -2491,13 +2646,15 @@ export default function AsambleaDetailPage() {
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     })
   }
 
   const getMensajeVotacion = (): string => {
     if (!asamblea) return ''
-    const url = asamblea.codigo_acceso ? buildPublicVotarUrl(asamblea.codigo_acceso) : (asamblea.url_publica || '')
+    const url = asamblea.codigo_acceso
+      ? buildPublicVotarUrl(asamblea.codigo_acceso)
+      : asamblea.url_publica || ''
     if (!url) return ''
     const defaultTemplate = `🗳️ VOTACION VIRTUAL ACTIVA
 
@@ -2511,7 +2668,7 @@ Fecha: {fecha}
 ⚠️ Necesitas tu email registrado en el conjunto.
 
 Tu participacion es importante. 🏠`
-    const t = (plantillaMensajeInvitacion || defaultTemplate)
+    const t = plantillaMensajeInvitacion || defaultTemplate
     return t
       .replace(/\{asamblea\}/gi, asamblea.nombre || 'Asamblea')
       .replace(/\{fecha\}/gi, formatFecha(asamblea.fecha))
@@ -2521,26 +2678,28 @@ Tu participacion es importante. 🏠`
 
   const getEstadoBadge = (estado: string) => {
     const badges = {
-      borrador: { 
-        icon: Edit, 
-        text: 'Borrador', 
-        className: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+      borrador: {
+        icon: Edit,
+        text: 'Borrador',
+        className: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
       },
-      activa: { 
-        icon: CheckCircle2, 
-        text: 'Activa', 
-        className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      activa: {
+        icon: CheckCircle2,
+        text: 'Activa',
+        className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       },
-      finalizada: { 
-        icon: Clock, 
-        text: 'Finalizada', 
-        className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
-      }
+      finalizada: {
+        icon: Clock,
+        text: 'Finalizada',
+        className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      },
     }
     const badge = badges[estado as keyof typeof badges]
     const Icon = badge.icon
     return (
-      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${badge.className}`}>
+      <span
+        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${badge.className}`}
+      >
         <Icon className="w-3 h-3 mr-1" />
         {badge.text}
       </span>
@@ -2577,7 +2736,7 @@ Tu participacion es importante. 🏠`
             items={[
               { label: 'Dashboard', href: '/dashboard' },
               { label: 'Asambleas', href: '/dashboard/asambleas' },
-              { label: asamblea.nombre }
+              { label: asamblea.nombre },
             ]}
             className="mb-2"
           />
@@ -2615,9 +2774,17 @@ Tu participacion es importante. 🏠`
               {/* 1. Configuración: acceso a unidades */}
               {asamblea.organization_id && (
                 <Link
-                  href={isReadOnlyStructure ? '#' : `/dashboard/unidades?volver_asamblea=${params.id}&conjunto_id=${asamblea.organization_id}`}
+                  href={
+                    isReadOnlyStructure
+                      ? '#'
+                      : `/dashboard/unidades?volver_asamblea=${params.id}&conjunto_id=${asamblea.organization_id}`
+                  }
                   className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 text-sm font-medium transition-colors shrink-0 ${isReadOnlyStructure ? 'pointer-events-none opacity-60 text-gray-500 dark:text-gray-500' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-                  title={isReadOnlyStructure ? 'Estructura congelada (solo lectura)' : 'Ir a configurar unidades (propietarios, contacto) y volver a esta asamblea'}
+                  title={
+                    isReadOnlyStructure
+                      ? 'Estructura congelada (solo lectura)'
+                      : 'Ir a configurar unidades (propietarios, contacto) y volver a esta asamblea'
+                  }
                 >
                   <Building2 className="w-4 h-4 shrink-0" />
                   <span className="hidden sm:inline">Configurar unidades</span>
@@ -2638,15 +2805,23 @@ Tu participacion es importante. 🏠`
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600">
                   <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
-                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{tokensDisponibles} tokens (créditos)</span>
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                    {tokensDisponibles} tokens (créditos)
+                  </span>
                   {costoOperacion > 0 && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400" title="Unidades del conjunto (referencia de consumo)">
+                    <span
+                      className="text-xs text-slate-500 dark:text-slate-400"
+                      title="Unidades del conjunto (referencia de consumo)"
+                    >
                       ({costoOperacion} u.)
                     </span>
                   )}
                 </div>
                 {asamblea.pago_realizado && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0" title="Asamblea Pagada / Acceso Total">
+                  <span
+                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0"
+                    title="Asamblea Pagada / Acceso Total"
+                  >
                     <CheckCircle2 className="w-3 h-3 mr-1 shrink-0" />
                     <span className="hidden sm:inline">Asamblea Pagada / Acceso Total</span>
                     <span className="sm:hidden">Pagada</span>
@@ -2654,7 +2829,10 @@ Tu participacion es importante. 🏠`
                 )}
                 {getEstadoBadge(asamblea.estado)}
                 {asamblea.estado === 'finalizada' && actaDisponible && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0" title="Acta lista para descarga">
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0"
+                    title="Acta lista para descarga"
+                  >
                     <FileText className="w-3.5 h-3.5 shrink-0" />
                     <span className="hidden sm:inline">Acta Lista para Descarga</span>
                     <span className="sm:hidden">Acta lista</span>
@@ -2690,7 +2868,9 @@ Tu participacion es importante. 🏠`
               {asamblea.estado === 'borrador' && (
                 <div className="flex flex-col gap-1">
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-                    Activa la asamblea para generar el acta y el código de acceso. Los tokens se consumen cuando los votantes aceptan privacidad en la sesión (las primeras 5 unidades distintas en la sesión no generan cobro).
+                    Activa la asamblea para generar el acta y el código de acceso. Los tokens se consumen
+                    cuando los votantes aceptan privacidad en la sesión (las primeras 5 unidades distintas en
+                    la sesión no generan cobro).
                   </p>
                   <Button
                     onClick={() => handleChangeEstadoAsamblea('activa')}
@@ -2704,16 +2884,21 @@ Tu participacion es importante. 🏠`
               )}
               {asamblea.estado === 'finalizada' && actaDisponible ? (
                 <Link href={`/dashboard/asambleas/${params.id}/acta`} className="shrink-0">
-                  <Button variant="outline" className="border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    className="border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 w-full sm:w-auto"
+                  >
                     <FileText className="w-4 h-4 sm:mr-2 shrink-0" />
                     <span className="hidden sm:inline">Descargar acta de la votación</span>
                     <span className="sm:hidden">Acta</span>
                   </Button>
                 </Link>
-              ) : asamblea.estado === 'borrador' && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Activa la asamblea para habilitar la generación del acta y el código de votación.
-                </p>
+              ) : (
+                asamblea.estado === 'borrador' && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Activa la asamblea para habilitar la generación del acta y el código de votación.
+                  </p>
+                )
               )}
               {asamblea.estado === 'activa' && !isDemo && (
                 <Button
@@ -2771,7 +2956,9 @@ Tu participacion es importante. 🏠`
         {isDemo && (
           <div className="mb-6 p-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">Entorno de pruebas — Probar con:</p>
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+                Entorno de pruebas — Probar con:
+              </p>
               <Link
                 href={`/dashboard/unidades?volver_asamblea=${asamblea?.id}&conjunto_id=${asamblea?.organization_id}`}
                 className="text-xs font-semibold text-amber-700 dark:text-amber-300 underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-100 flex items-center gap-1"
@@ -2786,7 +2973,11 @@ Tu participacion es importante. 🏠`
                 size="sm"
                 disabled={sandboxToggleLoading}
                 onClick={() => handleSandboxUnidadesChange(false)}
-                className={soloUnidadesDemo ? 'bg-amber-600 hover:bg-amber-700' : 'border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'}
+                className={
+                  soloUnidadesDemo
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : 'border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                }
               >
                 {sandboxToggleLoading ? '…' : 'Unidades de demostración (10)'}
               </Button>
@@ -2796,7 +2987,11 @@ Tu participacion es importante. 🏠`
                   size="sm"
                   disabled={sandboxToggleLoading}
                   onClick={() => handleSandboxUnidadesChange(true)}
-                  className={!soloUnidadesDemo ? 'bg-amber-600 hover:bg-amber-700' : 'border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'}
+                  className={
+                    !soloUnidadesDemo
+                      ? 'bg-amber-600 hover:bg-amber-700'
+                      : 'border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                  }
                 >
                   {sandboxToggleLoading ? '…' : 'Unidades reales del conjunto'}
                 </Button>
@@ -2814,243 +3009,289 @@ Tu participacion es importante. 🏠`
 
         {/* Panel de Quórum (colapsable; y Asistencia verificada cuando no hay preguntas abiertas y verificación activa) — visible según Config → Asamblea */}
         {prefsAsamblea.mostrar_quorum !== false && (
-        <div className="mb-6 bg-linear-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden">
-          {quorum || soloVerificacionActiva ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setOpenQuorumPanel((v) => !v)}
-                className="w-full flex items-center justify-between gap-2 p-4 sm:p-6 text-left hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-colors"
-              >
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center">
-                  <Users className="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                  {noHayPreguntasAbiertas
-                    ? 'Última pregunta abierta, Quórum y participación'
-                    : 'Quórum y Participación'}
-                </h3>
-                <div className="flex items-center justify-end gap-2">
-                  {quorum?.quorum_alcanzado && (
-                    <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
-                      <CheckCircle2 className="w-4 h-4 mr-1" />
-                      Quórum<span className="hidden sm:inline">&nbsp;alcanzado</span>
-                    </span>
-                  )}
-                  {statsVerificacion?.quorum_alcanzado && (
-                    <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
-                      <CheckCircle2 className="w-4 h-4 mr-1" />
-                      Quórum por asistencia
-                    </span>
-                  )}
-                  {openQuorumPanel ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
-                </div>
-              </button>
-
-              {openQuorumPanel && (
-              <div className="px-4 sm:px-6 pb-6 pt-0">
-            {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
-            <div className={`grid grid-cols-1 gap-4 ${quorum ? 'md:grid-cols-3' : ''} ${quorum && statsVerificacion != null ? 'md:grid-cols-4' : ''} ${!quorum && statsVerificacion != null ? 'md:grid-cols-1' : ''}`}>
-              {quorum && (
-                <>
-                  {/* Participación Nominal */}
-                  <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Unidades Votantes</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {quorum.unidades_votantes}/{quorum.total_unidades}
-                    </p>
-                    <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div
-                        className="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${quorum.porcentaje_participacion_nominal}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {quorum.porcentaje_participacion_nominal.toFixed(2)}% participación
-                    </p>
-                  </div>
-
-                  {/* Participación por Coeficiente */}
-                  <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Coeficiente Votante (Ley 675)</p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                      {quorum.coeficiente_votante.toFixed(2)}%
-                    </p>
-                    <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div
-                        className={`h-2 rounded-full transition-all duration-500 ${
-                          quorum.quorum_alcanzado
-                            ? 'bg-green-600 dark:bg-green-500'
-                            : 'bg-orange-600 dark:bg-orange-500'
-                        }`}
-                        style={{ width: `${quorum.porcentaje_participacion_coeficiente}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {quorum.porcentaje_participacion_coeficiente.toFixed(2)}% del total
-                    </p>
-                  </div>
-
-                  {/* Unidades Pendientes */}
-                  <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Pendientes de Votar</p>
-                    <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-                      {quorum.unidades_pendientes}
-                    </p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      Coeficiente pendiente: {quorum.coeficiente_pendiente.toFixed(2)}%
-                    </p>
-                    {!quorum.quorum_alcanzado && (
-                      <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
-                        ⚠️ Se requiere más del 50% para quórum
-                      </p>
+          <div className="mb-6 bg-linear-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden">
+            {quorum || soloVerificacionActiva ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOpenQuorumPanel((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 p-4 sm:p-6 text-left hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10 transition-colors"
+                >
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center">
+                    <Users className="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    {noHayPreguntasAbiertas
+                      ? 'Última pregunta abierta, Quórum y participación'
+                      : 'Quórum y Participación'}
+                  </h3>
+                  <div className="flex items-center justify-end gap-2">
+                    {quorum?.quorum_alcanzado && (
+                      <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
+                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                        Quórum<span className="hidden sm:inline">&nbsp;alcanzado</span>
+                      </span>
+                    )}
+                    {statsVerificacion?.quorum_alcanzado && (
+                      <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
+                        <CheckCircle2 className="w-4 h-4 mr-1" />
+                        Quórum por asistencia
+                      </span>
+                    )}
+                    {openQuorumPanel ? (
+                      <ChevronUp className="w-5 h-5 text-gray-500" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-gray-500" />
                     )}
                   </div>
-                </>
-              )}
+                </button>
 
-              {/* Asistencia verificada (solo general): visible siempre con última sesión general o 0% */}
-              {statsVerificacion != null && (
-                <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Presencia confirmada</p>
-                  <p className={`text-2xl font-bold ${statsVerificacion?.quorum_alcanzado ? 'text-green-600 dark:text-green-400' : (statsVerificacion && statsVerificacion.porcentaje_verificado >= 30 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white')}`}>
-                    {statsVerificacion ? `${statsVerificacion.porcentaje_verificado.toFixed(1)}%` : '—'}
-                  </p>
-                  <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        statsVerificacion?.quorum_alcanzado
-                          ? 'bg-green-600 dark:bg-green-500'
-                          : (statsVerificacion && statsVerificacion.porcentaje_verificado >= 30 ? 'bg-amber-600 dark:bg-amber-500' : 'bg-indigo-600 dark:bg-indigo-500')
-                      }`}
-                      style={{ width: `${statsVerificacion ? Math.min(100, statsVerificacion.porcentaje_verificado) : 0}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                    {statsVerificacion ? `${statsVerificacion.total_verificados} unidades · coef. ${statsVerificacion.coeficiente_verificado.toFixed(2)}%` : '0 unidades'}
-                  </p>
-                  {statsVerificacion && !statsVerificacion.quorum_alcanzado && (
-                    <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
-                      Se requiere más del 50% para quórum (Ley 675)
-                    </p>
-                  )}
-                </div>
-              )}
+                {openQuorumPanel && (
+                  <div className="px-4 sm:px-6 pb-6 pt-0">
+                    {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
+                      <div
+                        className={`grid grid-cols-1 gap-4 ${quorum ? 'md:grid-cols-3' : ''} ${quorum && statsVerificacion != null ? 'md:grid-cols-4' : ''} ${!quorum && statsVerificacion != null ? 'md:grid-cols-1' : ''}`}
+                      >
+                        {quorum && (
+                          <>
+                            {/* Participación Nominal */}
+                            <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                Unidades Votantes
+                              </p>
+                              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                {quorum.unidades_votantes}/{quorum.total_unidades}
+                              </p>
+                              <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div
+                                  className="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500"
+                                  style={{ width: `${quorum.porcentaje_participacion_nominal}%` }}
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                {quorum.porcentaje_participacion_nominal.toFixed(2)}% participación
+                              </p>
+                            </div>
 
-              {quorumPresencia && (
-                <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Quórum por presencia (en vivo)</p>
-                  <p className={`text-2xl font-bold ${quorumPresencia.quorumMet ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                    {Number(quorumPresencia.quorumPercentage || 0).toFixed(1)}%
-                  </p>
-                  <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        quorumPresencia.quorumMet ? 'bg-green-600 dark:bg-green-500' : 'bg-amber-600 dark:bg-amber-500'
-                      }`}
-                      style={{ width: `${Math.min(100, Number(quorumPresencia.quorumPercentage || 0))}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                    Activos: {quorumPresencia.participantesActivos} · Delegados: {quorumPresencia.participantesDelegadosActivos}
-                  </p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                    Coef. representado: {Number(quorumPresencia.totalRepresentedCoefficient || 0).toFixed(2)}%
-                  </p>
-                </div>
-              )}
-            </div>
-            )}
+                            {/* Participación por Coeficiente */}
+                            <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                Coeficiente Votante (Ley 675)
+                              </p>
+                              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                {quorum.coeficiente_votante.toFixed(2)}%
+                              </p>
+                              <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div
+                                  className={`h-2 rounded-full transition-all duration-500 ${
+                                    quorum.quorum_alcanzado
+                                      ? 'bg-green-600 dark:bg-green-500'
+                                      : 'bg-orange-600 dark:bg-orange-500'
+                                  }`}
+                                  style={{ width: `${quorum.porcentaje_participacion_coeficiente}%` }}
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                {quorum.porcentaje_participacion_coeficiente.toFixed(2)}% del total
+                              </p>
+                            </div>
 
-            {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  ⏱️ Datos actualizados en tiempo real cada 5 segundos
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={refrescarAvance}
-                  disabled={refrescandoAvance}
-                  className="rounded-xl border-gray-300 dark:border-gray-600"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${refrescandoAvance ? 'animate-spin' : ''}`} />
-                  Actualizar
-                </Button>
-              </div>
-            )}
+                            {/* Unidades Pendientes */}
+                            <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                Pendientes de Votar
+                              </p>
+                              <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
+                                {quorum.unidades_pendientes}
+                              </p>
+                              <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                Coeficiente pendiente: {quorum.coeficiente_pendiente.toFixed(2)}%
+                              </p>
+                              {!quorum.quorum_alcanzado && (
+                                <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
+                                  ⚠️ Se requiere más del 50% para quórum
+                                </p>
+                              )}
+                            </div>
+                          </>
+                        )}
 
-              {/* Historial de validaciones de quórum (asamblea en general: sin pregunta abierta o todas cerradas) — visible según Config → Asamblea */}
-              {prefsAsamblea.mostrar_quorum_historico !== false && sesionesQuorumGeneral.length > 0 && (
-                <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setOpenHistorialQuorumGeneral((v) => !v)}
-                    className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg px-3 py-2"
-                  >
-                    <span className="flex items-center gap-2">
-                      <UserCheck className="w-4 h-4 text-indigo-500" />
-                      Historial de snapshots de quórum (asamblea en general)
-                    </span>
-                    {openHistorialQuorumGeneral ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-                  {openHistorialQuorumGeneral && (
-                    <ul className="mt-2 space-y-2">
-                      {sesionesQuorumGeneral.map((sesion) => (
-                        <li
-                          key={sesion.id}
-                          className="flex flex-wrap items-center justify-between gap-2 text-sm py-2 px-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700"
-                        >
-                          <span className="text-gray-600 dark:text-gray-400">
-                            {new Date(sesion.cierre_at).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })}
-                          </span>
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span
-                              className={`font-semibold text-right ${sesion.quorum_alcanzado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                        {/* Asistencia verificada (solo general): visible siempre con última sesión general o 0% */}
+                        {statsVerificacion != null && (
+                          <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                              Presencia confirmada
+                            </p>
+                            <p
+                              className={`text-2xl font-bold ${statsVerificacion?.quorum_alcanzado ? 'text-green-600 dark:text-green-400' : statsVerificacion && statsVerificacion.porcentaje_verificado >= 30 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}`}
                             >
-                              {sesion.porcentaje_verificado.toFixed(1)}% ({sesion.total_verificados} un.) —{' '}
-                              {sesion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
-                            </span>
-                            {asamblea.estado === 'activa' && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 shrink-0 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                                title="Quitar esta entrada del historial (solo asamblea activa)"
-                                disabled={eliminandoSesionQuorumId === sesion.id}
-                                onClick={() => void eliminarEntradaHistorialQuorum(sesion.id)}
-                                aria-label="Eliminar entrada del historial"
-                              >
-                                {eliminandoSesionQuorumId === sesion.id ? (
-                                  <RefreshCw className="w-4 h-4 animate-spin" />
-                                ) : (
-                                  <Trash2 className="w-4 h-4" />
-                                )}
-                              </Button>
+                              {statsVerificacion
+                                ? `${statsVerificacion.porcentaje_verificado.toFixed(1)}%`
+                                : '—'}
+                            </p>
+                            <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full transition-all duration-500 ${
+                                  statsVerificacion?.quorum_alcanzado
+                                    ? 'bg-green-600 dark:bg-green-500'
+                                    : statsVerificacion && statsVerificacion.porcentaje_verificado >= 30
+                                      ? 'bg-amber-600 dark:bg-amber-500'
+                                      : 'bg-indigo-600 dark:bg-indigo-500'
+                                }`}
+                                style={{
+                                  width: `${statsVerificacion ? Math.min(100, statsVerificacion.porcentaje_verificado) : 0}%`,
+                                }}
+                              />
+                            </div>
+                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                              {statsVerificacion
+                                ? `${statsVerificacion.total_verificados} unidades · coef. ${statsVerificacion.coeficiente_verificado.toFixed(2)}%`
+                                : '0 unidades'}
+                            </p>
+                            {statsVerificacion && !statsVerificacion.quorum_alcanzado && (
+                              <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
+                                Se requiere más del 50% para quórum (Ley 675)
+                              </p>
                             )}
                           </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
+                        )}
 
-              </div>
-              )}
-            </>
+                        {quorumPresencia && (
+                          <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                              Quórum por presencia (en vivo)
+                            </p>
+                            <p
+                              className={`text-2xl font-bold ${quorumPresencia.quorumMet ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                            >
+                              {Number(quorumPresencia.quorumPercentage || 0).toFixed(1)}%
+                            </p>
+                            <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full transition-all duration-500 ${
+                                  quorumPresencia.quorumMet
+                                    ? 'bg-green-600 dark:bg-green-500'
+                                    : 'bg-amber-600 dark:bg-amber-500'
+                                }`}
+                                style={{
+                                  width: `${Math.min(100, Number(quorumPresencia.quorumPercentage || 0))}%`,
+                                }}
+                              />
+                            </div>
+                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                              Activos: {quorumPresencia.participantesActivos} · Delegados:{' '}
+                              {quorumPresencia.participantesDelegadosActivos}
+                            </p>
+                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                              Coef. representado:{' '}
+                              {Number(quorumPresencia.totalRepresentedCoefficient || 0).toFixed(2)}%
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          ⏱️ Datos actualizados en tiempo real cada 5 segundos
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={refrescarAvance}
+                          disabled={refrescandoAvance}
+                          className="rounded-xl border-gray-300 dark:border-gray-600"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 mr-1.5 ${refrescandoAvance ? 'animate-spin' : ''}`}
+                          />
+                          Actualizar
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Historial de validaciones de quórum (asamblea en general: sin pregunta abierta o todas cerradas) — visible según Config → Asamblea */}
+                    {prefsAsamblea.mostrar_quorum_historico !== false && sesionesQuorumGeneral.length > 0 && (
+                      <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4">
+                        <button
+                          type="button"
+                          onClick={() => setOpenHistorialQuorumGeneral((v) => !v)}
+                          className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg px-3 py-2"
+                        >
+                          <span className="flex items-center gap-2">
+                            <UserCheck className="w-4 h-4 text-indigo-500" />
+                            Historial de snapshots de quórum (asamblea en general)
+                          </span>
+                          {openHistorialQuorumGeneral ? (
+                            <ChevronUp className="w-4 h-4" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4" />
+                          )}
+                        </button>
+                        {openHistorialQuorumGeneral && (
+                          <ul className="mt-2 space-y-2">
+                            {sesionesQuorumGeneral.map((sesion) => (
+                              <li
+                                key={sesion.id}
+                                className="flex flex-wrap items-center justify-between gap-2 text-sm py-2 px-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700"
+                              >
+                                <span className="text-gray-600 dark:text-gray-400">
+                                  {new Date(sesion.cierre_at).toLocaleString('es-CO', {
+                                    dateStyle: 'short',
+                                    timeStyle: 'short',
+                                  })}
+                                </span>
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`font-semibold text-right ${sesion.quorum_alcanzado ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
+                                  >
+                                    {sesion.porcentaje_verificado.toFixed(1)}% ({sesion.total_verificados}{' '}
+                                    un.) — {sesion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
+                                  </span>
+                                  {asamblea.estado === 'activa' && (
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8 shrink-0 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                      title="Quitar esta entrada del historial (solo asamblea activa)"
+                                      disabled={eliminandoSesionQuorumId === sesion.id}
+                                      onClick={() => void eliminarEntradaHistorialQuorum(sesion.id)}
+                                      aria-label="Eliminar entrada del historial"
+                                    >
+                                      {eliminandoSesionQuorumId === sesion.id ? (
+                                        <RefreshCw className="w-4 h-4 animate-spin" />
+                                      ) : (
+                                        <Trash2 className="w-4 h-4" />
+                                      )}
+                                    </Button>
+                                  )}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-8">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-3"></div>
-              <p className="text-gray-600 dark:text-gray-400">Cargando datos de participación...</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                {preguntas.length === 0 && !asamblea?.verificacion_asistencia_activa && 'Crea preguntas y ábrelas para ver el quórum. El sistema recalcula automáticamente por presencia activa y coeficientes.'}
-                {preguntas.length === 0 && asamblea?.verificacion_asistencia_activa && 'Cargando asistencia verificada...'}
-                {preguntas.length > 0 && 'Cargando quórum...'}
-              </p>
-            </div>
-          )}
-        </div>
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-3"></div>
+                <p className="text-gray-600 dark:text-gray-400">Cargando datos de participación...</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  {preguntas.length === 0 &&
+                    !asamblea?.verificacion_asistencia_activa &&
+                    'Crea preguntas y ábrelas para ver el quórum. El sistema recalcula automáticamente por presencia activa y coeficientes.'}
+                  {preguntas.length === 0 &&
+                    asamblea?.verificacion_asistencia_activa &&
+                    'Cargando asistencia verificada...'}
+                  {preguntas.length > 0 && 'Cargando quórum...'}
+                </p>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Registrar voto a nombre de un residente — no consume tokens */}
@@ -3058,7 +3299,10 @@ Tu participacion es importante. 🏠`
           <div className="mb-6 flex justify-end">
             <div className="flex flex-col gap-1 items-end">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Registro masivo de votos por unidad no consume tokens (créditos). El consumo principal es por aceptación LOPD cuando los votantes entran por el enlace público; también pueden aplicar envíos masivos por WhatsApp u otras operaciones que la interfaz marque como de pago. El acta con auditoría no descuenta tokens adicionales por ese concepto.
+                Registro masivo de votos por unidad no consume tokens (créditos). El consumo principal es por
+                aceptación LOPD cuando los votantes entran por el enlace público; también pueden aplicar
+                envíos masivos por WhatsApp u otras operaciones que la interfaz marque como de pago. El acta
+                con auditoría no descuenta tokens adicionales por ese concepto.
               </p>
               <Button
                 variant="outline"
@@ -3084,20 +3328,36 @@ Tu participacion es importante. 🏠`
                 className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
               >
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-4-1V7a2 2 0 012-2h2a2 2 0 012 2v1M11 14l2 2 4-4" />
+                  <svg
+                    className="w-5 h-5 text-indigo-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-4-1V7a2 2 0 012-2h2a2 2 0 012 2v1M11 14l2 2 4-4"
+                    />
                   </svg>
                   Billetera de tokens (créditos)
                 </h2>
                 <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
                   {tokensDisponibles} tokens (créditos)
                 </span>
-                {billeteraColapsada ? <ChevronDown className="w-5 h-5 text-gray-500" /> : <ChevronUp className="w-5 h-5 text-gray-500" />}
+                {billeteraColapsada ? (
+                  <ChevronDown className="w-5 h-5 text-gray-500" />
+                ) : (
+                  <ChevronUp className="w-5 h-5 text-gray-500" />
+                )}
               </button>
               {!billeteraColapsada && (
                 <div className="px-6 pb-6 pt-0 space-y-3 border-t border-gray-100 dark:border-gray-700">
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Referencia: tu conjunto tiene <strong>{costoOperacion}</strong> unidad(es) reales. El consumo de tokens por aceptación de privacidad en la sesión de votación aplica un umbral (las primeras 5 unidades distintas en la sesión no cobran).
+                    Referencia: tu conjunto tiene <strong>{costoOperacion}</strong> unidad(es) reales. El
+                    consumo de tokens por aceptación de privacidad en la sesión de votación aplica un umbral
+                    (las primeras 5 unidades distintas en la sesión no cobran).
                   </p>
                   <Button
                     variant="outline"
@@ -3109,7 +3369,10 @@ Tu participacion es importante. 🏠`
                     Comprar tokens (créditos)
                   </Button>
                   <p className="text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-gray-100 dark:border-gray-700 mt-3">
-                    <strong>Guía:</strong> activar la asamblea <strong>no</strong> descuenta tokens; se consumen cuando los votantes aceptan privacidad (tras el umbral de la sesión), y pueden aplicar envíos masivos u otras operaciones de pago según tu plan. El acta con auditoría no cobra tokens extra por descargarla.
+                    <strong>Guía:</strong> activar la asamblea <strong>no</strong> descuenta tokens; se
+                    consumen cuando los votantes aceptan privacidad (tras el umbral de la sesión), y pueden
+                    aplicar envíos masivos u otras operaciones de pago según tu plan. El acta con auditoría no
+                    cobra tokens extra por descargarla.
                   </p>
                 </div>
               )}
@@ -3125,11 +3388,16 @@ Tu participacion es importante. 🏠`
                   </h2>
                   {soloUnidadesDemo ? (
                     <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
-                      Usa estos correos en el login de votación para simular votantes (copia y pega). Cada correo representa una de las 10 unidades de demostración.
+                      Usa estos correos en el login de votación para simular votantes (copia y pega). Cada
+                      correo representa una de las 10 unidades de demostración.
                     </p>
                   ) : (
                     <p className="text-xs text-amber-800 dark:text-amber-200 mt-1">
-                      Los votantes acceden con el <strong>correo o teléfono</strong> registrado en cada unidad. Comparte el enlace de votación más abajo; cada propietario o residente debe ingresar con el mismo email o teléfono que figure en su unidad. Si no han creado unidades aún, ve a <strong>Unidades</strong> para cargarlas y revisar los datos de contacto.
+                      Los votantes acceden con el <strong>correo o teléfono</strong> registrado en cada
+                      unidad. Comparte el enlace de votación más abajo; cada propietario o residente debe
+                      ingresar con el mismo email o teléfono que figure en su unidad. Si no han creado
+                      unidades aún, ve a <strong>Unidades</strong> para cargarlas y revisar los datos de
+                      contacto.
                     </p>
                   )}
                 </div>
@@ -3138,9 +3406,15 @@ Tu participacion es importante. 🏠`
                     <table className="w-full text-sm">
                       <thead className="bg-amber-100/50 dark:bg-amber-900/30 sticky top-0">
                         <tr>
-                          <th className="px-3 py-2 text-left font-semibold text-amber-900 dark:text-amber-100">#</th>
-                          <th className="px-3 py-2 text-left font-semibold text-amber-900 dark:text-amber-100">Correo</th>
-                          <th className="px-3 py-2 w-16 text-right font-semibold text-amber-900 dark:text-amber-100">Copiar</th>
+                          <th className="px-3 py-2 text-left font-semibold text-amber-900 dark:text-amber-100">
+                            #
+                          </th>
+                          <th className="px-3 py-2 text-left font-semibold text-amber-900 dark:text-amber-100">
+                            Correo
+                          </th>
+                          <th className="px-3 py-2 w-16 text-right font-semibold text-amber-900 dark:text-amber-100">
+                            Copiar
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-amber-200 dark:divide-amber-800">
@@ -3149,7 +3423,9 @@ Tu participacion es importante. 🏠`
                           return (
                             <tr key={email} className="hover:bg-amber-100/30 dark:hover:bg-amber-900/20">
                               <td className="px-3 py-2 text-amber-800 dark:text-amber-200">{i + 1}</td>
-                              <td className="px-3 py-2 font-mono text-amber-900 dark:text-amber-100">{email}</td>
+                              <td className="px-3 py-2 font-mono text-amber-900 dark:text-amber-100">
+                                {email}
+                              </td>
                               <td className="px-3 py-2 text-right">
                                 <Button
                                   variant="ghost"
@@ -3178,14 +3454,27 @@ Tu participacion es importante. 🏠`
                       className="w-full flex items-center justify-between gap-2 text-left font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100/30 dark:hover:bg-amber-900/20 rounded-lg px-2 py-1.5 -mx-2 -mt-1"
                     >
                       <span>Pasos para el administrador</span>
-                      {accesoVotantesRealesExpandido ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+                      {accesoVotantesRealesExpandido ? (
+                        <ChevronUp className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 shrink-0" />
+                      )}
                     </button>
                     {accesoVotantesRealesExpandido && (
                       <>
                         <ol className="list-decimal list-inside space-y-1 text-xs">
-                          <li>Comparte el <strong>enlace de votación</strong> (más abajo) por WhatsApp, correo o como prefieras.</li>
-                          <li>Cada persona ingresa en ese enlace e introduce su <strong>correo</strong> o <strong>teléfono</strong> (el que está en la ficha de su unidad).</li>
-                          <li>Si alguien no puede entrar, revisa en Unidades que su email o teléfono esté bien cargado.</li>
+                          <li>
+                            Comparte el <strong>enlace de votación</strong> (más abajo) por WhatsApp, correo o
+                            como prefieras.
+                          </li>
+                          <li>
+                            Cada persona ingresa en ese enlace e introduce su <strong>correo</strong> o{' '}
+                            <strong>teléfono</strong> (el que está en la ficha de su unidad).
+                          </li>
+                          <li>
+                            Si alguien no puede entrar, revisa en Unidades que su email o teléfono esté bien
+                            cargado.
+                          </li>
                         </ol>
                         <Link
                           href="/dashboard/unidades"
@@ -3221,7 +3510,9 @@ Tu participacion es importante. 🏠`
                       </span>
                       <span className="leading-snug">
                         Guía: acceso público y cobro de tokens
-                        <span className="block text-xs font-normal text-gray-500 dark:text-slate-400 mt-0.5">LOPD, sesión y reglas en un solo lugar</span>
+                        <span className="block text-xs font-normal text-gray-500 dark:text-slate-400 mt-0.5">
+                          LOPD, sesión y reglas en un solo lugar
+                        </span>
                       </span>
                     </button>
                   </div>
@@ -3232,7 +3523,9 @@ Tu participacion es importante. 🏠`
                     <div className="flex items-start gap-2">
                       <ListOrdered className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-violet-900 dark:text-violet-100">Orden del día</p>
+                        <p className="text-xs font-semibold text-violet-900 dark:text-violet-100">
+                          Orden del día
+                        </p>
                         <p className="text-xs text-violet-800/90 dark:text-violet-200/90 mt-0.5">
                           {puntosOrdenSorted.length === 0
                             ? 'Sin puntos formales aún. Puedes crear solo preguntas o definir puntos para el acta.'
@@ -3281,7 +3574,9 @@ Tu participacion es importante. 🏠`
                             size="sm"
                             className="rounded-xl flex-1 sm:flex-initial"
                             onClick={() => handlePuntoSesionStep('prev')}
-                            disabled={puntoActualizando || isReadOnlyStructure || puntosOrdenSorted.length === 0}
+                            disabled={
+                              puntoActualizando || isReadOnlyStructure || puntosOrdenSorted.length === 0
+                            }
                             title="Punto anterior"
                           >
                             <ChevronLeft className="w-4 h-4" />
@@ -3292,7 +3587,9 @@ Tu participacion es importante. 🏠`
                             size="sm"
                             className="rounded-xl flex-1 sm:flex-initial"
                             onClick={() => handlePuntoSesionStep('next')}
-                            disabled={puntoActualizando || isReadOnlyStructure || puntosOrdenSorted.length === 0}
+                            disabled={
+                              puntoActualizando || isReadOnlyStructure || puntosOrdenSorted.length === 0
+                            }
                             title="Siguiente punto"
                           >
                             <ChevronRight className="w-4 h-4" />
@@ -3310,7 +3607,8 @@ Tu participacion es importante. 🏠`
                       <span className="font-medium">Asamblea cerrada</span>
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-400">
-                      El acceso a votantes está desactivado. No se pueden abrir o cerrar preguntas ni gestionar poderes. Reabre la asamblea (botón verde arriba) para volver a habilitar todo.
+                      El acceso a votantes está desactivado. No se pueden abrir o cerrar preguntas ni
+                      gestionar poderes. Reabre la asamblea (botón verde arriba) para volver a habilitar todo.
                     </p>
                   </div>
                 ) : !asamblea.acceso_publico ? (
@@ -3320,10 +3618,16 @@ Tu participacion es importante. 🏠`
                         <Alert className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
                           <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                           <AlertDescription className="text-amber-800 dark:text-amber-200 text-xs">
-                            Para abrir el acceso a la votación primero debes <strong>activar la asamblea</strong> con el botón verde de arriba. Así se genera el código y el enlace para compartir con los residentes.
+                            Para abrir el acceso a la votación primero debes{' '}
+                            <strong>activar la asamblea</strong> con el botón verde de arriba. Así se genera
+                            el código y el enlace para compartir con los residentes.
                           </AlertDescription>
                         </Alert>
-                        <Button disabled className="w-full rounded-full min-h-11 bg-gray-400 dark:bg-gray-600 cursor-not-allowed" title="Activa primero la asamblea (arriba)">
+                        <Button
+                          disabled
+                          className="w-full rounded-full min-h-11 bg-gray-400 dark:bg-gray-600 cursor-not-allowed"
+                          title="Activa primero la asamblea (arriba)"
+                        >
                           <Unlock className="w-4 h-4 mr-2" />
                           Activar Votación Pública
                         </Button>
@@ -3331,7 +3635,8 @@ Tu participacion es importante. 🏠`
                     ) : (
                       <>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                          Pulsa la guía de arriba para ver el aviso de estado, las reglas de LOPD y el cobro por sesión antes de activar.
+                          Pulsa la guía de arriba para ver el aviso de estado, las reglas de LOPD y el cobro
+                          por sesión antes de activar.
                         </p>
                         <Button
                           onClick={handleActivarVotacion}
@@ -3341,8 +3646,8 @@ Tu participacion es importante. 🏠`
                           Activar Votación Pública
                         </Button>
                         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                          Genera o reutiliza el código y el enlace. La confirmación repite el resumen de cobro. Cerrar el acceso (más abajo) reinicia la privacidad para
-                          la próxima apertura.
+                          Genera o reutiliza el código y el enlace. La confirmación repite el resumen de
+                          cobro. Cerrar el acceso (más abajo) reinicia la privacidad para la próxima apertura.
                         </p>
                       </>
                     )}
@@ -3351,7 +3656,10 @@ Tu participacion es importante. 🏠`
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/40 pl-1.5 pr-3 py-1.5 text-xs font-medium text-emerald-900 dark:text-emerald-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs" aria-hidden>
+                        <span
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs"
+                          aria-hidden
+                        >
                           <Unlock className="w-3.5 h-3.5" />
                         </span>
                         Votación pública activa
@@ -3367,72 +3675,105 @@ Tu participacion es importante. 🏠`
 
                     {/* Verificación de quórum — visible según Config → Asamblea */}
                     {prefsAsamblea.mostrar_quorum !== false && (
-                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center py-3 px-3 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1">
-                        <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-200 flex items-center gap-1.5">
-                          <UserCheck className="w-4 h-4 shrink-0" />
-                          Verificación manual de respaldo
-                          {asamblea.verificacion_asistencia_activa && (
-                            <span className="font-normal text-indigo-600 dark:text-indigo-300">· Activa</span>
-                          )}
-                        </span>
-                        {statsVerificacion && (statsVerificacion.total_verificados > 0 || asamblea.verificacion_asistencia_activa) && (
-                          <span className={`text-xs ${statsVerificacion.quorum_alcanzado ? 'text-green-600 dark:text-green-400 font-medium' : 'text-gray-600 dark:text-gray-400'}`}>
-                            {statsVerificacion.porcentaje_verificado.toFixed(1)}% verificados
-                            {statsVerificacion.quorum_alcanzado && ' · Quórum alcanzado'}
-                          </span>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full sm:ml-auto sm:shrink-0">
-                        <Button
-                          type="button"
-                          onClick={onActivarVerificacionClick}
-                          disabled={togglingVerif}
-                          variant="outline"
-                          size="sm"
-                          className={
-                            asamblea.verificacion_asistencia_activa
-                              ? 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border-2 border-emerald-500/90 dark:border-emerald-400/75 bg-emerald-500/8 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 hover:bg-emerald-500/15 dark:hover:bg-emerald-950/55 whitespace-normal text-center leading-snug font-medium'
-                              : 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium'
-                          }
-                        >
-                          {togglingVerif ? (
-                            <span
-                              className={`animate-spin rounded-full h-3.5 w-3.5 border-2 border-t-transparent inline-block shrink-0 ${asamblea.verificacion_asistencia_activa ? 'border-emerald-600 dark:border-emerald-400' : 'border-slate-600 dark:border-slate-400'}`}
-                            />
-                          ) : (
+                      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center py-3 px-3 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1">
+                          <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-200 flex items-center gap-1.5">
                             <UserCheck className="w-4 h-4 shrink-0" />
-                          )}
-                          {asamblea.verificacion_asistencia_activa ? 'Desactivar verificación' : 'Activar verificación'}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="w-full sm:w-auto min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium"
-                          onClick={() => setShowModalAsistencia(true)}
-                        >
-                          <CheckCircle2 className="w-4 h-4 shrink-0" /> Registrar asistencia
-                        </Button>
+                            Verificación manual de respaldo
+                            {asamblea.verificacion_asistencia_activa && (
+                              <span className="font-normal text-indigo-600 dark:text-indigo-300">
+                                · Activa
+                              </span>
+                            )}
+                          </span>
+                          {statsVerificacion &&
+                            (statsVerificacion.total_verificados > 0 ||
+                              asamblea.verificacion_asistencia_activa) && (
+                              <span
+                                className={`text-xs ${statsVerificacion.quorum_alcanzado ? 'text-green-600 dark:text-green-400 font-medium' : 'text-gray-600 dark:text-gray-400'}`}
+                              >
+                                {statsVerificacion.porcentaje_verificado.toFixed(1)}% verificados
+                                {statsVerificacion.quorum_alcanzado && ' · Quórum alcanzado'}
+                              </span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full sm:ml-auto sm:shrink-0">
+                          <Button
+                            type="button"
+                            onClick={onActivarVerificacionClick}
+                            disabled={togglingVerif}
+                            variant="outline"
+                            size="sm"
+                            className={
+                              asamblea.verificacion_asistencia_activa
+                                ? 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border-2 border-emerald-500/90 dark:border-emerald-400/75 bg-emerald-500/8 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 hover:bg-emerald-500/15 dark:hover:bg-emerald-950/55 whitespace-normal text-center leading-snug font-medium'
+                                : 'w-full min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium'
+                            }
+                          >
+                            {togglingVerif ? (
+                              <span
+                                className={`animate-spin rounded-full h-3.5 w-3.5 border-2 border-t-transparent inline-block shrink-0 ${asamblea.verificacion_asistencia_activa ? 'border-emerald-600 dark:border-emerald-400' : 'border-slate-600 dark:border-slate-400'}`}
+                              />
+                            ) : (
+                              <UserCheck className="w-4 h-4 shrink-0" />
+                            )}
+                            {asamblea.verificacion_asistencia_activa
+                              ? 'Desactivar verificación'
+                              : 'Activar verificación'}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="w-full sm:w-auto min-h-11 rounded-full h-auto py-2.5 justify-center gap-2 px-4 border border-slate-300 dark:border-slate-600 bg-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/60 whitespace-normal text-center leading-snug font-medium"
+                            onClick={() => setShowModalAsistencia(true)}
+                          >
+                            <CheckCircle2 className="w-4 h-4 shrink-0" /> Registrar asistencia
+                          </Button>
+                        </div>
                       </div>
-                    </div>
                     )}
 
                     {/* 1. Enlace de votación — colapsable */}
                     <div className="rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden bg-gray-50/80 dark:bg-gray-900/40">
-                      <button type="button" onClick={() => setOpenEnlaceAcceso((v) => !v)} className="w-full flex items-center justify-between gap-2 px-3 py-3 text-left hover:bg-gray-100/90 dark:hover:bg-gray-800/50 transition-colors rounded-t-2xl">
+                      <button
+                        type="button"
+                        onClick={() => setOpenEnlaceAcceso((v) => !v)}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-3 text-left hover:bg-gray-100/90 dark:hover:bg-gray-800/50 transition-colors rounded-t-2xl"
+                      >
                         <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
                           <LinkIcon className="w-4 h-4 shrink-0" />
                           Enlace de votación
                         </span>
-                        {openEnlaceAcceso ? <ChevronUp className="w-4 h-4 text-gray-500 shrink-0" /> : <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />}
+                        {openEnlaceAcceso ? (
+                          <ChevronUp className="w-4 h-4 text-gray-500 shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                        )}
                       </button>
                       {openEnlaceAcceso && (
                         <div className="px-3 pb-3 pt-0 border-t border-gray-200 dark:border-gray-600 space-y-2">
                           <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                            <input type="text" value={asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || '')} readOnly className="flex-1 min-w-0 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-sm px-3 py-2 text-xs text-gray-700 dark:text-gray-300" />
-                            <Button onClick={() => handleCopiarTexto(asamblea.codigo_acceso ? votarUrlPublica : (asamblea.url_publica || ''), 'URL')} variant="outline" size="sm" title="Copiar enlace" className="shrink-0 rounded-full min-h-10">
-                              <Copy className="w-4 h-4 sm:mr-1" /> <span className="hidden sm:inline">Copiar</span>
+                            <input
+                              type="text"
+                              value={asamblea.codigo_acceso ? votarUrlPublica : asamblea.url_publica || ''}
+                              readOnly
+                              className="flex-1 min-w-0 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-sm px-3 py-2 text-xs text-gray-700 dark:text-gray-300"
+                            />
+                            <Button
+                              onClick={() =>
+                                handleCopiarTexto(
+                                  asamblea.codigo_acceso ? votarUrlPublica : asamblea.url_publica || '',
+                                  'URL'
+                                )
+                              }
+                              variant="outline"
+                              size="sm"
+                              title="Copiar enlace"
+                              className="shrink-0 rounded-full min-h-10"
+                            >
+                              <Copy className="w-4 h-4 sm:mr-1" />{' '}
+                              <span className="hidden sm:inline">Copiar</span>
                             </Button>
                           </div>
                           <div className="flex flex-col gap-2">
@@ -3448,8 +3789,16 @@ Tu participacion es importante. 🏠`
                               <WhatsAppGlyph className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400" />
                               <span>Enviar enlace a contactos</span>
                             </Button>
-                            <Link href={`/dashboard/asambleas/${params.id}/acceso`} className="w-full" title="Ver código QR del enlace de votación">
-                              <Button variant="outline" size="sm" className="w-full min-h-11 rounded-full border border-indigo-400/70 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 justify-center gap-2 font-medium">
+                            <Link
+                              href={`/dashboard/asambleas/${params.id}/acceso`}
+                              className="w-full"
+                              title="Ver código QR del enlace de votación"
+                            >
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="w-full min-h-11 rounded-full border border-indigo-400/70 dark:border-indigo-500/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 justify-center gap-2 font-medium"
+                              >
                                 <QrCode className="w-4 h-4 shrink-0" /> Ver QR
                               </Button>
                             </Link>
@@ -3460,59 +3809,112 @@ Tu participacion es importante. 🏠`
 
                     {/* 2. Acceso de asistente delegado — colapsable; visible según Config → Asamblea */}
                     {prefsAsamblea.mostrar_delegado !== false && (
-                    <div className="rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden bg-gray-50 dark:bg-gray-900/50">
-                      <button type="button" onClick={() => setOpenDelegadoAcceso((v) => !v)} className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors">
-                        <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-                          <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: asamblea.token_delegado ? '#818cf8' : undefined }} />
-                          Acceso de asistente delegado
-                          {asamblea.token_delegado && <span className="text-indigo-600 dark:text-indigo-400 text-xs">Activo</span>}
-                        </span>
-                        {openDelegadoAcceso ? <ChevronUp className="w-4 h-4 text-gray-500 shrink-0" /> : <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />}
-                      </button>
-                      {openDelegadoAcceso && (
-                        <div className="px-3 pb-3 pt-0 border-t border-gray-200 dark:border-gray-600 space-y-2 pt-2">
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
-                            {asamblea.token_delegado ? 'Activo — copia el enlace y dáselo a tu asistente' : 'Permite que otra persona registre asistencia y votos en tu nombre'}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {asamblea.token_delegado ? (
-                              <Button type="button" onClick={revocarTokenDelegado} disabled={generandoToken} size="sm" className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white">
-                                <Link2Off className="w-4 h-4 mr-1.5" /> Revocar acceso
-                              </Button>
-                            ) : (
-                              <Button type="button" onClick={generarTokenDelegado} disabled={generandoToken} size="sm" className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white">
-                                {generandoToken ? <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent inline-block mr-1.5" /> : <Link2 className="w-4 h-4 mr-1.5" />}
-                                Generar enlace
-                              </Button>
+                      <div className="rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden bg-gray-50 dark:bg-gray-900/50">
+                        <button
+                          type="button"
+                          onClick={() => setOpenDelegadoAcceso((v) => !v)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors"
+                        >
+                          <span className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                            <ShieldCheck
+                              className="w-4 h-4 shrink-0"
+                              style={{ color: asamblea.token_delegado ? '#818cf8' : undefined }}
+                            />
+                            Acceso de asistente delegado
+                            {asamblea.token_delegado && (
+                              <span className="text-indigo-600 dark:text-indigo-400 text-xs">Activo</span>
+                            )}
+                          </span>
+                          {openDelegadoAcceso ? (
+                            <ChevronUp className="w-4 h-4 text-gray-500 shrink-0" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                          )}
+                        </button>
+                        {openDelegadoAcceso && (
+                          <div className="px-3 pb-3 pt-0 border-t border-gray-200 dark:border-gray-600 space-y-2 pt-2">
+                            <p className="text-xs text-gray-600 dark:text-gray-400">
+                              {asamblea.token_delegado
+                                ? 'Activo — copia el enlace y dáselo a tu asistente'
+                                : 'Permite que otra persona registre asistencia y votos en tu nombre'}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {asamblea.token_delegado ? (
+                                <Button
+                                  type="button"
+                                  onClick={revocarTokenDelegado}
+                                  disabled={generandoToken}
+                                  size="sm"
+                                  className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white"
+                                >
+                                  <Link2Off className="w-4 h-4 mr-1.5" /> Revocar acceso
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  onClick={generarTokenDelegado}
+                                  disabled={generandoToken}
+                                  size="sm"
+                                  className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white"
+                                >
+                                  {generandoToken ? (
+                                    <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent inline-block mr-1.5" />
+                                  ) : (
+                                    <Link2 className="w-4 h-4 mr-1.5" />
+                                  )}
+                                  Generar enlace
+                                </Button>
+                              )}
+                            </div>
+                            {asamblea.token_delegado && urlDelegado && (
+                              <div className="flex flex-col sm:flex-row gap-2">
+                                <input
+                                  type="text"
+                                  readOnly
+                                  value={urlDelegado}
+                                  className="flex-1 min-w-0 px-3 py-2 text-xs bg-white dark:bg-gray-900 border rounded-sm font-mono"
+                                  aria-label="Enlace delegado"
+                                />
+                                <Button
+                                  type="button"
+                                  onClick={copiarEnlaceDelegado}
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-full sm:w-auto shrink-0"
+                                >
+                                  <Copy className="w-4 h-4 mr-1" /> {copiadoToken ? '¡Copiado!' : 'Copiar'}
+                                </Button>
+                              </div>
                             )}
                           </div>
-                          {asamblea.token_delegado && urlDelegado && (
-                            <div className="flex flex-col sm:flex-row gap-2">
-                              <input type="text" readOnly value={urlDelegado} className="flex-1 min-w-0 px-3 py-2 text-xs bg-white dark:bg-gray-900 border rounded-sm font-mono" aria-label="Enlace delegado" />
-                              <Button type="button" onClick={copiarEnlaceDelegado} size="sm" variant="outline" className="w-full sm:w-auto shrink-0">
-                                <Copy className="w-4 h-4 mr-1" /> {copiadoToken ? '¡Copiado!' : 'Copiar'}
-                              </Button>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </div>
                     )}
 
                     {/* 3. Desactivar votación — colapsable */}
                     <div className="rounded-2xl border border-red-200 dark:border-red-900/50 overflow-hidden bg-red-50/50 dark:bg-red-900/10">
-                      <button type="button" onClick={() => setOpenDesactivarAcceso((v) => !v)} className="w-full flex items-center justify-between gap-2 px-3 py-3 text-left hover:bg-red-100/50 dark:hover:bg-red-900/20 transition-colors rounded-t-2xl">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDesactivarAcceso((v) => !v)}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-3 text-left hover:bg-red-100/50 dark:hover:bg-red-900/20 transition-colors rounded-t-2xl"
+                      >
                         <span className="text-xs font-semibold text-red-700 dark:text-red-300 flex items-center gap-2">
                           <Lock className="w-4 h-4 shrink-0" />
                           Desactivar votación
                         </span>
-                        {openDesactivarAcceso ? <ChevronUp className="w-4 h-4 text-red-500 shrink-0" /> : <ChevronDown className="w-4 h-4 text-red-500 shrink-0" />}
+                        {openDesactivarAcceso ? (
+                          <ChevronUp className="w-4 h-4 text-red-500 shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-red-500 shrink-0" />
+                        )}
                       </button>
                       {openDesactivarAcceso && (
                         <div className="px-3 pb-3 pt-0 border-t border-red-200 dark:border-red-900/50 pt-2 space-y-2">
                           <p className="text-xs text-red-900/90 dark:text-red-200/90 leading-relaxed">
-                            Equivale a <strong>cerrar</strong> el acceso público: el sistema incrementa el número de sesión y la próxima vez que actives la votación
-                            pública será una nueva ronda de LOPD; el cobro de tokens aplicará de nuevo cuando los votantes entren y acepten.
+                            Equivale a <strong>cerrar</strong> el acceso público: el sistema incrementa el
+                            número de sesión y la próxima vez que actives la votación pública será una nueva
+                            ronda de LOPD; el cobro de tokens aplicará de nuevo cuando los votantes entren y
+                            acepten.
                           </p>
                           <Button
                             onClick={handleDesactivarVotacion}
@@ -3535,39 +3937,48 @@ Tu participacion es importante. 🏠`
 
               {/* 2. Gestión de Poderes — visible según Config → Asamblea */}
               {prefsAsamblea.mostrar_poderes !== false && (
-              <div className="mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
-                  <Users className="w-4 h-4 mr-2" />
-                  Gestión de Poderes
-                </h3>
-                {asamblea.estado === 'finalizada' ? (
-                  <div className="rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/50 p-4 text-center">
-                    <Button variant="outline" disabled className="w-full opacity-60 cursor-not-allowed" size="lg">
-                      <Users className="w-4 h-4 mr-2" />
-                      Gestión de Poderes
-                    </Button>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                      Asamblea cerrada. Reabre la asamblea para gestionar poderes.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <Link href={`/dashboard/asambleas/${params.id}/poderes`} className="block" title="Administrar poderes y representación">
+                <div className="mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                    <Users className="w-4 h-4 mr-2" />
+                    Gestión de Poderes
+                  </h3>
+                  {asamblea.estado === 'finalizada' ? (
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/50 p-4 text-center">
                       <Button
                         variant="outline"
-                        className="w-full bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white border-0"
+                        disabled
+                        className="w-full opacity-60 cursor-not-allowed"
                         size="lg"
                       >
                         <Users className="w-4 h-4 mr-2" />
                         Gestión de Poderes
                       </Button>
-                    </Link>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
-                      Administra quién vota en representación de otros
-                    </p>
-                  </>
-                )}
-              </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        Asamblea cerrada. Reabre la asamblea para gestionar poderes.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <Link
+                        href={`/dashboard/asambleas/${params.id}/poderes`}
+                        className="block"
+                        title="Administrar poderes y representación"
+                      >
+                        <Button
+                          variant="outline"
+                          className="w-full bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white border-0"
+                          size="lg"
+                        >
+                          <Users className="w-4 h-4 mr-2" />
+                          Gestión de Poderes
+                        </Button>
+                      </Link>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+                        Administra quién vota en representación de otros
+                      </p>
+                    </>
+                  )}
+                </div>
               )}
 
               {/* 3. Información (abajo) */}
@@ -3605,11 +4016,10 @@ Tu participacion es importante. 🏠`
           <div className="lg:col-span-2 order-1 lg:order-2 min-w-0">
             <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 min-w-0 overflow-hidden">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Preguntas de Votación
-                </h2>
-                {preguntas.length < maxPreguntasParaUI && !isReadOnlyStructure && (
-                  asamblea.estado === 'activa' ? (
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Preguntas de Votación</h2>
+                {preguntas.length < maxPreguntasParaUI &&
+                  !isReadOnlyStructure &&
+                  (asamblea.estado === 'activa' ? (
                     <Button
                       onClick={() => setShowNewPregunta(true)}
                       className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
@@ -3619,11 +4029,13 @@ Tu participacion es importante. 🏠`
                       Agregar Pregunta
                     </Button>
                   ) : asamblea.estado === 'borrador' ? (
-                    <span className="text-xs text-amber-600 dark:text-amber-400 font-medium" title="Activa la asamblea (botón verde arriba) para poder agregar preguntas">
+                    <span
+                      className="text-xs text-amber-600 dark:text-amber-400 font-medium"
+                      title="Activa la asamblea (botón verde arriba) para poder agregar preguntas"
+                    >
                       Activa la asamblea para agregar preguntas
                     </span>
-                  ) : null
-                )}
+                  ) : null)}
               </div>
 
               {preguntas.length >= planLimits.max_preguntas_por_asamblea && !isDemo && (
@@ -3633,7 +4045,10 @@ Tu participacion es importante. 🏠`
                     Límite por saldo de tokens (créditos)
                   </AlertTitle>
                   <AlertDescription className="text-amber-800 dark:text-amber-200">
-                    Con tu saldo actual de tokens (créditos) puedes tener hasta {planLimits.max_preguntas_por_asamblea} pregunta{planLimits.max_preguntas_por_asamblea !== 1 ? 's' : ''} por asamblea. Compra más créditos (tokens) para crear más preguntas.
+                    Con tu saldo actual de tokens (créditos) puedes tener hasta{' '}
+                    {planLimits.max_preguntas_por_asamblea} pregunta
+                    {planLimits.max_preguntas_por_asamblea !== 1 ? 's' : ''} por asamblea. Compra más créditos
+                    (tokens) para crear más preguntas.
                     {process.env.NEXT_PUBLIC_PLAN_PRO_URL && (
                       <a
                         href={process.env.NEXT_PUBLIC_PLAN_PRO_URL}
@@ -3657,447 +4072,506 @@ Tu participacion es importante. 🏠`
                   .sort((a, b) => b.orden - a.orden)
                 const noHayNinguna = preguntas.length === 0
                 return noHayNinguna ? (
-                <div className="text-center py-12">
-                  <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    No hay preguntas creadas
-                  </p>
-                  {preguntas.length < maxPreguntasParaUI && !isReadOnlyStructure && (
-                    asamblea.estado === 'activa' ? (
-                      <Button
-                        onClick={() => setShowNewPregunta(true)}
-                        variant="outline"
-                      >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Crear Primera Pregunta
-                      </Button>
-                    ) : asamblea.estado === 'borrador' ? (
-                      <p className="text-sm text-amber-700 dark:text-amber-300 max-w-md mx-auto">
-                        Activa la asamblea (botón verde arriba) para poder crear preguntas.
+                  <div className="text-center py-12">
+                    <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                    <p className="text-gray-600 dark:text-gray-400 mb-4">No hay preguntas creadas</p>
+                    {preguntas.length < maxPreguntasParaUI &&
+                      !isReadOnlyStructure &&
+                      (asamblea.estado === 'activa' ? (
+                        <Button onClick={() => setShowNewPregunta(true)} variant="outline">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Crear Primera Pregunta
+                        </Button>
+                      ) : asamblea.estado === 'borrador' ? (
+                        <p className="text-sm text-amber-700 dark:text-amber-300 max-w-md mx-auto">
+                          Activa la asamblea (botón verde arriba) para poder crear preguntas.
+                        </p>
+                      ) : null)}
+                    {!isDemo && isReadOnlyStructure && (
+                      <p className="text-sm text-amber-700 dark:text-amber-300 mt-3 max-w-md mx-auto">
+                        La estructura está cerrada: pasaron más de {horasGracia} h desde la activación o la
+                        asamblea está finalizada. No se pueden agregar ni editar preguntas, pero sí archivar y
+                        desarchivar para controlar qué entra al acta final.
                       </p>
-                    ) : null
-                  )}
-                  {!isDemo && isReadOnlyStructure && (
-                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-3 max-w-md mx-auto">
-                      La estructura está cerrada: pasaron más de {horasGracia} h desde la activación o la asamblea está finalizada. No se pueden agregar ni editar preguntas, pero sí archivar y desarchivar para controlar qué entra al acta final.
+                    )}
+                  </div>
+                ) : preguntasActivas.length === 0 ? (
+                  <div className="space-y-4">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                      No hay preguntas en el orden del día. Las que archives aparecerán en la sección
+                      inferior.
                     </p>
-                  )}
-                </div>
-              ) : preguntasActivas.length === 0 ? (
-                <div className="space-y-4">
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
-                    No hay preguntas en el orden del día. Las que archives aparecerán en la sección inferior.
-                  </p>
-                  {preguntasArchivadas.length > 0 && (
-                    <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setShowPreguntasArchivadas((v) => !v)}
-                        className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 text-left text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                      >
-                        <span>Preguntas archivadas ({preguntasArchivadas.length})</span>
-                        {showPreguntasArchivadas ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-                      {showPreguntasArchivadas && (
-                        <div className="p-4 space-y-3 border-t border-slate-200 dark:border-slate-700">
-                          {preguntasArchivadas.map((pregunta) => (
-                            <div
-                              key={pregunta.id}
-                              className="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/50"
-                            >
-                              <span className="text-sm text-slate-700 dark:text-slate-300 truncate flex-1">{pregunta.texto_pregunta}</span>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDesarchivarPregunta(pregunta.id)}
-                                disabled={archivingPreguntaId === pregunta.id}
-                                title="Devolver al orden del día"
+                    {preguntasArchivadas.length > 0 && (
+                      <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setShowPreguntasArchivadas((v) => !v)}
+                          className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 text-left text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <span>Preguntas archivadas ({preguntasArchivadas.length})</span>
+                          {showPreguntasArchivadas ? (
+                            <ChevronUp className="w-4 h-4" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4" />
+                          )}
+                        </button>
+                        {showPreguntasArchivadas && (
+                          <div className="p-4 space-y-3 border-t border-slate-200 dark:border-slate-700">
+                            {preguntasArchivadas.map((pregunta) => (
+                              <div
+                                key={pregunta.id}
+                                className="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/50"
                               >
-                                {archivingPreguntaId === pregunta.id ? (
-                                  <span className="inline-block w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                                ) : (
-                                  <ArchiveRestore className="w-4 h-4 mr-1" />
-                                )}
-                                Desarchivar
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {/* Mensaje informativo: preguntas archivadas no van al acta */}
-                  {preguntasArchivadas.length > 0 && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1" title="Las preguntas archivadas no aparecerán en el acta final">
-                      <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-                      Las preguntas archivadas no aparecen en el acta final.
-                    </p>
-                  )}
-                  {/* Mensaje informativo sobre edición */}
-                  <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-                    <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <AlertTitle className="text-blue-900 dark:text-blue-100">
-                      ℹ️ Acerca de la edición de preguntas
-                    </AlertTitle>
-                    <AlertDescription className="text-blue-800 dark:text-blue-200 text-sm">
-                      • Solo puedes <strong>editar</strong> preguntas en estado <strong>&quot;Pendiente&quot;</strong> (sin votos registrados)
-                      <br />
-                      • Una vez que abras la votación, la pregunta no podrá ser modificada
-                      <br />
-                      • Busca el botón <Edit className="w-3 h-3 inline mx-1" /> <strong>Editar</strong> al lado de cada pregunta pendiente
-                    </AlertDescription>
-                  </Alert>
-
-                  {preguntasActivas.map((pregunta) => (
-                    <div
-                      key={pregunta.id}
-                      className="border border-gray-200 dark:border-gray-700 rounded-3xl p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
-                    >
-                      {/* Header de la pregunta */}
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-3 min-w-0">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                              #{pregunta.orden}
-                            </span>
-                            {pregunta.punto_orden_dia_id && (
-                              <span
-                                className="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 max-w-48 truncate"
-                                title={
-                                  puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)?.titulo ??
-                                  'Punto del orden del día'
-                                }
-                              >
-                                {puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)?.titulo ?? 'Punto'}
-                              </span>
-                            )}
-                            <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm capitalize">
-                              {pregunta.tipo_votacion}
-                            </span>
-                            {getEstadoPreguntaBadge(pregunta.estado)}
+                                <span className="text-sm text-slate-700 dark:text-slate-300 truncate flex-1">
+                                  {pregunta.texto_pregunta}
+                                </span>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDesarchivarPregunta(pregunta.id)}
+                                  disabled={archivingPreguntaId === pregunta.id}
+                                  title="Devolver al orden del día"
+                                >
+                                  {archivingPreguntaId === pregunta.id ? (
+                                    <span className="inline-block w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                                  ) : (
+                                    <ArchiveRestore className="w-4 h-4 mr-1" />
+                                  )}
+                                  Desarchivar
+                                </Button>
+                              </div>
+                            ))}
                           </div>
-                          <h3 className="font-semibold text-gray-900 dark:text-white mb-1 wrap-break-word">
-                            {pregunta.texto_pregunta}
-                          </h3>
-                          {pregunta.descripcion && (
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 wrap-break-word">
-                              {pregunta.descripcion}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 sm:ml-4 shrink-0">
-                          {pregunta.estado === 'pendiente' && (
-                            <Button
-                              size="sm"
-                              onClick={() => !isReadOnlyStructure && handleAbrirPreguntaClick(pregunta.id)}
-                              disabled={isReadOnlyStructure}
-                              className="bg-green-600 hover:bg-green-700"
-                              title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Abrir pregunta para votar'}
-                            >
-                              <Play className="w-3 h-3 mr-1" />
-                              Abrir Pregunta
-                            </Button>
-                          )}
-                          {pregunta.estado === 'abierta' && (
-                            <Button
-                              size="sm"
-                              onClick={() => !isReadOnlyStructure && handleChangeEstadoPregunta(pregunta.id, 'cerrada')}
-                              disabled={isReadOnlyStructure}
-                              className="bg-blue-600 hover:bg-blue-700"
-                              title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Cerrar esta pregunta (no se podrán emitir más votos)'}
-                            >
-                              <X className="w-3 h-3 mr-1" />
-                              Cerrar Pregunta
-                            </Button>
-                          )}
-                          {pregunta.estado === 'cerrada' && (
-                            <>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Mensaje informativo: preguntas archivadas no van al acta */}
+                    {preguntasArchivadas.length > 0 && (
+                      <p
+                        className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"
+                        title="Las preguntas archivadas no aparecerán en el acta final"
+                      >
+                        <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                        Las preguntas archivadas no aparecen en el acta final.
+                      </p>
+                    )}
+                    {/* Mensaje informativo sobre edición */}
+                    <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+                      <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                      <AlertTitle className="text-blue-900 dark:text-blue-100">
+                        ℹ️ Acerca de la edición de preguntas
+                      </AlertTitle>
+                      <AlertDescription className="text-blue-800 dark:text-blue-200 text-sm">
+                        • Solo puedes <strong>editar</strong> preguntas en estado{' '}
+                        <strong>&quot;Pendiente&quot;</strong> (sin votos registrados)
+                        <br />
+                        • Una vez que abras la votación, la pregunta no podrá ser modificada
+                        <br />• Busca el botón <Edit className="w-3 h-3 inline mx-1" />{' '}
+                        <strong>Editar</strong> al lado de cada pregunta pendiente
+                      </AlertDescription>
+                    </Alert>
+
+                    {preguntasActivas.map((pregunta) => (
+                      <div
+                        key={pregunta.id}
+                        className="border border-gray-200 dark:border-gray-700 rounded-3xl p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+                      >
+                        {/* Header de la pregunta */}
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-3 min-w-0">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                                #{pregunta.orden}
+                              </span>
+                              {pregunta.punto_orden_dia_id && (
+                                <span
+                                  className="text-xs px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 max-w-48 truncate"
+                                  title={
+                                    puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)
+                                      ?.titulo ?? 'Punto del orden del día'
+                                  }
+                                >
+                                  {puntosOrdenDia.find((x) => x.id === pregunta.punto_orden_dia_id)?.titulo ??
+                                    'Punto'}
+                                </span>
+                              )}
+                              <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm capitalize">
+                                {pregunta.tipo_votacion}
+                              </span>
+                              {getEstadoPreguntaBadge(pregunta.estado)}
+                            </div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white mb-1 wrap-break-word">
+                              {pregunta.texto_pregunta}
+                            </h3>
+                            {pregunta.descripcion && (
+                              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 wrap-break-word">
+                                {pregunta.descripcion}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 sm:ml-4 shrink-0">
+                            {pregunta.estado === 'pendiente' && (
                               <Button
                                 size="sm"
-                                variant="outline"
                                 onClick={() => !isReadOnlyStructure && handleAbrirPreguntaClick(pregunta.id)}
                                 disabled={isReadOnlyStructure}
-                                title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Reabrir pregunta'}
+                                className="bg-green-600 hover:bg-green-700"
+                                title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Abrir pregunta para votar'}
                               >
                                 <Play className="w-3 h-3 mr-1" />
-                                Reabrir Pregunta
+                                Abrir Pregunta
                               </Button>
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
-                                • Pregunta cerrada
-                              </span>
-                            </>
-                          )}
+                            )}
+                            {pregunta.estado === 'abierta' && (
+                              <Button
+                                size="sm"
+                                onClick={() =>
+                                  !isReadOnlyStructure && handleChangeEstadoPregunta(pregunta.id, 'cerrada')
+                                }
+                                disabled={isReadOnlyStructure}
+                                className="bg-blue-600 hover:bg-blue-700"
+                                title={
+                                  isReadOnlyStructure
+                                    ? 'Asamblea cerrada'
+                                    : 'Cerrar esta pregunta (no se podrán emitir más votos)'
+                                }
+                              >
+                                <X className="w-3 h-3 mr-1" />
+                                Cerrar Pregunta
+                              </Button>
+                            )}
+                            {pregunta.estado === 'cerrada' && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() =>
+                                    !isReadOnlyStructure && handleAbrirPreguntaClick(pregunta.id)
+                                  }
+                                  disabled={isReadOnlyStructure}
+                                  title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Reabrir pregunta'}
+                                >
+                                  <Play className="w-3 h-3 mr-1" />
+                                  Reabrir Pregunta
+                                </Button>
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                  • Pregunta cerrada
+                                </span>
+                              </>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      {/* Opciones de respuesta y estadísticas */}
-                      {opcionesPreguntas[pregunta.id] && opcionesPreguntas[pregunta.id].length > 0 && (
-                        <div className="mb-3">
-                          {/* Si la pregunta está pendiente, solo mostrar opciones */}
-                          {pregunta.estado === 'pendiente' && (
-                            <div className="pl-4 border-l-2 border-gray-200 dark:border-gray-700">
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Opciones de respuesta:</p>
-                              <div className="space-y-1">
-                                {opcionesPreguntas[pregunta.id].map((opcion) => (
-                                  <div key={opcion.id} className="flex items-center space-x-2">
-                                    <div
-                                      className="w-3 h-3 rounded-full"
-                                      style={{ backgroundColor: opcion.color }}
-                                    />
-                                    <span className="text-sm text-gray-700 dark:text-gray-300">
-                                      {opcion.texto_opcion}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Si está abierta o cerrada, mostrar estadísticas */}
-                          {(pregunta.estado === 'abierta' || pregunta.estado === 'cerrada') && estadisticas[pregunta.id] && (
-                            <div className="bg-gray-50 dark:bg-gray-900/50 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                              <div className="flex items-center justify-between mb-3">
-                                <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                  📊 Resultados en tiempo real
+                        {/* Opciones de respuesta y estadísticas */}
+                        {opcionesPreguntas[pregunta.id] && opcionesPreguntas[pregunta.id].length > 0 && (
+                          <div className="mb-3">
+                            {/* Si la pregunta está pendiente, solo mostrar opciones */}
+                            {pregunta.estado === 'pendiente' && (
+                              <div className="pl-4 border-l-2 border-gray-200 dark:border-gray-700">
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                                  Opciones de respuesta:
                                 </p>
-                                {pregunta.estado === 'abierta' && (
-                                  <span className="text-xs text-green-600 dark:text-green-400 flex items-center">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-1"></div>
-                                    En vivo
-                                  </span>
-                                )}
+                                <div className="space-y-1">
+                                  {opcionesPreguntas[pregunta.id].map((opcion) => (
+                                    <div key={opcion.id} className="flex items-center space-x-2">
+                                      <div
+                                        className="w-3 h-3 rounded-full"
+                                        style={{ backgroundColor: opcion.color }}
+                                      />
+                                      <span className="text-sm text-gray-700 dark:text-gray-300">
+                                        {opcion.texto_opcion}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-                              {estadisticasMeta[pregunta.id] && (
-                                <div className="mb-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/40 px-3 py-2.5">
-                                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-200 mb-1">
-                                    Total en esta pregunta
-                                  </p>
-                                  <p className="text-sm text-gray-800 dark:text-gray-200 leading-snug">
-                                    {(() => {
-                                      const m = estadisticasMeta[pregunta.id]
-                                      const tu = quorum?.total_unidades
-                                      const tv = m.total_votos
-                                      const sinV = tu != null ? Math.max(0, tu - tv) : null
-                                      const pend = Math.max(0, 100 - m.porcentaje_participacion)
+                            )}
+
+                            {/* Si está abierta o cerrada, mostrar estadísticas */}
+                            {(pregunta.estado === 'abierta' || pregunta.estado === 'cerrada') &&
+                              estadisticas[pregunta.id] && (
+                                <div className="bg-gray-50 dark:bg-gray-900/50 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center justify-between mb-3">
+                                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                      📊 Resultados en tiempo real
+                                    </p>
+                                    {pregunta.estado === 'abierta' && (
+                                      <span className="text-xs text-green-600 dark:text-green-400 flex items-center">
+                                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-1"></div>
+                                        En vivo
+                                      </span>
+                                    )}
+                                  </div>
+                                  {estadisticasMeta[pregunta.id] && (
+                                    <div className="mb-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/40 px-3 py-2.5">
+                                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-200 mb-1">
+                                        Total en esta pregunta
+                                      </p>
+                                      <p className="text-sm text-gray-800 dark:text-gray-200 leading-snug">
+                                        {(() => {
+                                          const m = estadisticasMeta[pregunta.id]
+                                          const tu = quorum?.total_unidades
+                                          const tv = m.total_votos
+                                          const sinV = tu != null ? Math.max(0, tu - tv) : null
+                                          const pend = Math.max(0, 100 - m.porcentaje_participacion)
+                                          return (
+                                            <>
+                                              {tu != null ? (
+                                                <>
+                                                  <span className="font-bold tabular-nums">{tv}</span>/
+                                                  <span className="tabular-nums">{tu}</span> en esta pregunta
+                                                  {sinV != null && sinV > 0 && (
+                                                    <>
+                                                      {' '}
+                                                      · <span className="font-bold tabular-nums">
+                                                        {sinV}
+                                                      </span>{' '}
+                                                      sin votar
+                                                    </>
+                                                  )}
+                                                  {sinV === 0 && tu > 0 && ' · todas las unidades votaron'}
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <span className="font-bold tabular-nums">{tv}</span>{' '}
+                                                  {tv === 1 ? 'unidad ha votado' : 'unidades han votado'}
+                                                </>
+                                              )}
+                                              {pregunta.tipo_votacion === 'coeficiente' ? (
+                                                <>
+                                                  {' · '}
+                                                  <span className="font-bold tabular-nums">
+                                                    {m.porcentaje_participacion.toFixed(2)}%
+                                                  </span>{' '}
+                                                  coeficiente emitido ·{' '}
+                                                  <span className="font-bold tabular-nums">
+                                                    {pend.toFixed(2)}%
+                                                  </span>{' '}
+                                                  pendiente (del conjunto)
+                                                </>
+                                              ) : (
+                                                <>
+                                                  {' · '}
+                                                  participación nominal sobre unidades del conjunto:{' '}
+                                                  <span className="font-bold tabular-nums">
+                                                    {m.porcentaje_participacion.toFixed(2)}%
+                                                  </span>
+                                                  {tu != null && (
+                                                    <>
+                                                      {' '}
+                                                      ·{' '}
+                                                      <span className="font-bold tabular-nums">
+                                                        {pend.toFixed(2)}%
+                                                      </span>{' '}
+                                                      pendiente
+                                                    </>
+                                                  )}
+                                                </>
+                                              )}
+                                            </>
+                                          )
+                                        })()}
+                                      </p>
+                                    </div>
+                                  )}
+                                  <div className="space-y-3">
+                                    {estadisticas[pregunta.id].map((stat) => (
+                                      <div key={stat.opcion_id}>
+                                        <div className="flex items-center justify-between mb-1">
+                                          <div className="flex items-center space-x-2">
+                                            <div
+                                              className="w-3 h-3 rounded-full"
+                                              style={{ backgroundColor: stat.color }}
+                                            />
+                                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                              {stat.texto_opcion}
+                                            </span>
+                                          </div>
+                                          <div className="text-right max-w-[min(100%,14rem)]">
+                                            {pregunta.tipo_votacion === 'coeficiente' ? (
+                                              <div>
+                                                <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
+                                                  {stat.porcentaje_coeficiente}%
+                                                </span>
+                                                <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+                                                  {stat.votos_count}{' '}
+                                                  {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta
+                                                  opción)
+                                                </div>
+                                              </div>
+                                            ) : (
+                                              <div>
+                                                <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
+                                                  {stat.porcentaje_nominal}%
+                                                </span>
+                                                <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+                                                  {stat.votos_count}{' '}
+                                                  {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta
+                                                  opción)
+                                                </div>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                          <div
+                                            className="h-2 rounded-full transition-all duration-500"
+                                            style={{
+                                              backgroundColor: stat.color,
+                                              width: `${
+                                                pregunta.tipo_votacion === 'coeficiente'
+                                                  ? stat.porcentaje_coeficiente
+                                                  : stat.porcentaje_nominal
+                                              }%`,
+                                            }}
+                                          />
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {pregunta.umbral_aprobacion != null &&
+                                    estadisticas[pregunta.id]?.length > 0 &&
+                                    (() => {
+                                      const { aprobado, pct, opcion } = evaluarAprobacion(
+                                        estadisticas[pregunta.id].map((s) => ({
+                                          texto: s.texto_opcion,
+                                          pct:
+                                            pregunta.tipo_votacion === 'coeficiente'
+                                              ? s.porcentaje_coeficiente
+                                              : s.porcentaje_nominal,
+                                        })),
+                                        pregunta.umbral_aprobacion ?? 100
+                                      )
                                       return (
-                                        <>
-                                          {tu != null ? (
-                                            <>
-                                              <span className="font-bold tabular-nums">{tv}</span>
-                                              /<span className="tabular-nums">{tu}</span> en esta pregunta
-                                              {sinV != null && sinV > 0 && (
-                                                <>
-                                                  {' '}
-                                                  · <span className="font-bold tabular-nums">{sinV}</span> sin votar
-                                                </>
-                                              )}
-                                              {sinV === 0 && tu > 0 && ' · todas las unidades votaron'}
-                                            </>
-                                          ) : (
-                                            <>
-                                              <span className="font-bold tabular-nums">{tv}</span>
-                                              {' '}
-                                              {tv === 1 ? 'unidad ha votado' : 'unidades han votado'}
-                                            </>
-                                          )}
-                                          {pregunta.tipo_votacion === 'coeficiente' ? (
-                                            <>
-                                              {' · '}
-                                              <span className="font-bold tabular-nums">
-                                                {m.porcentaje_participacion.toFixed(2)}%
-                                              </span>
-                                              {' '}
-                                              coeficiente emitido ·{' '}
-                                              <span className="font-bold tabular-nums">{pend.toFixed(2)}%</span> pendiente
-                                              (del conjunto)
-                                            </>
-                                          ) : (
-                                            <>
-                                              {' · '}
-                                              participación nominal sobre unidades del conjunto:{' '}
-                                              <span className="font-bold tabular-nums">
-                                                {m.porcentaje_participacion.toFixed(2)}%
-                                              </span>
-                                              {tu != null && (
-                                                <>
-                                                  {' '}
-                                                  · <span className="font-bold tabular-nums">{pend.toFixed(2)}%</span>{' '}
-                                                  pendiente
-                                                </>
-                                              )}
-                                            </>
-                                          )}
-                                        </>
+                                        <div
+                                          className={`mt-3 py-2 px-3 rounded-lg text-center text-sm font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}
+                                        >
+                                          Mayoría necesaria ({pregunta.umbral_aprobacion}%) — Resultado:{' '}
+                                          {aprobado ? 'Aprobado' : 'No aprobado'} (
+                                          {opcion?.texto ?? 'Sin votos'}: {pct.toFixed(1)}%)
+                                        </div>
                                       )
                                     })()}
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center space-y-1">
+                                    <span className="block">
+                                      {pregunta.tipo_votacion === 'coeficiente'
+                                        ? '📊 Votación ponderada por coeficiente (Ley 675). El % de cada barra es la participación de esa opción sobre el coeficiente total del conjunto.'
+                                        : '📊 Votación nominal (un voto por unidad). Por opción: % sobre unidades del conjunto; el número abajo es cuántas unidades eligieron esa opción.'}
+                                    </span>
                                   </p>
                                 </div>
                               )}
-                              <div className="space-y-3">
-                                {estadisticas[pregunta.id].map((stat) => (
-                                  <div key={stat.opcion_id}>
-                                    <div className="flex items-center justify-between mb-1">
-                                      <div className="flex items-center space-x-2">
-                                        <div
-                                          className="w-3 h-3 rounded-full"
-                                          style={{ backgroundColor: stat.color }}
-                                        />
-                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                          {stat.texto_opcion}
-                                        </span>
-                                      </div>
-                                      <div className="text-right max-w-[min(100%,14rem)]">
-                                        {pregunta.tipo_votacion === 'coeficiente' ? (
-                                          <div>
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
-                                              {stat.porcentaje_coeficiente}%
-                                            </span>
-                                            <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
-                                              {stat.votos_count} {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta opción)
-                                            </div>
-                                          </div>
-                                        ) : (
-                                          <div>
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
-                                              {stat.porcentaje_nominal}%
-                                            </span>
-                                            <div className="text-xs sm:text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
-                                              {stat.votos_count} {stat.votos_count === 1 ? 'unidad' : 'unidades'} (esta opción)
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                                      <div
-                                        className="h-2 rounded-full transition-all duration-500"
-                                        style={{
-                                          backgroundColor: stat.color,
-                                          width: `${
-                                            pregunta.tipo_votacion === 'coeficiente'
-                                              ? stat.porcentaje_coeficiente
-                                              : stat.porcentaje_nominal
-                                          }%`
-                                        }}
-                                      />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                              {pregunta.umbral_aprobacion != null && estadisticas[pregunta.id]?.length > 0 && (() => {
-                                const { aprobado, pct, opcion } = evaluarAprobacion(
-                                  estadisticas[pregunta.id].map((s) => ({
-                                    texto: s.texto_opcion,
-                                    pct: pregunta.tipo_votacion === 'coeficiente' ? s.porcentaje_coeficiente : s.porcentaje_nominal,
-                                  })),
-                                  pregunta.umbral_aprobacion ?? 100
-                                )
-                                return (
-                                  <div className={`mt-3 py-2 px-3 rounded-lg text-center text-sm font-semibold ${aprobado ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'}`}>
-                                    Mayoría necesaria ({pregunta.umbral_aprobacion}%) — Resultado: {aprobado ? 'Aprobado' : 'No aprobado'} ({opcion?.texto ?? 'Sin votos'}: {pct.toFixed(1)}%)
-                                  </div>
-                                )
-                              })()}
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center space-y-1">
-                                <span className="block">
-                                  {pregunta.tipo_votacion === 'coeficiente'
-                                    ? '📊 Votación ponderada por coeficiente (Ley 675). El % de cada barra es la participación de esa opción sobre el coeficiente total del conjunto.'
-                                    : '📊 Votación nominal (un voto por unidad). Por opción: % sobre unidades del conjunto; el número abajo es cuántas unidades eligieron esa opción.'}
-                                </span>
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
+                          </div>
+                        )}
 
-                      {/* Acciones de edición/archivo/eliminación */}
-                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => !isDemo && !isReadOnlyStructure && handleEditClick(pregunta)}
-                          disabled={isDemo || isReadOnlyStructure}
-                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 flex items-center gap-1"
-                          title={isDemo ? 'Modo demostración: no se puede editar' : isReadOnlyStructure ? 'Estructura congelada (solo lectura)' : (pregunta.estado === 'pendiente' ? 'Editar pregunta completa' : 'Editar texto (se actualiza en acceso)')}
-                        >
-                          <Edit className="w-4 h-4" />
-                          <span className="hidden sm:inline text-xs">
-                            {pregunta.estado === 'pendiente' ? 'Editar' : 'Editar texto'}
-                          </span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleArchivarPregunta(pregunta.id)}
-                          disabled={archivingPreguntaId === pregunta.id}
-                          className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 flex items-center gap-1"
-                          title="Las preguntas archivadas no aparecerán en el acta final"
-                        >
-                          {archivingPreguntaId === pregunta.id ? (
-                            <span className="inline-block w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <Archive className="w-4 h-4" />
-                          )}
-                          <span className="hidden sm:inline text-xs">Archivar</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => !isDemo && !isReadOnlyStructure && setDeletingPregunta(pregunta)}
-                          disabled={pregunta.estado === 'abierta' || isDemo || isReadOnlyStructure}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
-                          title={isDemo ? 'Modo demostración: no se puede eliminar' : (pregunta.estado === 'abierta' ? 'No puedes eliminar una pregunta abierta' : 'Eliminar pregunta')}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                        {/* Acciones de edición/archivo/eliminación */}
+                        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => !isDemo && !isReadOnlyStructure && handleEditClick(pregunta)}
+                            disabled={isDemo || isReadOnlyStructure}
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 flex items-center gap-1"
+                            title={
+                              isDemo
+                                ? 'Modo demostración: no se puede editar'
+                                : isReadOnlyStructure
+                                  ? 'Estructura congelada (solo lectura)'
+                                  : pregunta.estado === 'pendiente'
+                                    ? 'Editar pregunta completa'
+                                    : 'Editar texto (se actualiza en acceso)'
+                            }
+                          >
+                            <Edit className="w-4 h-4" />
+                            <span className="hidden sm:inline text-xs">
+                              {pregunta.estado === 'pendiente' ? 'Editar' : 'Editar texto'}
+                            </span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleArchivarPregunta(pregunta.id)}
+                            disabled={archivingPreguntaId === pregunta.id}
+                            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20 flex items-center gap-1"
+                            title="Las preguntas archivadas no aparecerán en el acta final"
+                          >
+                            {archivingPreguntaId === pregunta.id ? (
+                              <span className="inline-block w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Archive className="w-4 h-4" />
+                            )}
+                            <span className="hidden sm:inline text-xs">Archivar</span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => !isDemo && !isReadOnlyStructure && setDeletingPregunta(pregunta)}
+                            disabled={pregunta.estado === 'abierta' || isDemo || isReadOnlyStructure}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            title={
+                              isDemo
+                                ? 'Modo demostración: no se puede eliminar'
+                                : pregunta.estado === 'abierta'
+                                  ? 'No puedes eliminar una pregunta abierta'
+                                  : 'Eliminar pregunta'
+                            }
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
 
-                  {/* Preguntas archivadas (colapsable) */}
-                  {preguntasArchivadas.length > 0 && (
-                    <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setShowPreguntasArchivadas((v) => !v)}
-                        className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 text-left text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                      >
-                        <span>Preguntas archivadas ({preguntasArchivadas.length})</span>
-                        {showPreguntasArchivadas ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-                      {showPreguntasArchivadas && (
-                        <div className="p-4 space-y-3 border-t border-slate-200 dark:border-slate-700">
-                          {preguntasArchivadas.map((pregunta) => (
-                            <div
-                              key={pregunta.id}
-                              className="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/50"
-                            >
-                              <span className="text-sm text-slate-700 dark:text-slate-300 truncate flex-1">{pregunta.texto_pregunta}</span>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDesarchivarPregunta(pregunta.id)}
-                                disabled={archivingPreguntaId === pregunta.id}
-                                title="Devolver al orden del día"
+                    {/* Preguntas archivadas (colapsable) */}
+                    {preguntasArchivadas.length > 0 && (
+                      <div className="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setShowPreguntasArchivadas((v) => !v)}
+                          className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/50 text-left text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <span>Preguntas archivadas ({preguntasArchivadas.length})</span>
+                          {showPreguntasArchivadas ? (
+                            <ChevronUp className="w-4 h-4" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4" />
+                          )}
+                        </button>
+                        {showPreguntasArchivadas && (
+                          <div className="p-4 space-y-3 border-t border-slate-200 dark:border-slate-700">
+                            {preguntasArchivadas.map((pregunta) => (
+                              <div
+                                key={pregunta.id}
+                                className="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/50"
                               >
-                                {archivingPreguntaId === pregunta.id ? (
-                                  <span className="inline-block w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                                ) : (
-                                  <ArchiveRestore className="w-4 h-4 mr-1" />
-                                )}
-                                Desarchivar
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
+                                <span className="text-sm text-slate-700 dark:text-slate-300 truncate flex-1">
+                                  {pregunta.texto_pregunta}
+                                </span>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDesarchivarPregunta(pregunta.id)}
+                                  disabled={archivingPreguntaId === pregunta.id}
+                                  title="Devolver al orden del día"
+                                >
+                                  {archivingPreguntaId === pregunta.id ? (
+                                    <span className="inline-block w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                                  ) : (
+                                    <ArchiveRestore className="w-4 h-4 mr-1" />
+                                  )}
+                                  Desarchivar
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
               })()}
             </div>
           </div>
@@ -4113,7 +4587,9 @@ Tu participacion es importante. 🏠`
               Modificar orden del día
             </DialogTitle>
             <DialogDescription>
-              Crea, edita, reordena o elimina puntos. Puedes asociar cada pregunta de votación a un punto al crearla o editarla. El <strong>punto actual de la sesión</strong> se indica en el panel izquierdo, junto a este botón.
+              Crea, edita, reordena o elimina puntos. Puedes asociar cada pregunta de votación a un punto al
+              crearla o editarla. El <strong>punto actual de la sesión</strong> se indica en el panel
+              izquierdo, junto a este botón.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-2">
@@ -4154,7 +4630,8 @@ Tu participacion es importante. 🏠`
 
             {puntosOrdenSorted.length === 0 ? (
               <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-                Aún no hay puntos. Puedes crear solo preguntas de votación, o añadir puntos aquí para alinear el acta con el orden del día real.
+                Aún no hay puntos. Puedes crear solo preguntas de votación, o añadir puntos aquí para alinear
+                el acta con el orden del día real.
               </p>
             ) : (
               <ul className="space-y-2">
@@ -4169,7 +4646,9 @@ Tu participacion es importante. 🏠`
                       </span>
                       <span className="text-sm font-medium text-gray-900 dark:text-white">{p.titulo}</span>
                       {p.descripcion && (
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 wrap-break-word">{p.descripcion}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 wrap-break-word">
+                          {p.descripcion}
+                        </p>
                       )}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -4282,9 +4761,7 @@ Tu participacion es importante. 🏠`
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl">
           <DialogHeader>
             <DialogTitle>Agregar Pregunta</DialogTitle>
-            <DialogDescription>
-              Crea una nueva pregunta para la asamblea
-            </DialogDescription>
+            <DialogDescription>Crea una nueva pregunta para la asamblea</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 mt-4">
@@ -4318,14 +4795,19 @@ Tu participacion es importante. 🏠`
               <Select
                 id="tipo_votacion"
                 value={newPregunta.tipo_votacion}
-                onChange={(e) => setNewPregunta({ ...newPregunta, tipo_votacion: e.target.value as 'coeficiente' | 'nominal' })}
+                onChange={(e) =>
+                  setNewPregunta({
+                    ...newPregunta,
+                    tipo_votacion: e.target.value as 'coeficiente' | 'nominal',
+                  })
+                }
                 className="mt-2"
               >
                 <option value="coeficiente">Por Coeficiente (Ponderado)</option>
                 <option value="nominal">Nominal (Un voto por unidad)</option>
               </Select>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {newPregunta.tipo_votacion === 'coeficiente' 
+                {newPregunta.tipo_votacion === 'coeficiente'
                   ? 'El voto se calcula según el coeficiente de cada unidad (Ley 675)'
                   : 'Cada unidad tiene un voto con el mismo peso'}
               </p>
@@ -4343,7 +4825,10 @@ Tu participacion es importante. 🏠`
                 value={newPregunta.umbral_aprobacion ?? ''}
                 onChange={(e) => {
                   const v = e.target.value.trim()
-                  setNewPregunta({ ...newPregunta, umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)) })
+                  setNewPregunta({
+                    ...newPregunta,
+                    umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)),
+                  })
                 }}
                 className="mt-2"
               />
@@ -4377,18 +4862,15 @@ Tu participacion es importante. 🏠`
             {/* Opciones de Respuesta */}
             <div className="border-t pt-4">
               <div className="flex items-center justify-between mb-3">
-                <Label>Opciones de Respuesta <span className="text-red-500">*</span></Label>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={addOpcion}
-                >
+                <Label>
+                  Opciones de Respuesta <span className="text-red-500">*</span>
+                </Label>
+                <Button type="button" size="sm" variant="outline" onClick={addOpcion}>
                   <Plus className="w-3 h-3 mr-1" />
                   Agregar Opción
                 </Button>
               </div>
-              
+
               <div className="space-y-2">
                 {opciones.map((opcion, index) => (
                   <div key={index} className="flex items-center space-x-2">
@@ -4439,7 +4921,7 @@ Tu participacion es importante. 🏠`
                   setOpciones([
                     { texto_opcion: 'A favor', orden: 1, color: '#10b981' },
                     { texto_opcion: 'En contra', orden: 2, color: '#ef4444' },
-                    { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' }
+                    { texto_opcion: 'Me abstengo', orden: 3, color: '#6b7280' },
                   ])
                 }}
                 disabled={savingPregunta}
@@ -4475,7 +4957,8 @@ Tu participacion es importante. 🏠`
           <DialogHeader>
             <DialogTitle>Editar Pregunta</DialogTitle>
             <DialogDescription>
-              {editingPregunta && (editingPregunta.estado === 'abierta' || editingPregunta.estado === 'cerrada')
+              {editingPregunta &&
+              (editingPregunta.estado === 'abierta' || editingPregunta.estado === 'cerrada')
                 ? 'Puedes editar el texto, descripción, tipo y umbral. Las opciones ya publicadas no se pueden renombrar aquí; puedes añadir opciones nuevas o eliminar una opción existente (con confirmación; se borran los votos de esa opción). Deben quedar al menos 2 opciones.'
                 : 'Modifica los datos de la pregunta y sus opciones.'}
             </DialogDescription>
@@ -4512,14 +4995,16 @@ Tu participacion es importante. 🏠`
               <Select
                 id="edit-tipo_votacion"
                 value={editForm.tipo_votacion}
-                onChange={(e) => setEditForm({ ...editForm, tipo_votacion: e.target.value as 'coeficiente' | 'nominal' })}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, tipo_votacion: e.target.value as 'coeficiente' | 'nominal' })
+                }
                 className="mt-2"
               >
                 <option value="coeficiente">Por Coeficiente (Ponderado)</option>
                 <option value="nominal">Nominal (Un voto por unidad)</option>
               </Select>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {editForm.tipo_votacion === 'coeficiente' 
+                {editForm.tipo_votacion === 'coeficiente'
                   ? 'El voto se calcula según el coeficiente de cada unidad (Ley 675)'
                   : 'Cada unidad tiene un voto con el mismo peso'}
               </p>
@@ -4537,7 +5022,10 @@ Tu participacion es importante. 🏠`
                 value={editForm.umbral_aprobacion ?? ''}
                 onChange={(e) => {
                   const v = e.target.value.trim()
-                  setEditForm({ ...editForm, umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)) })
+                  setEditForm({
+                    ...editForm,
+                    umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)),
+                  })
                 }}
                 className="mt-2"
               />
@@ -4587,7 +5075,9 @@ Tu participacion es importante. 🏠`
 
                     {(editingPregunta.estado === 'abierta' || editingPregunta.estado === 'cerrada') && (
                       <p className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2 mb-3">
-                        Las opciones ya publicadas no se pueden renombrar. Puedes añadir filas nuevas o usar la papelera para quitar una opción (pide confirmación y elimina los votos de esa opción). Deben quedar al menos 2 opciones.
+                        Las opciones ya publicadas no se pueden renombrar. Puedes añadir filas nuevas o usar
+                        la papelera para quitar una opción (pide confirmación y elimina los votos de esa
+                        opción). Deben quedar al menos 2 opciones.
                       </p>
                     )}
 
@@ -4690,9 +5180,7 @@ Tu participacion es importante. 🏠`
         <DialogContent className="rounded-3xl">
           <DialogHeader>
             <DialogTitle>¿Eliminar pregunta?</DialogTitle>
-            <DialogDescription>
-              {deletingPregunta?.texto_pregunta}
-            </DialogDescription>
+            <DialogDescription>{deletingPregunta?.texto_pregunta}</DialogDescription>
           </DialogHeader>
 
           <Alert variant="warning" className="my-4">
@@ -4744,20 +5232,25 @@ Tu participacion es importante. 🏠`
                 Registrar votos en asamblea
               </DialogTitle>
               <DialogDescription className="text-indigo-100 text-sm">
-                Elige la pregunta, la opción y las unidades que aún no votaron en esa pregunta. Puedes repetir por cada pregunta u opción. Trazabilidad como administrador.
+                Elige la pregunta, la opción y las unidades que aún no votaron en esa pregunta. Puedes repetir
+                por cada pregunta u opción. Trazabilidad como administrador.
               </DialogDescription>
             </DialogHeader>
           </div>
 
           <div className="p-4 space-y-4">
             {loadingRegistroVotoModal ? (
-              <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">Cargando unidades y estado de votos…</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+                Cargando unidades y estado de votos…
+              </p>
             ) : preguntasAbiertas.length === 0 ? (
               <p className="text-sm text-gray-500">No hay preguntas con votación abierta.</p>
             ) : (
               <>
                 <div>
-                  <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5 block">Pregunta</span>
+                  <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5 block">
+                    Pregunta
+                  </span>
                   <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                     {preguntasAbiertas.map((p) => (
                       <button
@@ -4783,7 +5276,9 @@ Tu participacion es importante. 🏠`
                 {registroAdminPreguntaId && (
                   <>
                     <div>
-                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5 block">Opción a votar</span>
+                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5 block">
+                        Opción a votar
+                      </span>
                       <div className="flex flex-wrap gap-2">
                         {(opcionesPreguntas[registroAdminPreguntaId] ?? [])
                           .filter((o) => o.id)
@@ -4806,12 +5301,18 @@ Tu participacion es importante. 🏠`
 
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Unidades a votar</span>
+                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                          Unidades a votar
+                        </span>
                         <span className="text-xs text-gray-400">
-                          {unidadesParaVoto.filter(
-                            (u) =>
-                              !votosRegistradosAdmin.some((v) => v.unidad_id === u.id && v.pregunta_id === registroAdminPreguntaId)
-                          ).length}{' '}
+                          {
+                            unidadesParaVoto.filter(
+                              (u) =>
+                                !votosRegistradosAdmin.some(
+                                  (v) => v.unidad_id === u.id && v.pregunta_id === registroAdminPreguntaId
+                                )
+                            ).length
+                          }{' '}
                           pendientes
                         </span>
                       </div>
@@ -4832,19 +5333,24 @@ Tu participacion es importante. 🏠`
                             className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2"
                             onClick={toggleSeleccionarTodasRegistro}
                           >
-                            {unidadesListaRegistroVoto.every((u) => unidadesRegistroSeleccionadas.includes(u.id)) &&
-                            unidadesListaRegistroVoto.length > 0
+                            {unidadesListaRegistroVoto.every((u) =>
+                              unidadesRegistroSeleccionadas.includes(u.id)
+                            ) && unidadesListaRegistroVoto.length > 0
                               ? 'Deseleccionar todas'
                               : 'Seleccionar todas'}
                           </button>
-                          <span className="text-gray-500 dark:text-gray-400">{unidadesRegistroSeleccionadas.length} seleccionada(s)</span>
+                          <span className="text-gray-500 dark:text-gray-400">
+                            {unidadesRegistroSeleccionadas.length} seleccionada(s)
+                          </span>
                         </div>
                       )}
                       <div className="max-h-48 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 p-2 space-y-1">
                         {unidadesListaRegistroVoto.length === 0 ? (
                           <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-4">
                             {unidadesParaVoto.every((u) =>
-                              votosRegistradosAdmin.some((v) => v.unidad_id === u.id && v.pregunta_id === registroAdminPreguntaId)
+                              votosRegistradosAdmin.some(
+                                (v) => v.unidad_id === u.id && v.pregunta_id === registroAdminPreguntaId
+                              )
                             )
                               ? 'Todas las unidades ya votaron en esta pregunta.'
                               : 'Sin coincidencias con la búsqueda.'}
@@ -4871,10 +5377,14 @@ Tu participacion es importante. 🏠`
                                   <span className="text-sm font-medium text-gray-900 dark:text-white">
                                     {u.torre && u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
                                   </span>
-                                  <span className="block text-xs text-gray-500 truncate">{u.nombre_propietario || 'Sin nombre'}</span>
+                                  <span className="block text-xs text-gray-500 truncate">
+                                    {u.nombre_propietario || 'Sin nombre'}
+                                  </span>
                                 </div>
                                 {typeof u.coeficiente === 'number' && (
-                                  <span className="text-xs text-gray-400 shrink-0">{u.coeficiente.toFixed(3)}%</span>
+                                  <span className="text-xs text-gray-400 shrink-0">
+                                    {u.coeficiente.toFixed(3)}%
+                                  </span>
                                 )}
                               </label>
                             )
@@ -4896,11 +5406,14 @@ Tu participacion es importante. 🏠`
                   />
                 </div>
 
-                {registroAdminPreguntaId && (!registroAdminOpcionId || unidadesRegistroSeleccionadas.length === 0) && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 text-center">
-                    {!registroAdminOpcionId ? 'Selecciona una opción de voto' : 'Selecciona al menos una unidad'}
-                  </p>
-                )}
+                {registroAdminPreguntaId &&
+                  (!registroAdminOpcionId || unidadesRegistroSeleccionadas.length === 0) && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 text-center">
+                      {!registroAdminOpcionId
+                        ? 'Selecciona una opción de voto'
+                        : 'Selecciona al menos una unidad'}
+                    </p>
+                  )}
 
                 <div className="flex gap-3 pt-2">
                   <Button
@@ -4952,7 +5465,13 @@ Tu participacion es importante. 🏠`
               ¡Asamblea Activada!
             </DialogTitle>
             <DialogDescription>
-              Tienes <strong>{ventanaGraciaDias} día{ventanaGraciaDias !== 1 ? 's' : ''} ({horasGracia} horas)</strong> para realizar ajustes finales antes de que la estructura se congele. Puedes agregar, editar o archivar preguntas y unidades durante este periodo. Después, o al pulsar &quot;Finalizar Asamblea&quot;, la asamblea quedará en solo lectura y podrás generar el acta cuando quieras.
+              Tienes{' '}
+              <strong>
+                {ventanaGraciaDias} día{ventanaGraciaDias !== 1 ? 's' : ''} ({horasGracia} horas)
+              </strong>{' '}
+              para realizar ajustes finales antes de que la estructura se congele. Puedes agregar, editar o
+              archivar preguntas y unidades durante este periodo. Después, o al pulsar &quot;Finalizar
+              Asamblea&quot;, la asamblea quedará en solo lectura y podrás generar el acta cuando quieras.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
@@ -4976,13 +5495,17 @@ Tu participacion es importante. 🏠`
               Enviar enlace de votación a cada contacto
             </DialogTitle>
             <DialogDescription>
-              Cada envío se abre por separado (WhatsApp o correo) para que nadie vea el teléfono o email de otros. Usa los teléfonos y correos registrados en las unidades del conjunto. Puedes añadir un WhatsApp o un correo adicional (ej. grupo de la copropiedad o un email no registrado en ninguna unidad).
+              Cada envío se abre por separado (WhatsApp o correo) para que nadie vea el teléfono o email de
+              otros. Usa los teléfonos y correos registrados en las unidades del conjunto. Puedes añadir un
+              WhatsApp o un correo adicional (ej. grupo de la copropiedad o un email no registrado en ninguna
+              unidad).
             </DialogDescription>
             {envioCorreoEnCurso && (
               <Alert variant="info" className="mt-3 border-indigo-200 dark:border-indigo-800 text-left">
                 <Info className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden />
                 <AlertDescription className="text-indigo-900 dark:text-indigo-100 text-xs sm:text-sm">
-                  <strong>Envío en curso.</strong> No cierres esta ventana hasta que termine «Enviando…», para poder ver el resumen (éxitos y errores por correo).
+                  <strong>Envío en curso.</strong> No cierres esta ventana hasta que termine «Enviando…», para
+                  poder ver el resumen (éxitos y errores por correo).
                 </AlertDescription>
               </Alert>
             )}
@@ -4998,7 +5521,8 @@ Tu participacion es importante. 🏠`
                     WhatsApp adicional (ej. grupo de la copropiedad)
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                    Si tienes un grupo o número de WhatsApp de la copropiedad que no está inscrito a ninguna unidad, agrégalo aquí.
+                    Si tienes un grupo o número de WhatsApp de la copropiedad que no está inscrito a ninguna
+                    unidad, agrégalo aquí.
                   </p>
                   <div className="flex gap-2 flex-wrap items-center">
                     <Input
@@ -5031,7 +5555,8 @@ Tu participacion es importante. 🏠`
                     Correo adicional (no registrado en unidades)
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                    Envía el enlace de votación a un correo que no esté en el registro de unidades (ej. apoderado, familiar, otro contacto).
+                    Envía el enlace de votación a un correo que no esté en el registro de unidades (ej.
+                    apoderado, familiar, otro contacto).
                   </p>
                   <div className="flex gap-2 flex-wrap items-center">
                     <Input
@@ -5065,7 +5590,8 @@ Tu participacion es importante. 🏠`
                         return (
                           <li key={u.id} className="flex items-center justify-between gap-2 text-sm">
                             <span className="truncate text-gray-700 dark:text-gray-300">
-                              {u.torre ? `${u.torre} - ` : ''}{u.numero}
+                              {u.torre ? `${u.torre} - ` : ''}
+                              {u.numero}
                               {tel ? ` · ${tel}` : ''}
                             </span>
                             <Button
@@ -5079,8 +5605,11 @@ Tu participacion es importante. 🏠`
                           </li>
                         )
                       })}
-                    {unidadesParaEnvio.filter((u) => (u.telefono_propietario || u.telefono)?.trim()).length === 0 && (
-                      <li className="text-gray-500 dark:text-gray-400 text-sm py-2">No hay unidades con teléfono registrado.</li>
+                    {unidadesParaEnvio.filter((u) => (u.telefono_propietario || u.telefono)?.trim())
+                      .length === 0 && (
+                      <li className="text-gray-500 dark:text-gray-400 text-sm py-2">
+                        No hay unidades con teléfono registrado.
+                      </li>
                     )}
                   </ul>
                 </div>
@@ -5146,7 +5675,8 @@ Tu participacion es importante. 🏠`
                         <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                       )}
                       <AlertTitle className="text-sm">
-                        Resultado del envío: {resultadoEnvioCorreo.enviados} de {resultadoEnvioCorreo.total} correo(s) enviado(s)
+                        Resultado del envío: {resultadoEnvioCorreo.enviados} de {resultadoEnvioCorreo.total}{' '}
+                        correo(s) enviado(s)
                         {resultadoEnvioCorreo.errores?.length
                           ? ` · ${resultadoEnvioCorreo.errores.length} con error`
                           : ''}
@@ -5183,7 +5713,8 @@ Tu participacion es importante. 🏠`
                         return (
                           <li key={u.id} className="flex items-center justify-between gap-2 text-sm">
                             <span className="truncate text-gray-700 dark:text-gray-300">
-                              {u.torre ? `${u.torre} - ` : ''}{u.numero}
+                              {u.torre ? `${u.torre} - ` : ''}
+                              {u.numero}
                               {email ? ` · ${email}` : ''}
                             </span>
                             <Button
@@ -5198,8 +5729,11 @@ Tu participacion es importante. 🏠`
                           </li>
                         )
                       })}
-                    {unidadesParaEnvio.filter((u) => (u.email_propietario || u.email)?.trim()).length === 0 && (
-                      <li className="text-gray-500 dark:text-gray-400 text-sm py-2">No hay unidades con correo registrado.</li>
+                    {unidadesParaEnvio.filter((u) => (u.email_propietario || u.email)?.trim()).length ===
+                      0 && (
+                      <li className="text-gray-500 dark:text-gray-400 text-sm py-2">
+                        No hay unidades con correo registrado.
+                      </li>
                     )}
                   </ul>
                 </div>
@@ -5228,13 +5762,17 @@ Tu participacion es importante. 🏠`
               ¿Finalizar asamblea?
             </DialogTitle>
             <DialogDescription>
-              ¿Estás seguro de finalizar? La estructura (preguntas y unidades) quedará en <strong>solo lectura</strong> y los resultados se archivarán permanentemente.
+              ¿Estás seguro de finalizar? La estructura (preguntas y unidades) quedará en{' '}
+              <strong>solo lectura</strong> y los resultados se archivarán permanentemente.
             </DialogDescription>
             <p className="text-sm text-muted-foreground mt-2">
-              Al cerrar la asamblea el acta queda <strong>definitiva</strong> y podrás descargarla cuantas veces quieras. Si tienes activa la <strong>certificación blockchain (OpenTimestamps)</strong>, el acta se sellará automáticamente en la blockchain de Bitcoin al finalizar.
+              Al cerrar la asamblea el acta queda <strong>definitiva</strong> y podrás descargarla cuantas
+              veces quieras. Si tienes activa la <strong>certificación blockchain (OpenTimestamps)</strong>,
+              el acta se sellará automáticamente en la blockchain de Bitcoin al finalizar.
             </p>
             <p className="text-xs text-muted-foreground/60 mt-1">
-              Puedes reabrir la asamblea después sin cobro por reactivación; el consumo de tokens sigue el modelo de aceptación de privacidad en sesión.
+              Puedes reabrir la asamblea después sin cobro por reactivación; el consumo de tokens sigue el
+              modelo de aceptación de privacidad en sesión.
             </p>
             {(() => {
               const nAbiertas = preguntas.filter((p) => p.estado === 'abierta').length
@@ -5242,18 +5780,24 @@ Tu participacion es importante. 🏠`
               const hayDelegado = !!asamblea?.token_delegado
               if (nAbiertas === 0 && !hayVerif && !hayDelegado) return null
               const items: string[] = []
-              if (nAbiertas > 0) items.push(nAbiertas === 1 ? '1 pregunta abierta' : `${nAbiertas} preguntas abiertas`)
+              if (nAbiertas > 0)
+                items.push(nAbiertas === 1 ? '1 pregunta abierta' : `${nAbiertas} preguntas abiertas`)
               if (hayVerif) items.push('verificación de asistencia')
               if (hayDelegado) items.push('acceso del asistente delegado')
               return (
                 <p className="text-sm text-amber-800/90 dark:text-amber-200/90 mt-3 border-l-2 border-amber-400 pl-3">
-                  Se cerrarán automáticamente: <strong>{items.join(', ')}</strong>. Si reabres la asamblea más adelante, tendrás que activarlos de nuevo manualmente.
+                  Se cerrarán automáticamente: <strong>{items.join(', ')}</strong>. Si reabres la asamblea más
+                  adelante, tendrás que activarlos de nuevo manualmente.
                 </p>
               )
             })()}
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowModalConfirmarFinalizar(false)} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowModalConfirmarFinalizar(false)}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
             <Button
@@ -5276,11 +5820,16 @@ Tu participacion es importante. 🏠`
               ¿Reiniciar simulación?
             </DialogTitle>
             <DialogDescription>
-              Se borrarán todos los votos de esta asamblea de simulación. Las preguntas y unidades se mantendrán. Podrás repetir la experiencia de votación desde cero.
+              Se borrarán todos los votos de esta asamblea de simulación. Las preguntas y unidades se
+              mantendrán. Podrás repetir la experiencia de votación desde cero.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowModalConfirmarReiniciarDemo(false)} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowModalConfirmarReiniciarDemo(false)}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
             <Button
@@ -5303,11 +5852,17 @@ Tu participacion es importante. 🏠`
               ¿Reabrir asamblea?
             </DialogTitle>
             <DialogDescription>
-              Al reabrir la asamblea se permitirá de nuevo el acceso a la votación con el mismo enlace y código. <strong>No se descuentan tokens</strong> al reabrir; el consumo por unidad se registra cuando los votantes aceptan privacidad en la sesión pública.
+              Al reabrir la asamblea se permitirá de nuevo el acceso a la votación con el mismo enlace y
+              código. <strong>No se descuentan tokens</strong> al reabrir; el consumo por unidad se registra
+              cuando los votantes aceptan privacidad en la sesión pública.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowModalConfirmarReabrir(false)} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowModalConfirmarReabrir(false)}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
             <Button
@@ -5330,11 +5885,13 @@ Tu participacion es importante. 🏠`
               Al reabrir la verificación de asistencia
             </DialogTitle>
             <DialogDescription>
-              Comienza una nueva sesión: el quórum vuelve a cero y las personas deberán validar su asistencia de nuevo.
+              Comienza una nueva sesión: el quórum vuelve a cero y las personas deberán validar su asistencia
+              de nuevo.
             </DialogDescription>
             <div className="space-y-2 text-left text-sm text-gray-600 dark:text-gray-400 mt-2">
               <p>
-                Al cerrar la verificación, el resultado quedará registrado en el acta como asistencia general de la asamblea (no se asocia a preguntas concretas).
+                Al cerrar la verificación, el resultado quedará registrado en el acta como asistencia general
+                de la asamblea (no se asocia a preguntas concretas).
               </p>
               <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 dark:text-gray-300 mt-3">
                 <input
@@ -5348,10 +5905,17 @@ Tu participacion es importante. 🏠`
             </div>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowModalAvisoReabrirQuorum(false)} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowModalAvisoReabrirQuorum(false)}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
-            <Button onClick={confirmarAvisoReabrirQuorum} className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button
+              onClick={confirmarAvisoReabrirQuorum}
+              className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
               Entendido, activar verificación
             </Button>
           </div>
@@ -5362,16 +5926,21 @@ Tu participacion es importante. 🏠`
       <Dialog open={sinTokensModalOpen} onOpenChange={setSinTokensModalOpen}>
         <DialogContent className="max-w-lg rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-amber-800 dark:text-amber-200">Saldo insuficiente de tokens (créditos)</DialogTitle>
+            <DialogTitle className="text-amber-800 dark:text-amber-200">
+              Saldo insuficiente de tokens (créditos)
+            </DialogTitle>
             <DialogDescription>
-              Tu saldo actual es <strong>{tokensDisponibles}</strong>. Compra tokens para cubrir operaciones que lo requieran (privacidad en sesión tras el umbral, envíos masivos, etc.).
+              Tu saldo actual es <strong>{tokensDisponibles}</strong>. Compra tokens para cubrir operaciones
+              que lo requieran (privacidad en sesión tras el umbral, envíos masivos, etc.).
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col gap-4">
             {userId ? (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cantidad de tokens (créditos) (mín. {MIN_TOKENS_COMPRA})</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Cantidad de tokens (créditos) (mín. {MIN_TOKENS_COMPRA})
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -5388,7 +5957,9 @@ Tu participacion es importante. 🏠`
                     className="w-full rounded-2xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-gray-100"
                   />
                   {cantidadCompraSinTokens > 0 && cantidadCompraSinTokens < MIN_TOKENS_COMPRA && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Mínimo {MIN_TOKENS_COMPRA} tokens (créditos) para comprar</p>
+                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                      Mínimo {MIN_TOKENS_COMPRA} tokens (créditos) para comprar
+                    </p>
                   )}
                 </div>
                 <button
@@ -5422,7 +5993,9 @@ Tu participacion es importante. 🏠`
                   }}
                   className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-3xl text-white text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-70 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
                 >
-                  {checkoutLoadingSinTokens ? 'Generando enlace...' : `Comprar ${Math.max(MIN_TOKENS_COMPRA, cantidadCompraSinTokens)} tokens (créditos) ahora`}
+                  {checkoutLoadingSinTokens
+                    ? 'Generando enlace...'
+                    : `Comprar ${Math.max(MIN_TOKENS_COMPRA, cantidadCompraSinTokens)} tokens (créditos) ahora`}
                 </button>
               </>
             ) : (
@@ -5430,7 +6003,12 @@ Tu participacion es importante. 🏠`
                 Inicia sesión para comprar tokens (créditos).
               </span>
             )}
-            <Button type="button" variant="outline" onClick={() => setSinTokensModalOpen(false)} className="w-full">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSinTokensModalOpen(false)}
+              className="w-full"
+            >
               Cerrar
             </Button>
           </div>
@@ -5446,7 +6024,8 @@ Tu participacion es importante. 🏠`
               Cambiar fecha y hora de la asamblea
             </DialogTitle>
             <DialogDescription>
-              La nueva fecha y hora se aplicarán a la asamblea. Deberás confirmar el cambio en el siguiente paso.
+              La nueva fecha y hora se aplicarán a la asamblea. Deberás confirmar el cambio en el siguiente
+              paso.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4">
@@ -5495,11 +6074,23 @@ Tu participacion es importante. 🏠`
           <DialogHeader>
             <DialogTitle>¿Confirmar cambio de fecha y hora?</DialogTitle>
             <DialogDescription>
-              La asamblea quedará programada para: <strong>{editFechaValue && editHoraValue ? new Date(editFechaValue + 'T' + (editHoraValue.trim() || '10:00').slice(0, 5) + ':00').toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' }) : ''}</strong>. ¿Deseas guardar este cambio?
+              La asamblea quedará programada para:{' '}
+              <strong>
+                {editFechaValue && editHoraValue
+                  ? new Date(
+                      editFechaValue + 'T' + (editHoraValue.trim() || '10:00').slice(0, 5) + ':00'
+                    ).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })
+                  : ''}
+              </strong>
+              . ¿Deseas guardar este cambio?
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowConfirmFechaModal(false)} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowConfirmFechaModal(false)}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
             <Button
@@ -5521,9 +6112,7 @@ Tu participacion es importante. 🏠`
               <HelpCircle className="w-5 h-5 text-indigo-500" />
               Guía de esta asamblea
             </DialogTitle>
-            <DialogDescription>
-              Qué hace cada sección del panel de control
-            </DialogDescription>
+            <DialogDescription>Qué hace cada sección del panel de control</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-2 text-sm text-gray-700 dark:text-gray-300">
             <div>
@@ -5532,7 +6121,12 @@ Tu participacion es importante. 🏠`
                 Quórum y participación
               </h4>
               <p className="mt-1">
-                Panel colapsable que muestra en tiempo real cuántas unidades han votado y el coeficiente acumulado (Ley 675). Necesitas al menos 50% del coeficiente para alcanzar quórum. Si activas la verificación de asistencia, aparece además la tarjeta <strong>Asistencia verificada</strong>, también cuando no hay preguntas abiertas. Puedes elegir qué mostrar (tarjetas de quórum e historial de validaciones) desde Configuración → Asamblea para este conjunto y tu usuario.
+                Panel colapsable que muestra en tiempo real cuántas unidades han votado y el coeficiente
+                acumulado (Ley 675). Necesitas al menos 50% del coeficiente para alcanzar quórum. Si activas
+                la verificación de asistencia, aparece además la tarjeta{' '}
+                <strong>Asistencia verificada</strong>, también cuando no hay preguntas abiertas. Puedes
+                elegir qué mostrar (tarjetas de quórum e historial de validaciones) desde Configuración →
+                Asamblea para este conjunto y tu usuario.
               </p>
             </div>
             <div>
@@ -5541,7 +6135,11 @@ Tu participacion es importante. 🏠`
                 Acceso Público
               </h4>
               <p className="mt-1">
-                Secciones colapsables: <strong>Enlace de votación</strong> (copiar, enviar enlace a contactos por WhatsApp o correo, Ver QR), <strong>Verificación de quórum</strong> (activar/desactivar y registrar asistencia manual), <strong>Acceso de asistente delegado</strong> (generar enlace para que otra persona registre asistencia y votos en tu nombre) y <strong>Desactivar votación</strong>. La página de Acceso tiene el mismo diseño colapsable.
+                Secciones colapsables: <strong>Enlace de votación</strong> (copiar, enviar enlace a contactos
+                por WhatsApp o correo, Ver QR), <strong>Verificación de quórum</strong> (activar/desactivar y
+                registrar asistencia manual), <strong>Acceso de asistente delegado</strong> (generar enlace
+                para que otra persona registre asistencia y votos en tu nombre) y{' '}
+                <strong>Desactivar votación</strong>. La página de Acceso tiene el mismo diseño colapsable.
               </p>
             </div>
             <div>
@@ -5550,7 +6148,11 @@ Tu participacion es importante. 🏠`
                 Verificación de asistencia
               </h4>
               <p className="mt-1">
-                Al activarla, los votantes ven un popup para confirmar asistencia. Sin preguntas abiertas = verificación <strong>general</strong>; con preguntas abiertas = asociada a todas. Al desactivar, el resultado queda en el acta. Al volver a activar comienza una <strong>nueva sesión</strong> (quórum a cero). Puedes registrar asistencia manualmente por unidad desde Acceso o la página de Control de acceso (solo cuenta la sesión actual).
+                Al activarla, los votantes ven un popup para confirmar asistencia. Sin preguntas abiertas =
+                verificación <strong>general</strong>; con preguntas abiertas = asociada a todas. Al
+                desactivar, el resultado queda en el acta. Al volver a activar comienza una{' '}
+                <strong>nueva sesión</strong> (quórum a cero). Puedes registrar asistencia manualmente por
+                unidad desde Acceso o la página de Control de acceso (solo cuenta la sesión actual).
               </p>
             </div>
             <div>
@@ -5559,7 +6161,8 @@ Tu participacion es importante. 🏠`
                 Acceso de asistente delegado
               </h4>
               <p className="mt-1">
-                Permite generar un enlace seguro para una persona de confianza que pueda registrar asistencia y votos en nombre de unidades. Se gestiona desde Acceso Público (generar o revocar enlace).
+                Permite generar un enlace seguro para una persona de confianza que pueda registrar asistencia
+                y votos en nombre de unidades. Se gestiona desde Acceso Público (generar o revocar enlace).
               </p>
             </div>
             <div>
@@ -5568,7 +6171,10 @@ Tu participacion es importante. 🏠`
                 Preguntas de votación
               </h4>
               <p className="mt-1">
-                Aquí creas y gestionas las preguntas. Puedes abrir o cerrar cada pregunta para que los residentes voten. Los resultados se actualizan en vivo. En <strong>borrador</strong> no se pueden crear preguntas: activa la asamblea primero (botón verde arriba) y luego podrás agregar preguntas.
+                Aquí creas y gestionas las preguntas. Puedes abrir o cerrar cada pregunta para que los
+                residentes voten. Los resultados se actualizan en vivo. En <strong>borrador</strong> no se
+                pueden crear preguntas: activa la asamblea primero (botón verde arriba) y luego podrás agregar
+                preguntas.
               </p>
             </div>
             <div>
@@ -5577,7 +6183,9 @@ Tu participacion es importante. 🏠`
                 Gestión de poderes
               </h4>
               <p className="mt-1">
-                Registra poderes (delegación de voto): cada apartamento que delega solo puede tener <strong>un</strong> poder activo a la vez; el mismo apoderado puede recibir varios poderes de <strong>distintos</strong> apartamentos, hasta el límite por apoderado.
+                Registra poderes (delegación de voto): cada apartamento que delega solo puede tener{' '}
+                <strong>un</strong> poder activo a la vez; el mismo apoderado puede recibir varios poderes de{' '}
+                <strong>distintos</strong> apartamentos, hasta el límite por apoderado.
               </p>
             </div>
           </div>

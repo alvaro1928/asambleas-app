@@ -5,11 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { getSelectedConjuntoId } from '@/lib/conjuntos'
-import { 
-  ArrowLeft, 
-  Search, 
-  Edit, 
-  Trash2, 
+import {
+  ArrowLeft,
+  Search,
+  Edit,
+  Trash2,
   Building2,
   Home,
   Upload,
@@ -33,14 +33,7 @@ import { useToast } from '@/components/providers/ToastProvider'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { sumaCoeficientesValida, rangoCoeficientesAceptado } from '@/lib/coeficientes'
 import { descargarListaAsistenciaPdf } from '@/lib/listaAsistenciaUnidades'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 interface Unidad {
   id: string
@@ -134,7 +127,9 @@ function UnidadesPageContent() {
 
   const loadUnidades = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -150,18 +145,19 @@ function UnidadesPageContent() {
       const UNIDADES_COLUMNS =
         'id, torre, numero, coeficiente, tipo, nombre_propietario, email, email_propietario, telefono, is_demo'
 
-      const [{ data: org }, { data: unidadesData, error }, { data: asambleasData }, costoRes] = await Promise.all([
-        supabase.from('organizations').select('name').eq('id', selectedConjuntoId).single(),
-        supabase
-          .from('unidades')
-          .select(UNIDADES_COLUMNS)
-          .eq('organization_id', selectedConjuntoId)
-          .eq('is_demo', false)
-          .order('torre', { ascending: true, nullsFirst: false })
-          .order('numero', { ascending: true }),
-        supabase.from('asambleas').select('id').eq('organization_id', selectedConjuntoId),
-        fetch('/api/dashboard/whatsapp-costo', { credentials: 'include' }),
-      ])
+      const [{ data: org }, { data: unidadesData, error }, { data: asambleasData }, costoRes] =
+        await Promise.all([
+          supabase.from('organizations').select('name').eq('id', selectedConjuntoId).single(),
+          supabase
+            .from('unidades')
+            .select(UNIDADES_COLUMNS)
+            .eq('organization_id', selectedConjuntoId)
+            .eq('is_demo', false)
+            .order('torre', { ascending: true, nullsFirst: false })
+            .order('numero', { ascending: true }),
+          supabase.from('asambleas').select('id').eq('organization_id', selectedConjuntoId),
+          fetch('/api/dashboard/whatsapp-costo', { credentials: 'include' }),
+        ])
 
       if (org) {
         setConjuntoName(org.name)
@@ -181,11 +177,14 @@ function UnidadesPageContent() {
           .in('asamblea_id', asambleaIds)
           .eq('estado', 'activo')
 
-        poderesMap = (poderesData || []).reduce((acc: Map<string, number>, p: { unidad_otorgante_id: string | null }) => {
-          if (!p.unidad_otorgante_id) return acc
-          acc.set(p.unidad_otorgante_id, (acc.get(p.unidad_otorgante_id) || 0) + 1)
-          return acc
-        }, new Map<string, number>())
+        poderesMap = (poderesData || []).reduce(
+          (acc: Map<string, number>, p: { unidad_otorgante_id: string | null }) => {
+            if (!p.unidad_otorgante_id) return acc
+            acc.set(p.unidad_otorgante_id, (acc.get(p.unidad_otorgante_id) || 0) + 1)
+            return acc
+          },
+          new Map<string, number>()
+        )
       }
 
       const unidadesConPoderes = (unidadesData || []).map((u) => ({
@@ -202,9 +201,7 @@ function UnidadesPageContent() {
       }
 
       // Extraer torres únicas
-      const uniqueTorres = Array.from(
-        new Set(unidadesConPoderes.map(u => u.torre).filter(Boolean))
-      ).sort()
+      const uniqueTorres = Array.from(new Set(unidadesConPoderes.map((u) => u.torre).filter(Boolean))).sort()
       setTorres(uniqueTorres as string[])
     } catch (error) {
       console.error('Error:', error)
@@ -237,15 +234,17 @@ function UnidadesPageContent() {
 
     // Filtrar por torre
     if (selectedTorre !== 'all') {
-      filtered = filtered.filter(u => u.torre === selectedTorre)
+      filtered = filtered.filter((u) => u.torre === selectedTorre)
     }
 
     setFilteredUnidades(filtered)
   }
 
-  const unidadesConTelefono = filteredUnidades.filter(u => (u.telefono ?? '').trim().length > 0 && !u.is_demo)
+  const unidadesConTelefono = filteredUnidades.filter(
+    (u) => (u.telefono ?? '').trim().length > 0 && !u.is_demo
+  )
   const toggleUnidadSelection = (id: string) => {
-    setSelectedUnidadIds(prev => {
+    setSelectedUnidadIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
       else next.add(id)
@@ -256,17 +255,23 @@ function UnidadesPageContent() {
     if (selectedUnidadIds.size >= unidadesConTelefono.length) {
       setSelectedUnidadIds(new Set())
     } else {
-      setSelectedUnidadIds(new Set(unidadesConTelefono.map(u => u.id)))
+      setSelectedUnidadIds(new Set(unidadesConTelefono.map((u) => u.id)))
     }
   }
 
   const openWhatsAppModal = async () => {
     setShowWhatsAppModal(true)
     setWhatsappAsambleaId(volverAsambleaId ?? '')
-    const selectedConjuntoId = typeof window !== 'undefined' ? localStorage.getItem('selectedConjuntoId') : null
+    const selectedConjuntoId =
+      typeof window !== 'undefined' ? localStorage.getItem('selectedConjuntoId') : null
     if (selectedConjuntoId) {
       const [{ data: asambleasData }, costoRes] = await Promise.all([
-        supabase.from('asambleas').select('id, nombre').eq('organization_id', selectedConjuntoId).order('fecha', { ascending: false }).limit(50),
+        supabase
+          .from('asambleas')
+          .select('id, nombre')
+          .eq('organization_id', selectedConjuntoId)
+          .order('fecha', { ascending: false })
+          .limit(50),
         fetch('/api/dashboard/whatsapp-costo', { credentials: 'include' }),
       ])
       setAsambleasOpciones((asambleasData ?? []) as Array<{ id: string; nombre: string }>)
@@ -331,7 +336,9 @@ function UnidadesPageContent() {
       const enviados = data.enviados ?? 0
       const total = data.total ?? 0
       const tokens = data.tokens_descontados ?? 0
-      toast.success(`WhatsApp: enviados ${enviados} de ${total} mensajes. Se descontaron ${tokens} tokens (créditos).`)
+      toast.success(
+        `WhatsApp: enviados ${enviados} de ${total} mensajes. Se descontaron ${tokens} tokens (créditos).`
+      )
       setShowWhatsAppModal(false)
       setSelectedUnidadIds(new Set())
     } catch (e) {
@@ -388,11 +395,7 @@ function UnidadesPageContent() {
       if (error) throw error
 
       // Actualizar localmente
-      setUnidades(unidades.map(u => 
-        u.id === editingUnidad.id 
-          ? { ...u, ...editForm }
-          : u
-      ))
+      setUnidades(unidades.map((u) => (u.id === editingUnidad.id ? { ...u, ...editForm } : u)))
 
       setEditingUnidad(null)
       toast.success('Unidad actualizada exitosamente')
@@ -422,15 +425,12 @@ function UnidadesPageContent() {
 
     setDeleting(true)
     try {
-      const { error } = await supabase
-        .from('unidades')
-        .delete()
-        .eq('id', deletingUnidad.id)
+      const { error } = await supabase.from('unidades').delete().eq('id', deletingUnidad.id)
 
       if (error) throw error
 
       // Actualizar localmente
-      setUnidades(unidades.filter(u => u.id !== deletingUnidad.id))
+      setUnidades(unidades.filter((u) => u.id !== deletingUnidad.id))
       setDeletingUnidad(null)
     } catch (error) {
       console.error('Error deleting unidad:', error)
@@ -441,7 +441,8 @@ function UnidadesPageContent() {
   }
 
   const handleAddUnidad = async () => {
-    const selectedConjuntoId = typeof window !== 'undefined' ? localStorage.getItem('selectedConjuntoId') : null
+    const selectedConjuntoId =
+      typeof window !== 'undefined' ? localStorage.getItem('selectedConjuntoId') : null
     if (!selectedConjuntoId) {
       toast.error('Selecciona un conjunto primero')
       return
@@ -475,7 +476,15 @@ function UnidadesPageContent() {
       if (error) throw error
       if (data) setUnidades((prev) => [...prev, { ...(data as Unidad), poderes_asignados: 0 }])
       setShowAddUnidad(false)
-      setNewUnidad({ torre: '', numero: '', coeficiente: 0, tipo: 'apartamento', nombre_propietario: '', email: '', telefono: '' })
+      setNewUnidad({
+        torre: '',
+        numero: '',
+        coeficiente: 0,
+        tipo: 'apartamento',
+        nombre_propietario: '',
+        email: '',
+        telefono: '',
+      })
       toast.success('Unidad añadida')
     } catch (error: any) {
       console.error('Error adding unidad:', error)
@@ -524,7 +533,10 @@ function UnidadesPageContent() {
               <AdminThemeToggle />
               {volverAsambleaId && (
                 <Link href={`/dashboard/asambleas/${volverAsambleaId}`}>
-                  <Button variant="outline" className="border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400">
+                  <Button
+                    variant="outline"
+                    className="border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400"
+                  >
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Volver a la asamblea
                   </Button>
@@ -536,7 +548,11 @@ function UnidadesPageContent() {
                 disabled={unidades.length === 0 || generandoListaPdf}
                 className="border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200"
                 title="Descarga un PDF con el censo y columna para firma (generación liviana, como el acta)"
-                aria-label={generandoListaPdf ? 'Generando PDF de lista para firmas' : 'Descargar lista para firmas en PDF'}
+                aria-label={
+                  generandoListaPdf
+                    ? 'Generando PDF de lista para firmas'
+                    : 'Descargar lista para firmas en PDF'
+                }
               >
                 {generandoListaPdf ? (
                   <Loader2 className="w-4 h-4 sm:mr-2 animate-spin" />
@@ -585,9 +601,15 @@ function UnidadesPageContent() {
           }`}
         >
           {coeficientesCorrecto ? (
-            <span>Suma de coeficientes: <strong>{totalCoeficientes.toFixed(2)}%</strong> ✓ Dentro del rango ({rangoCoeficientesAceptado()})</span>
+            <span>
+              Suma de coeficientes: <strong>{totalCoeficientes.toFixed(2)}%</strong> ✓ Dentro del rango (
+              {rangoCoeficientesAceptado()})
+            </span>
           ) : (
-            <span>Atención: La suma actual es <strong>{totalCoeficientes.toFixed(2)}%</strong>. Debe ser 100% (rango {rangoCoeficientesAceptado()}) para activar la asamblea.</span>
+            <span>
+              Atención: La suma actual es <strong>{totalCoeficientes.toFixed(2)}%</strong>. Debe ser 100%
+              (rango {rangoCoeficientesAceptado()}) para activar la asamblea.
+            </span>
           )}
         </div>
       )}
@@ -638,13 +660,9 @@ function UnidadesPageContent() {
                   <Label htmlFor="torre" className="mb-2 block">
                     Filtrar por Torre
                   </Label>
-                  <Select
-                    id="torre"
-                    value={selectedTorre}
-                    onChange={(e) => setSelectedTorre(e.target.value)}
-                  >
+                  <Select id="torre" value={selectedTorre} onChange={(e) => setSelectedTorre(e.target.value)}>
                     <option value="all">Todas las torres</option>
-                    {torres.map(torre => (
+                    {torres.map((torre) => (
                       <option key={torre} value={torre}>
                         Torre {torre}
                       </option>
@@ -680,7 +698,8 @@ function UnidadesPageContent() {
                         {unidad.nombre_propietario || 'Sin propietario'}
                       </p>
                       <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-                        Coef. {unidad.coeficiente.toFixed(4)}% · <span className="capitalize">{unidad.tipo}</span>
+                        Coef. {unidad.coeficiente.toFixed(4)}% ·{' '}
+                        <span className="capitalize">{unidad.tipo}</span>
                         {(unidad.poderes_asignados ?? 0) > 0 && ` · ${unidad.poderes_asignados} poder(es)`}
                       </p>
                       {(unidad.email || unidad.telefono) && (
@@ -725,7 +744,10 @@ function UnidadesPageContent() {
                         <TableHead className="w-10">
                           <input
                             type="checkbox"
-                            checked={unidadesConTelefono.length > 0 && selectedUnidadIds.size >= unidadesConTelefono.length}
+                            checked={
+                              unidadesConTelefono.length > 0 &&
+                              selectedUnidadIds.size >= unidadesConTelefono.length
+                            }
                             onChange={toggleSelectAllWhatsApp}
                             title="Seleccionar todas las unidades con teléfono para WhatsApp"
                             className="rounded-sm border-gray-300 dark:border-gray-600"
@@ -757,16 +779,10 @@ function UnidadesPageContent() {
                             ) : null}
                           </TableCell>
                         )}
-                        <TableCell className="font-medium">
-                          {unidad.torre || '-'}
-                        </TableCell>
-                        <TableCell className="font-semibold">
-                          {unidad.numero}
-                        </TableCell>
+                        <TableCell className="font-medium">{unidad.torre || '-'}</TableCell>
+                        <TableCell className="font-semibold">{unidad.numero}</TableCell>
                         <TableCell>
-                          <span className="font-mono text-sm">
-                            {unidad.coeficiente.toFixed(6)}%
-                          </span>
+                          <span className="font-mono text-sm">{unidad.coeficiente.toFixed(6)}%</span>
                         </TableCell>
                         <TableCell>
                           <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs capitalize">
@@ -779,14 +795,10 @@ function UnidadesPageContent() {
                               {unidad.nombre_propietario || 'Sin propietario'}
                             </p>
                             {unidad.email && (
-                              <p className="text-xs text-gray-500 dark:text-gray-400">
-                                📧 {unidad.email}
-                              </p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">📧 {unidad.email}</p>
                             )}
                             {unidad.telefono && (
-                              <p className="text-xs text-gray-500 dark:text-gray-400">
-                                📱 {unidad.telefono}
-                              </p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">📱 {unidad.telefono}</p>
                             )}
                           </div>
                         </TableCell>
@@ -812,7 +824,9 @@ function UnidadesPageContent() {
                               onClick={() => handleDeleteClick(unidad)}
                               disabled={unidad.is_demo}
                               className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
-                              title={unidad.is_demo ? 'Unidad de demostración: no eliminable' : 'Eliminar unidad'}
+                              title={
+                                unidad.is_demo ? 'Unidad de demostración: no eliminable' : 'Eliminar unidad'
+                              }
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -833,9 +847,7 @@ function UnidadesPageContent() {
         <DialogContent className="rounded-3xl">
           <DialogHeader>
             <DialogTitle>Editar Unidad</DialogTitle>
-            <DialogDescription>
-              Modifica los datos de la unidad
-            </DialogDescription>
+            <DialogDescription>Modifica los datos de la unidad</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 mt-4">
@@ -994,13 +1006,21 @@ function UnidadesPageContent() {
             </DialogTitle>
             <DialogDescription>
               {(() => {
-                const numMensajes = selectedUnidadIds.size > 0
-                  ? filteredUnidades.filter(u => selectedUnidadIds.has(u.id) && (u.telefono ?? '').trim() && !u.is_demo).length
-                  : unidadesConTelefono.length
+                const numMensajes =
+                  selectedUnidadIds.size > 0
+                    ? filteredUnidades.filter(
+                        (u) => selectedUnidadIds.has(u.id) && (u.telefono ?? '').trim() && !u.is_demo
+                      ).length
+                    : unidadesConTelefono.length
                 const totalTokens = numMensajes * tokensPorMensajeWhatsapp
                 return (
                   <>
-                    Se enviará el enlace de votación por WhatsApp a {numMensajes} {numMensajes === 1 ? 'unidad' : 'unidades'} {selectedUnidadIds.size > 0 ? 'seleccionada(s)' : 'con teléfono del conjunto'}. Se descontarán <strong>{totalTokens} tokens (créditos)</strong> de tu saldo ({numMensajes} mensaje{numMensajes !== 1 ? 's' : ''} × {tokensPorMensajeWhatsapp} {tokensPorMensajeWhatsapp === 1 ? 'token (crédito)' : 'tokens (créditos)'} por mensaje).
+                    Se enviará el enlace de votación por WhatsApp a {numMensajes}{' '}
+                    {numMensajes === 1 ? 'unidad' : 'unidades'}{' '}
+                    {selectedUnidadIds.size > 0 ? 'seleccionada(s)' : 'con teléfono del conjunto'}. Se
+                    descontarán <strong>{totalTokens} tokens (créditos)</strong> de tu saldo ({numMensajes}{' '}
+                    mensaje{numMensajes !== 1 ? 's' : ''} × {tokensPorMensajeWhatsapp}{' '}
+                    {tokensPorMensajeWhatsapp === 1 ? 'token (crédito)' : 'tokens (créditos)'} por mensaje).
                   </>
                 )
               })()}
@@ -1016,22 +1036,33 @@ function UnidadesPageContent() {
                 className="mt-2 w-full"
               >
                 <option value="">Elige una asamblea</option>
-                {asambleasOpciones.map(a => (
-                  <option key={a.id} value={a.id}>{a.nombre}</option>
+                {asambleasOpciones.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.nombre}
+                  </option>
                 ))}
               </Select>
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {selectedUnidadIds.size > 0
-                ? `${filteredUnidades.filter(u => selectedUnidadIds.has(u.id) && (u.telefono ?? '').trim() && !u.is_demo).length} unidad(es) seleccionada(s) con teléfono.`
+                ? `${filteredUnidades.filter((u) => selectedUnidadIds.has(u.id) && (u.telefono ?? '').trim() && !u.is_demo).length} unidad(es) seleccionada(s) con teléfono.`
                 : `${unidadesConTelefono.length} unidad(es) con teléfono en el conjunto.`}
             </p>
           </div>
           <div className="flex gap-3 pt-4">
-            <Button variant="outline" onClick={() => setShowWhatsAppModal(false)} disabled={whatsappSending} className="flex-1">
+            <Button
+              variant="outline"
+              onClick={() => setShowWhatsAppModal(false)}
+              disabled={whatsappSending}
+              className="flex-1"
+            >
               Cancelar
             </Button>
-            <Button onClick={handleEnviarWhatsApp} disabled={whatsappSending || !whatsappAsambleaId} className="flex-1 bg-green-600 hover:bg-green-700 gap-2">
+            <Button
+              onClick={handleEnviarWhatsApp}
+              disabled={whatsappSending || !whatsappAsambleaId}
+              className="flex-1 bg-green-600 hover:bg-green-700 gap-2"
+            >
               {whatsappSending ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
@@ -1070,7 +1101,9 @@ function UnidadesPageContent() {
                 />
               </div>
               <div>
-                <Label htmlFor="new-numero">Número <span className="text-red-500">*</span></Label>
+                <Label htmlFor="new-numero">
+                  Número <span className="text-red-500">*</span>
+                </Label>
                 <Input
                   id="new-numero"
                   value={newUnidad.numero}
@@ -1081,7 +1114,9 @@ function UnidadesPageContent() {
               </div>
             </div>
             <div>
-              <Label htmlFor="new-coeficiente">Coeficiente (%) <span className="text-red-500">*</span></Label>
+              <Label htmlFor="new-coeficiente">
+                Coeficiente (%) <span className="text-red-500">*</span>
+              </Label>
               <Input
                 id="new-coeficiente"
                 type="number"
@@ -1139,10 +1174,19 @@ function UnidadesPageContent() {
               />
             </div>
             <div className="flex gap-2 pt-2">
-              <Button variant="outline" onClick={() => setShowAddUnidad(false)} disabled={adding} className="flex-1">
+              <Button
+                variant="outline"
+                onClick={() => setShowAddUnidad(false)}
+                disabled={adding}
+                className="flex-1"
+              >
                 Cancelar
               </Button>
-              <Button onClick={handleAddUnidad} disabled={adding || !newUnidad.numero?.trim()} className="flex-1 bg-indigo-600 hover:bg-indigo-700">
+              <Button
+                onClick={handleAddUnidad}
+                disabled={adding || !newUnidad.numero?.trim()}
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700"
+              >
                 {adding ? 'Añadiendo...' : 'Añadir'}
               </Button>
             </div>
@@ -1156,14 +1200,16 @@ function UnidadesPageContent() {
 
 export default function UnidadesPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Cargando...</p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4" />
+            <p className="text-gray-600 dark:text-gray-400">Cargando...</p>
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <UnidadesPageContent />
     </Suspense>
   )

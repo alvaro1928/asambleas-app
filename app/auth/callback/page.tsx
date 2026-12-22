@@ -133,7 +133,7 @@ export default function CallbackPage() {
           <h1 className="text-2xl font-bold mb-4">Error de Autenticación</h1>
           <p className="text-red-300 mb-4">{error}</p>
           <button
-            onClick={() => window.location.href = '/login'}
+            onClick={() => (window.location.href = '/login')}
             className="bg-indigo-600 px-4 py-2 rounded-sm hover:bg-indigo-700"
           >
             Volver al Login

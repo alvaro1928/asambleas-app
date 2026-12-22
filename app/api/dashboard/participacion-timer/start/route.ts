@@ -19,7 +19,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const asambleaId = typeof body?.asamblea_id === 'string' ? body.asamblea_id.trim() : ''
     const minutesRaw = body?.minutes
-    const minutes = Number.isFinite(minutesRaw) ? Number(minutesRaw) : typeof minutesRaw === 'number' ? minutesRaw : null
+    const minutes = Number.isFinite(minutesRaw)
+      ? Number(minutesRaw)
+      : typeof minutesRaw === 'number'
+        ? minutesRaw
+        : null
 
     if (!asambleaId || minutes === null) {
       return NextResponse.json({ error: 'Faltan asamblea_id o minutes (número)' }, { status: 400 })
@@ -28,7 +32,10 @@ export async function POST(request: NextRequest) {
     const MIN_MINUTES = 1
     const MAX_MINUTES = 180
     if (!Number.isInteger(minutes) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
-      return NextResponse.json({ error: `minutes debe ser entero entre ${MIN_MINUTES} y ${MAX_MINUTES}` }, { status: 400 })
+      return NextResponse.json(
+        { error: `minutes debe ser entero entre ${MIN_MINUTES} y ${MAX_MINUTES}` },
+        { status: 400 }
+      )
     }
 
     // Validar ownership por organización (misma regla usada en otros endpoints admin).
@@ -54,7 +61,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Sin permiso para esta asamblea' }, { status: 403 })
     }
 
-    if ((asamblea as { participacion_timer_enabled?: boolean | null }).participacion_timer_enabled === false) {
+    if (
+      (asamblea as { participacion_timer_enabled?: boolean | null }).participacion_timer_enabled === false
+    ) {
       return NextResponse.json({ error: 'Cronómetro desactivado para esta asamblea' }, { status: 403 })
     }
 
@@ -78,4 +87,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Error interno' }, { status: 500 })
   }
 }
-

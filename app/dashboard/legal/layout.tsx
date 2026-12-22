@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Tratamiento de datos y cumplimiento normativo.',
 }
 
-export default function LegalDashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function LegalDashboardLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

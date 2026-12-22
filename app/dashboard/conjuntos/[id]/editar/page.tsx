@@ -31,7 +31,9 @@ export default function EditarConjuntoPage() {
 
   const loadConjunto = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -112,16 +114,16 @@ export default function EditarConjuntoPage() {
 
       if (updateError) {
         console.error('Error updating organization:', updateError)
-        
+
         if (updateError.code === '23505' && updateError.message.includes('unique_organization_nit')) {
           throw new Error(`El NIT ${nit} ya está registrado`)
         }
-        
+
         throw new Error('Error al actualizar el conjunto: ' + updateError.message)
       }
 
       setSuccess(true)
-      
+
       // Redirigir después de 1.5 segundos
       setTimeout(() => {
         router.push('/dashboard/conjuntos')
@@ -182,9 +184,7 @@ export default function EditarConjuntoPage() {
               <Building2 className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Datos del Conjunto
-              </h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Datos del Conjunto</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Completa o actualiza la información legal de tu conjunto residencial
               </p>
@@ -306,12 +306,7 @@ export default function EditarConjuntoPage() {
             {/* Buttons */}
             <div className="flex space-x-4 pt-6">
               <Link href="/dashboard/conjuntos" className="flex-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  disabled={saving}
-                >
+                <Button type="button" variant="outline" className="w-full" disabled={saving}>
                   Cancelar
                 </Button>
               </Link>

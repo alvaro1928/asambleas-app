@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Administración de conjuntos residenciales.',
 }
 
-export default function ConjuntosSectionLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function ConjuntosSectionLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

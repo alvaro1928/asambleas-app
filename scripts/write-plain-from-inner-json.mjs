@@ -37,7 +37,11 @@ async function main() {
     }
     const sql = FIX[section] ? FIX[section](ddl) : ddl
     await writeFile(path.join(PLAIN, `${section}.sql`), `${sql.trim()}\n`, 'utf8')
-    await writeFile(path.join(RAW, `${section}.mcp.txt`), JSON.stringify({ result: JSON.stringify(inner) }), 'utf8')
+    await writeFile(
+      path.join(RAW, `${section}.mcp.txt`),
+      JSON.stringify({ result: JSON.stringify(inner) }),
+      'utf8'
+    )
     console.log(`plain/${section}.sql (${sql.length} chars)`)
   }
 }

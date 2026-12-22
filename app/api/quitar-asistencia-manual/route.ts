@@ -41,11 +41,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración interna incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: asamblea } = await admin
       .from('asambleas')
@@ -99,7 +97,10 @@ export async function POST(request: NextRequest) {
 
     if (deleteErr) {
       console.error('quitar-asistencia-manual delete:', deleteErr)
-      return NextResponse.json({ error: 'No se pudo retirar el respaldo manual de asistencia' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'No se pudo retirar el respaldo manual de asistencia' },
+        { status: 500 }
+      )
     }
 
     return NextResponse.json({
@@ -108,6 +109,9 @@ export async function POST(request: NextRequest) {
     })
   } catch (e) {
     console.error('quitar-asistencia-manual:', e)
-    return NextResponse.json({ error: 'No se pudo retirar el respaldo manual de asistencia' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'No se pudo retirar el respaldo manual de asistencia' },
+      { status: 500 }
+    )
   }
 }

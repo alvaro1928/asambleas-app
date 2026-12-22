@@ -17,8 +17,16 @@ async function getAdminClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } })
 }
 
-async function verificarPermiso(adminClient: Awaited<ReturnType<typeof getAdminClient>>, userId: string, asambleaId: string) {
-  const { data } = await adminClient.from('asambleas').select('id, organization_id').eq('id', asambleaId).maybeSingle()
+async function verificarPermiso(
+  adminClient: Awaited<ReturnType<typeof getAdminClient>>,
+  userId: string,
+  asambleaId: string
+) {
+  const { data } = await adminClient
+    .from('asambleas')
+    .select('id, organization_id')
+    .eq('id', asambleaId)
+    .maybeSingle()
   const asamblea = data as { id: string; organization_id: string } | null
   if (!asamblea) return { error: 'Asamblea no encontrada', status: 404 }
   if (!(await userHasOrgAccess(adminClient, userId, asamblea.organization_id))) {
@@ -32,7 +40,7 @@ export async function POST(request: NextRequest) {
     const session = await getVerifiedSession(await createSessionClient())
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-    const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }
+    const { asamblea_id } = (await request.json().catch(() => ({}))) as { asamblea_id?: string }
     if (!asamblea_id) return NextResponse.json({ error: 'Falta asamblea_id' }, { status: 400 })
 
     const admin = await getAdminClient()
@@ -55,7 +63,7 @@ export async function DELETE(request: NextRequest) {
     const session = await getVerifiedSession(await createSessionClient())
     if (!session?.user?.id) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-    const { asamblea_id } = await request.json().catch(() => ({})) as { asamblea_id?: string }
+    const { asamblea_id } = (await request.json().catch(() => ({}))) as { asamblea_id?: string }
     if (!asamblea_id) return NextResponse.json({ error: 'Falta asamblea_id' }, { status: 400 })
 
     const admin = await getAdminClient()

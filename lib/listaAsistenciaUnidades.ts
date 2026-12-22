@@ -11,11 +11,7 @@ export interface FilaListaAsistenciaUnidad {
 }
 
 function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 function ordenarFilas(a: FilaListaAsistenciaUnidad, b: FilaListaAsistenciaUnidad): number {
@@ -79,7 +75,11 @@ ${rows}
 }
 
 function filenameListaPdf(conjuntoNombre: string): string {
-  const safe = conjuntoNombre.replace(/[^a-zA-Z0-9\u00C0-\u024F\s.-]/g, '').trim().slice(0, 64) || 'conjunto'
+  const safe =
+    conjuntoNombre
+      .replace(/[^a-zA-Z0-9\u00C0-\u024F\s.-]/g, '')
+      .trim()
+      .slice(0, 64) || 'conjunto'
   return `lista-asistencia-firmas-${safe.replace(/\s+/g, '_')}.pdf`
 }
 

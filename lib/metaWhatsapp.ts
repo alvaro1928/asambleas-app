@@ -66,7 +66,7 @@ export async function sendWhatsAppTemplate(
   const res = await fetch(url, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${access_token}`,
+      Authorization: `Bearer ${access_token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),

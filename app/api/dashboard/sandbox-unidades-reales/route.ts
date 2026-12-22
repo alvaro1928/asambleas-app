@@ -26,7 +26,8 @@ export async function PATCH(request: NextRequest) {
 
     const body = await request.json().catch(() => ({}))
     const asambleaId = typeof body?.asamblea_id === 'string' ? body.asamblea_id.trim() : null
-    const usarReales = typeof body?.sandbox_usar_unidades_reales === 'boolean' ? body.sandbox_usar_unidades_reales : null
+    const usarReales =
+      typeof body?.sandbox_usar_unidades_reales === 'boolean' ? body.sandbox_usar_unidades_reales : null
 
     if (!asambleaId || usarReales === null) {
       return NextResponse.json(

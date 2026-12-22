@@ -36,11 +36,19 @@ export async function POST(request: NextRequest) {
     const idsFromBody = Array.isArray(unidad_ids)
       ? unidad_ids.filter((x) => typeof x === 'string' && validUUID.test(x.trim())).map((x) => x.trim())
       : []
-    const unidadIds = idsFromBody.length > 0 ? idsFromBody : unidad_id && validUUID.test(unidad_id.trim()) ? [unidad_id.trim()] : []
+    const unidadIds =
+      idsFromBody.length > 0
+        ? idsFromBody
+        : unidad_id && validUUID.test(unidad_id.trim())
+          ? [unidad_id.trim()]
+          : []
 
     if (
-      !asamblea_id || !token || unidadIds.length === 0 ||
-      !Array.isArray(votos) || votos.length === 0 ||
+      !asamblea_id ||
+      !token ||
+      unidadIds.length === 0 ||
+      !Array.isArray(votos) ||
+      votos.length === 0 ||
       !validUUID.test(asamblea_id.trim()) ||
       !validUUID.test(token.trim())
     ) {
@@ -50,11 +58,9 @@ export async function POST(request: NextRequest) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) return NextResponse.json({ error: 'Config interna incompleta' }, { status: 500 })
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Validar token
     const { data: asamblea } = await admin
@@ -78,7 +84,10 @@ export async function POST(request: NextRequest) {
       .eq('organization_id', asamblea.organization_id)
 
     if (!unidadesRows || unidadesRows.length !== unidadIds.length) {
-      return NextResponse.json({ error: 'Una o más unidades no son válidas para esta asamblea' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Una o más unidades no son válidas para esta asamblea' },
+        { status: 400 }
+      )
     }
 
     const unidadesById = new Map(unidadesRows.map((u) => [u.id, u]))
@@ -89,7 +98,9 @@ export async function POST(request: NextRequest) {
       .select('id, estado')
       .eq('asamblea_id', asamblea_id.trim())
 
-    const abiertas = new Set((preguntas || []).filter((p: any) => p.estado === 'abierta').map((p: any) => p.id))
+    const abiertas = new Set(
+      (preguntas || []).filter((p: any) => p.estado === 'abierta').map((p: any) => p.id)
+    )
     const idsAsamblea = new Set((preguntas || []).map((p: any) => p.id))
 
     for (const v of votos) {
@@ -127,7 +138,10 @@ export async function POST(request: NextRequest) {
         chunk.map(async ({ unidadId, v }) => {
           const unidad = unidadesById.get(unidadId)
           const email = String(
-            votante_email || unidad?.email_propietario || unidad?.email || `unidad-${unidadId}@registro-delegado.local`
+            votante_email ||
+              unidad?.email_propietario ||
+              unidad?.email ||
+              `unidad-${unidadId}@registro-delegado.local`
           )
             .toLowerCase()
             .trim()

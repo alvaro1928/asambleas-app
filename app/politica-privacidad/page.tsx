@@ -68,28 +68,31 @@ export default function PoliticaPrivacidadPage() {
               </section>
 
               <section>
-                <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">2. Datos que recopilamos</h2>
+                <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">
+                  2. Datos que recopilamos
+                </h2>
                 <p className="mb-2 leading-7">Podemos recopilar los siguientes datos:</p>
                 <ul className="list-disc space-y-1 pl-6 leading-7">
                   <li>
                     <span className="font-semibold text-[#0b1c30]">Datos de cuenta:</span> correo electrónico,
-                    nombre (cuando lo proporciones), y datos asociados al inicio de sesión (por ejemplo, si usas
-                    inicio con Google).
+                    nombre (cuando lo proporciones), y datos asociados al inicio de sesión (por ejemplo, si
+                    usas inicio con Google).
                   </li>
                   <li>
                     <span className="font-semibold text-[#0b1c30]">Datos del servicio:</span> información de
-                    conjuntos residenciales, asambleas, unidades, votaciones, actas, poderes y asistencia (quórum),
-                    necesarios para prestar el servicio de asambleas virtuales y cumplimiento normativo (Ley 675).
+                    conjuntos residenciales, asambleas, unidades, votaciones, actas, poderes y asistencia
+                    (quórum), necesarios para prestar el servicio de asambleas virtuales y cumplimiento
+                    normativo (Ley 675).
                   </li>
                   <li>
-                    <span className="font-semibold text-[#0b1c30]">Datos de uso:</span> información técnica como
-                    dirección IP, tipo de navegador y actividad en la App para operar, mejorar y asegurar el
-                    servicio.
+                    <span className="font-semibold text-[#0b1c30]">Datos de uso:</span> información técnica
+                    como dirección IP, tipo de navegador y actividad en la App para operar, mejorar y asegurar
+                    el servicio.
                   </li>
                   <li>
-                    <span className="font-semibold text-[#0b1c30]">Datos de pago:</span> si utilizas funciones de
-                    pago, podemos recibir datos de transacciones a través de nuestros proveedores de pago (por
-                    ejemplo, referencia de pago, monto); no almacenamos números completos de tarjetas.
+                    <span className="font-semibold text-[#0b1c30]">Datos de pago:</span> si utilizas funciones
+                    de pago, podemos recibir datos de transacciones a través de nuestros proveedores de pago
+                    (por ejemplo, referencia de pago, monto); no almacenamos números completos de tarjetas.
                   </li>
                 </ul>
                 <p className="mt-3 leading-7">
@@ -107,8 +110,8 @@ export default function PoliticaPrivacidadPage() {
                   <li>Cumplir obligaciones legales y normativas aplicables.</li>
                   <li>Mejorar la seguridad, rendimiento y experiencia de usuario.</li>
                   <li>
-                    Comunicarnos contigo sobre el servicio (por ejemplo, notificaciones de asambleas o recuperación
-                    de contraseña).
+                    Comunicarnos contigo sobre el servicio (por ejemplo, notificaciones de asambleas o
+                    recuperación de contraseña).
                   </li>
                   <li>Gestionar pagos y soporte cuando aplique.</li>
                 </ul>
@@ -118,23 +121,25 @@ export default function PoliticaPrivacidadPage() {
                 <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">
                   4. Divulgación y terceros
                 </h2>
-                <p className="leading-7">No vendemos tus datos personales. Podemos compartir información con:</p>
+                <p className="leading-7">
+                  No vendemos tus datos personales. Podemos compartir información con:
+                </p>
                 <ul className="mt-2 list-disc space-y-1 pl-6 leading-7">
                   <li>
-                    <span className="font-semibold text-[#0b1c30]">Proveedores de servicios:</span> infraestructura
-                    (por ejemplo, Supabase), autenticación (por ejemplo, Google OAuth), envío de correos y
-                    procesamiento de pagos, que actúan según nuestras instrucciones y sus propias políticas de
-                    privacidad.
+                    <span className="font-semibold text-[#0b1c30]">Proveedores de servicios:</span>{' '}
+                    infraestructura (por ejemplo, Supabase), autenticación (por ejemplo, Google OAuth), envío
+                    de correos y procesamiento de pagos, que actúan según nuestras instrucciones y sus propias
+                    políticas de privacidad.
                   </li>
                   <li>
-                    <span className="font-semibold text-[#0b1c30]">Autoridades:</span> cuando la ley lo exija o
-                    para proteger derechos y seguridad.
+                    <span className="font-semibold text-[#0b1c30]">Autoridades:</span> cuando la ley lo exija
+                    o para proteger derechos y seguridad.
                   </li>
                 </ul>
                 <p className="mt-3 leading-7">
-                  Si la App utiliza servicios de Meta (por ejemplo, Facebook Login o SDKs de Meta), la información
-                  que Meta reciba está sujeta a la política de privacidad de Meta. Te recomendamos revisar las
-                  políticas de los terceros con los que interactúes a través de la App.
+                  Si la App utiliza servicios de Meta (por ejemplo, Facebook Login o SDKs de Meta), la
+                  información que Meta reciba está sujeta a la política de privacidad de Meta. Te recomendamos
+                  revisar las políticas de los terceros con los que interactúes a través de la App.
                 </p>
               </section>
 
@@ -143,29 +148,29 @@ export default function PoliticaPrivacidadPage() {
                   5. Administración y retención
                 </h2>
                 <p className="leading-7">
-                  Conservamos los datos el tiempo necesario para prestar el servicio, cumplir obligaciones legales y
-                  resolver disputas. Los datos de asambleas y actas pueden conservarse más tiempo cuando la normativa
-                  (por ejemplo, Ley 675) lo requiera. Puedes solicitar la eliminación de tu cuenta y, cuando la ley
-                  lo permita, de los datos asociados contactándonos.
+                  Conservamos los datos el tiempo necesario para prestar el servicio, cumplir obligaciones
+                  legales y resolver disputas. Los datos de asambleas y actas pueden conservarse más tiempo
+                  cuando la normativa (por ejemplo, Ley 675) lo requiera. Puedes solicitar la eliminación de
+                  tu cuenta y, cuando la ley lo permita, de los datos asociados contactándonos.
                 </p>
               </section>
 
               <section>
                 <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">6. Seguridad</h2>
                 <p className="leading-7">
-                  Aplicamos medidas técnicas y organizativas para proteger tus datos (acceso restringido, cifrado en
-                  tránsito, buenas prácticas de desarrollo). Ningún sistema es infalible; en caso de incidente que
-                  afecte tus datos, actuaremos conforme a la ley aplicable.
+                  Aplicamos medidas técnicas y organizativas para proteger tus datos (acceso restringido,
+                  cifrado en tránsito, buenas prácticas de desarrollo). Ningún sistema es infalible; en caso
+                  de incidente que afecte tus datos, actuaremos conforme a la ley aplicable.
                 </p>
               </section>
 
               <section>
                 <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">7. Tus derechos</h2>
                 <p className="leading-7">
-                  Según la ley aplicable (por ejemplo, Ley 1581 de 2012 en Colombia), puedes ejercer derechos de
-                  acceso, corrección, supresión y oposición al tratamiento. Para ejercerlos o para consultas sobre
-                  esta política, escríbenos al correo de contacto que indiquemos en la App o en la web oficial del
-                  producto.
+                  Según la ley aplicable (por ejemplo, Ley 1581 de 2012 en Colombia), puedes ejercer derechos
+                  de acceso, corrección, supresión y oposición al tratamiento. Para ejercerlos o para
+                  consultas sobre esta política, escríbenos al correo de contacto que indiquemos en la App o
+                  en la web oficial del producto.
                 </p>
               </section>
 
@@ -181,9 +186,9 @@ export default function PoliticaPrivacidadPage() {
               <section>
                 <h2 className="mb-3 text-xl font-bold tracking-tight text-[#0b1c30]">9. Contacto</h2>
                 <p className="leading-7">
-                  Para preguntas sobre esta Política de Privacidad o sobre el tratamiento de tus datos, contacta al
-                  responsable a través del canal indicado en la página principal de la App (por ejemplo, WhatsApp o
-                  correo de contacto).
+                  Para preguntas sobre esta Política de Privacidad o sobre el tratamiento de tus datos,
+                  contacta al responsable a través del canal indicado en la página principal de la App (por
+                  ejemplo, WhatsApp o correo de contacto).
                 </p>
               </section>
             </div>

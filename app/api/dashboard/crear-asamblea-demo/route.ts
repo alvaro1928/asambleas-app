@@ -26,11 +26,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     let organizationId = orgIdParam
     if (!organizationId) {
@@ -121,10 +119,7 @@ export async function POST(request: NextRequest) {
 
     // Activar demo y setear activated_at para que NO quede como solo lectura en el panel
     const nowIso = new Date().toISOString()
-    await admin
-      .from('asambleas')
-      .update({ estado: 'activa', activated_at: nowIso })
-      .eq('id', asamblea.id)
+    await admin.from('asambleas').update({ estado: 'activa', activated_at: nowIso }).eq('id', asamblea.id)
 
     return NextResponse.json({ asamblea: { ...asamblea, estado: 'activa', activated_at: nowIso } })
   } catch (e) {

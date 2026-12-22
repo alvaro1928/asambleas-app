@@ -19,7 +19,9 @@ export interface PresenceHeartbeatResult {
   lastActivityAt: string
 }
 
-export async function upsertPresenceHeartbeat(input: PresenceHeartbeatInput): Promise<PresenceHeartbeatResult> {
+export async function upsertPresenceHeartbeat(
+  input: PresenceHeartbeatInput
+): Promise<PresenceHeartbeatResult> {
   const admin = getSupabaseAdminClient()
 
   const eventType = input.eventType ?? 'heartbeat'

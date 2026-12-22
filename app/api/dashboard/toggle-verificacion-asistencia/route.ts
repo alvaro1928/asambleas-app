@@ -107,13 +107,11 @@ export async function POST(request: NextRequest) {
       }
 
       if (!sesionAbierta?.length) {
-        const { error: insertErr } = await admin
-          .from('verificacion_asamblea_sesiones')
-          .insert({
-            asamblea_id: asambleaId,
-            pregunta_id: null,
-            apertura_at: new Date().toISOString(),
-          })
+        const { error: insertErr } = await admin.from('verificacion_asamblea_sesiones').insert({
+          asamblea_id: asambleaId,
+          pregunta_id: null,
+          apertura_at: new Date().toISOString(),
+        })
         if (insertErr) {
           return NextResponse.json({ error: insertErr.message }, { status: 500 })
         }

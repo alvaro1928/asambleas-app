@@ -13,7 +13,15 @@ import { parseMcpRows, parseMcpDdl, fixDoubleSemicolons } from './lib/mcp-parse.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
-const MCP_DIR = path.join(ROOT, 'supabase', 'schema', '.export-chunks', 'snapshot', 'bootstrap', 'mcp-responses')
+const MCP_DIR = path.join(
+  ROOT,
+  'supabase',
+  'schema',
+  '.export-chunks',
+  'snapshot',
+  'bootstrap',
+  'mcp-responses'
+)
 const CAP = path.join(ROOT, 'supabase', 'schema', '.export-chunks', 'snapshot', 'bootstrap', 'captures')
 const PLAIN = path.join(ROOT, 'supabase', 'schema', '.export-chunks', 'snapshot', 'plain')
 const RAW = path.join(ROOT, 'supabase', 'schema', '.export-chunks', 'snapshot', 'raw')
@@ -22,7 +30,7 @@ const AGENT = path.join(
   '.cursor',
   'projects',
   'c-Users-Alvaro-Contreras-asambleas-app',
-  'agent-tools',
+  'agent-tools'
 )
 
 const FIX = { views: fixDoubleSemicolons }

@@ -13,12 +13,12 @@ export const options = {
     { duration: '1m', target: 100 },
     { duration: '2m', target: 300 },
     { duration: '2m', target: 500 },
-    { duration: '3m', target: 500 },   // mantener 500 durante 3 min
+    { duration: '3m', target: 500 }, // mantener 500 durante 3 min
     { duration: '1m', target: 0 },
   ],
   thresholds: {
-    http_req_duration: ['p(95)<8000'],  // 95% < 8 s bajo mucha carga
-    http_req_failed: ['rate<0.10'],      // menos del 10% de error
+    http_req_duration: ['p(95)<8000'], // 95% < 8 s bajo mucha carga
+    http_req_failed: ['rate<0.10'], // menos del 10% de error
   },
 }
 

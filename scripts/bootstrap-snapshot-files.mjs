@@ -18,7 +18,7 @@ const AGENT_TOOLS = path.join(
   '.cursor',
   'projects',
   'c-Users-Alvaro-Contreras-asambleas-app',
-  'agent-tools',
+  'agent-tools'
 )
 
 /** Envuelve DDL en formato de respuesta MCP para reutilizar parseMcpDdl */

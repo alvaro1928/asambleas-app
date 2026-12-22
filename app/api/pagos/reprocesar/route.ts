@@ -30,9 +30,12 @@ export async function POST(request: NextRequest) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     const privateKey = process.env.WOMPI_PRIVATE_KEY
     if (!supabaseUrl || !serviceRoleKey || !privateKey || !privateKey.startsWith('prv_')) {
-      return NextResponse.json({
-        error: 'Faltan NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY o WOMPI_PRIVATE_KEY',
-      }, { status: 500 })
+      return NextResponse.json(
+        {
+          error: 'Faltan NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY o WOMPI_PRIVATE_KEY',
+        },
+        { status: 500 }
+      )
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
@@ -50,19 +53,25 @@ export async function POST(request: NextRequest) {
     const paymentLinkId = txData?.payment_link_id ?? null
 
     if (status !== 'APPROVED') {
-      return NextResponse.json({
-        error: `La transacción no está aprobada en Wompi. Estado: ${status}`,
-        status,
-      }, { status: 400 })
+      return NextResponse.json(
+        {
+          error: `La transacción no está aprobada en Wompi. Estado: ${status}`,
+          status,
+        },
+        { status: 400 }
+      )
     }
 
     let userId: string | null = null
     const linkId = paymentLinkId && typeof paymentLinkId === 'string' ? paymentLinkId.trim() : null
     if (!linkId) {
-      return NextResponse.json({
-        error: 'La transacción en Wompi no tiene payment_link_id; no se puede asociar al usuario.',
-        wompi_transaction_id: txId,
-      }, { status: 400 })
+      return NextResponse.json(
+        {
+          error: 'La transacción en Wompi no tiene payment_link_id; no se puede asociar al usuario.',
+          wompi_transaction_id: txId,
+        },
+        { status: 400 }
+      )
     }
 
     const linkRes = await fetch(`${baseUrl}/payment_links/${encodeURIComponent(linkId)}`, {
@@ -70,12 +79,17 @@ export async function POST(request: NextRequest) {
     })
     const linkJson = await linkRes.json().catch(() => ({}))
     const linkData = linkJson?.data ?? linkJson
-    const sku = (typeof linkData?.sku === 'string' ? linkData.sku : null) ?? (typeof linkData?.attributes?.sku === 'string' ? linkData.attributes.sku : null)
+    const sku =
+      (typeof linkData?.sku === 'string' ? linkData.sku : null) ??
+      (typeof linkData?.attributes?.sku === 'string' ? linkData.attributes.sku : null)
     if (!sku || typeof sku !== 'string') {
-      return NextResponse.json({
-        error: 'El payment link no tiene sku; no se puede asociar al usuario.',
-        wompi_transaction_id: txId,
-      }, { status: 400 })
+      return NextResponse.json(
+        {
+          error: 'El payment link no tiene sku; no se puede asociar al usuario.',
+          wompi_transaction_id: txId,
+        },
+        { status: 400 }
+      )
     }
 
     const { data: refRow } = await supabase
@@ -88,11 +102,15 @@ export async function POST(request: NextRequest) {
       userId = (refRow as { user_id: string }).user_id
     }
     if (!userId) {
-      return NextResponse.json({
-        error: 'No se encontró usuario para el ref/sku del checkout. El ref puede haber expirado o no existir en pagos_checkout_ref.',
-        sku,
-        wompi_transaction_id: txId,
-      }, { status: 404 })
+      return NextResponse.json(
+        {
+          error:
+            'No se encontró usuario para el ref/sku del checkout. El ref puede haber expirado o no existir en pagos_checkout_ref.',
+          sku,
+          wompi_transaction_id: txId,
+        },
+        { status: 404 }
+      )
     }
 
     const { data: configRow } = await supabase
@@ -103,13 +121,19 @@ export async function POST(request: NextRequest) {
     const precioCop = configRow?.precio_por_token_cop != null ? Number(configRow.precio_por_token_cop) : 0
     const precioCentavosPorToken = Math.max(0, Math.round(precioCop * 100))
     if (precioCentavosPorToken <= 0) {
-      return NextResponse.json({ error: 'Precio por token no configurado (configuracion_global)' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'Precio por token no configurado (configuracion_global)' },
+        { status: 500 }
+      )
     }
     const tokensComprados = Math.floor(amountInCents / precioCentavosPorToken)
     if (tokensComprados < 1) {
-      return NextResponse.json({
-        error: `Monto insuficiente para 1 token (${amountInCents} centavos, precio ${precioCop} COP)`,
-      }, { status: 400 })
+      return NextResponse.json(
+        {
+          error: `Monto insuficiente para 1 token (${amountInCents} centavos, precio ${precioCop} COP)`,
+        },
+        { status: 400 }
+      )
     }
 
     const { data: byUserId } = await supabase

@@ -12,10 +12,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function AccesoSegmentLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function AccesoSegmentLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

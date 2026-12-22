@@ -54,10 +54,7 @@ export async function POST(request: NextRequest) {
       updatePayload.participacion_timer_end_at = null
     }
 
-    const { error: updateError } = await supabase
-      .from('asambleas')
-      .update(updatePayload)
-      .eq('id', asambleaId)
+    const { error: updateError } = await supabase.from('asambleas').update(updatePayload).eq('id', asambleaId)
 
     if (updateError) {
       return NextResponse.json({ error: 'Error al actualizar cronómetro' }, { status: 500 })
@@ -69,4 +66,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Error interno' }, { status: 500 })
   }
 }
-

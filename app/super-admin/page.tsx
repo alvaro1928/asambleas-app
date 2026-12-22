@@ -17,7 +17,12 @@ interface EstadoSistema {
   tokens_regalados_estimado: number
   bono_bienvenida: number
   total_gestores: number
-  ranking_gestores: Array<{ user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }>
+  ranking_gestores: Array<{
+    user_id: string
+    email: string | null
+    full_name: string | null
+    tokens_disponibles: number
+  }>
 }
 
 interface ConjuntoRow {
@@ -35,7 +40,9 @@ export default function SuperAdminPage() {
   useEffect(() => {
     const checkAndLoad = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
         if (!session?.user?.email) {
           router.replace('/login?redirect=/super-admin')
           return
@@ -64,7 +71,12 @@ export default function SuperAdminPage() {
   }, [router])
 
   const formatDinero = (centavos: number) =>
-    new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(centavos / 100)
+    new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(centavos / 100)
 
   if (loading) {
     return (
@@ -92,7 +104,9 @@ export default function SuperAdminPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Total conjuntos</p>
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{conjuntos.length}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                  {conjuntos.length}
+                </p>
               </div>
             </div>
           </div>
@@ -104,7 +118,9 @@ export default function SuperAdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-500 dark:text-gray-400">Gestores</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{estadoSistema.total_gestores}</p>
+                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                    {estadoSistema.total_gestores}
+                  </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Usuarios con conjuntos</p>
                 </div>
               </div>
@@ -118,7 +134,9 @@ export default function SuperAdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-500 dark:text-gray-400">Conjuntos que pagaron</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{resumen.conjuntos_que_pagaron}</p>
+                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                    {resumen.conjuntos_que_pagaron}
+                  </p>
                 </div>
               </div>
             </div>
@@ -132,7 +150,9 @@ export default function SuperAdminPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm text-gray-500 dark:text-gray-400">Créditos vendidos</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{estadoSistema.tokens_vendidos}</p>
+                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                      {estadoSistema.tokens_vendidos}
+                    </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Por pagos APPROVED</p>
                   </div>
                 </div>
@@ -144,7 +164,9 @@ export default function SuperAdminPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm text-gray-500 dark:text-gray-400">Créditos regalados (est.)</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{estadoSistema.tokens_regalados_estimado}</p>
+                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                      {estadoSistema.tokens_regalados_estimado}
+                    </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bono × gestores</p>
                   </div>
                 </div>
@@ -159,7 +181,9 @@ export default function SuperAdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm text-gray-500 dark:text-gray-400">Dinero recaudado</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{formatDinero(resumen.dinero_total_centavos)}</p>
+                  <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                    {formatDinero(resumen.dinero_total_centavos)}
+                  </p>
                 </div>
               </div>
             </div>
@@ -167,10 +191,14 @@ export default function SuperAdminPage() {
         </div>
         <div className="flex flex-wrap gap-3 pt-4">
           <Link href="/super-admin/conjuntos">
-            <Button variant="outline" className="gap-2">Ver Conjuntos</Button>
+            <Button variant="outline" className="gap-2">
+              Ver Conjuntos
+            </Button>
           </Link>
           <Link href="/super-admin/creditos">
-            <Button variant="outline" className="gap-2">Ver Créditos</Button>
+            <Button variant="outline" className="gap-2">
+              Ver Créditos
+            </Button>
           </Link>
         </div>
       </section>

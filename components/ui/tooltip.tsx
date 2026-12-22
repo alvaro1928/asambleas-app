@@ -27,9 +27,7 @@ export function Tooltip({ content, side = 'top', children, className }: TooltipP
   }
 
   return (
-    <span
-      className={cn('relative inline-flex group/tooltip', className)}
-    >
+    <span className={cn('relative inline-flex group/tooltip', className)}>
       {children}
       <span
         role="tooltip"

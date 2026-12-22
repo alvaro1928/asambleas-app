@@ -19,24 +19,21 @@ export async function GET() {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Soporta esquema con o sin plan_type (migración billetera por gestor quita plan_* de organizations)
     let orgs: Array<Record<string, unknown>> | null = null
     let orgsError: Error | null = null
     const fullSelect = await admin
       .from('organizations')
-      .select('id, name, slug, nit, plan_type, plan_active_until, plan_status, is_pilot, tokens_disponibles, created_at')
+      .select(
+        'id, name, slug, nit, plan_type, plan_active_until, plan_status, is_pilot, tokens_disponibles, created_at'
+      )
       .order('created_at', { ascending: false })
     orgs = fullSelect.data as Array<Record<string, unknown>> | null
     orgsError = fullSelect.error
@@ -68,8 +65,13 @@ export async function GET() {
       .select('organization_id, monto')
       .eq('estado', 'APPROVED')
 
-    const conjuntosQuePagaron = new Set((pagosResumen || []).map((r) => (r as { organization_id: string }).organization_id)).size
-    const dineroTotalCentavos = (pagosResumen || []).reduce((acc, r) => acc + Number((r as { monto: number }).monto ?? 0), 0)
+    const conjuntosQuePagaron = new Set(
+      (pagosResumen || []).map((r) => (r as { organization_id: string }).organization_id)
+    ).size
+    const dineroTotalCentavos = (pagosResumen || []).reduce(
+      (acc, r) => acc + Number((r as { monto: number }).monto ?? 0),
+      0
+    )
 
     const orgIds = (orgs || []).map((o) => o.id) as string[]
 
@@ -82,9 +84,7 @@ export async function GET() {
       (asambleasActivasFinalizadas || []).map((a) => (a as { organization_id: string }).organization_id)
     )
 
-    const { data: unidades } = await admin
-      .from('unidades')
-      .select('organization_id')
+    const { data: unidades } = await admin.from('unidades').select('organization_id')
 
     const { data: profiles } = await admin
       .from('profiles')
@@ -164,25 +164,17 @@ export async function PATCH(request: NextRequest) {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Solo actualizar tokens del conjunto (sin cambiar plan). Tokens son del conjunto (organization).
     if (tokens_disponibles !== undefined && plan_type === undefined && !activar_cortesia) {
       const value = Math.max(0, Math.round(Number(tokens_disponibles)))
-      const { error } = await admin
-        .from('organizations')
-        .update({ tokens_disponibles: value })
-        .eq('id', id)
+      const { error } = await admin.from('organizations').update({ tokens_disponibles: value }).eq('id', id)
       if (error) {
         console.error('super-admin PATCH tokens:', error)
         return NextResponse.json({ error: error.message }, { status: 500 })
@@ -213,10 +205,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Faltan plan_type o activar_cortesia' }, { status: 400 })
     }
     if (!['free', 'pro', 'pilot'].includes(plan_type)) {
-      return NextResponse.json(
-        { error: 'plan_type debe ser free, pro o pilot' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'plan_type debe ser free, pro o pilot' }, { status: 400 })
     }
 
     const payload: Record<string, unknown> = { plan_type }
@@ -228,9 +217,12 @@ export async function PATCH(request: NextRequest) {
         .select('vigencia_meses')
         .eq('key', plan_type)
         .maybeSingle()
-      const vigenciaMeses = planRow != null && typeof (planRow as { vigencia_meses?: number | null }).vigencia_meses === 'number'
-        ? Math.max(0, (planRow as { vigencia_meses: number }).vigencia_meses)
-        : plan_type === 'pilot' ? 3 : 12
+      const vigenciaMeses =
+        planRow != null && typeof (planRow as { vigencia_meses?: number | null }).vigencia_meses === 'number'
+          ? Math.max(0, (planRow as { vigencia_meses: number }).vigencia_meses)
+          : plan_type === 'pilot'
+            ? 3
+            : 12
       if (vigenciaMeses > 0) {
         activeUntil.setMonth(activeUntil.getMonth() + vigenciaMeses)
       } else {
@@ -254,18 +246,19 @@ export async function PATCH(request: NextRequest) {
           .select('tokens_iniciales')
           .eq('key', plan_type)
           .maybeSingle()
-        const tokensIniciales = planRow != null && typeof (planRow as { tokens_iniciales?: number | null }).tokens_iniciales === 'number'
-          ? Math.max(0, (planRow as { tokens_iniciales: number }).tokens_iniciales)
-          : plan_type === 'free' ? 2 : 10
+        const tokensIniciales =
+          planRow != null &&
+          typeof (planRow as { tokens_iniciales?: number | null }).tokens_iniciales === 'number'
+            ? Math.max(0, (planRow as { tokens_iniciales: number }).tokens_iniciales)
+            : plan_type === 'free'
+              ? 2
+              : 10
         tokensValue = tokensIniciales
       }
       ;(payload as Record<string, number>).tokens_disponibles = tokensValue
     }
 
-    const { error } = await admin
-      .from('organizations')
-      .update(payload)
-      .eq('id', id)
+    const { error } = await admin.from('organizations').update(payload).eq('id', id)
 
     if (error) {
       console.error('super-admin PATCH:', error)
@@ -306,17 +299,12 @@ export async function DELETE(request: NextRequest) {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: org, error: fetchOrg } = await admin
       .from('organizations')

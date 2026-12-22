@@ -33,11 +33,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // 1. ¿Está activada la certificación blockchain?
     const { data: configRow } = await admin
@@ -179,7 +177,10 @@ export async function POST(request: NextRequest) {
     if (updateErr) {
       console.error('acta-certificar-blockchain update:', updateErr)
       return NextResponse.json(
-        { error: 'No se pudo guardar el certificado en la base de datos. ¿Ejecutaste la migración ADD-ACTA-BLOCKCHAIN-OTS.sql?' },
+        {
+          error:
+            'No se pudo guardar el certificado en la base de datos. ¿Ejecutaste la migración ADD-ACTA-BLOCKCHAIN-OTS.sql?',
+        },
         { status: 500 }
       )
     }

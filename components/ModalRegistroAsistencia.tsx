@@ -37,10 +37,15 @@ export function ModalRegistroAsistencia({
   const [guardandoAsistencia, setGuardandoAsistencia] = useState(false)
   const [quitandoId, setQuitandoId] = useState<string | null>(null)
   const [cargandoUnidadesAsistencia, setCargandoUnidadesAsistencia] = useState(false)
-  const [mensajeAsistencia, setMensajeAsistencia] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
+  const [mensajeAsistencia, setMensajeAsistencia] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(
+    null
+  )
 
   const unidadesFiltradas = useMemo(
-    () => unidadesParaAsistencia.filter((u) => matchesUnidadBusquedaCompleta(u, busquedaAsistencia, { displaySentinels: true })),
+    () =>
+      unidadesParaAsistencia.filter((u) =>
+        matchesUnidadBusquedaCompleta(u, busquedaAsistencia, { displaySentinels: true })
+      ),
     [unidadesParaAsistencia, busquedaAsistencia]
   )
 
@@ -64,7 +69,8 @@ export function ModalRegistroAsistencia({
         setUnidadesParaAsistencia([])
         return
       }
-      const soloDemo = asambleaModal?.is_demo === true && !(asambleaModal?.sandbox_usar_unidades_reales === true)
+      const soloDemo =
+        asambleaModal?.is_demo === true && !(asambleaModal?.sandbox_usar_unidades_reales === true)
       let q = supabase
         .from('unidades')
         .select('id, torre, numero, nombre_propietario, email_propietario, coeficiente')
@@ -80,7 +86,7 @@ export function ModalRegistroAsistencia({
         p_pregunta_id: null,
       })
       if (!rpcErr && idsSesion?.length !== undefined) {
-        (idsSesion as { unidad_id: string }[]).forEach((r) => {
+        ;(idsSesion as { unidad_id: string }[]).forEach((r) => {
           if (r.unidad_id) verificadasSet.add(r.unidad_id)
         })
       }
@@ -138,7 +144,11 @@ export function ModalRegistroAsistencia({
         return next
       })
     } else {
-      if (idsVisibles.length > 0 && !window.confirm('¿Está seguro de seleccionar todas las unidades mostradas?')) return
+      if (
+        idsVisibles.length > 0 &&
+        !window.confirm('¿Está seguro de seleccionar todas las unidades mostradas?')
+      )
+        return
       setSeleccionadas((prev) => {
         const next = new Set(prev)
         idsVisibles.forEach((id) => next.add(id))
@@ -194,7 +204,10 @@ export function ModalRegistroAsistencia({
         setUnidadesParaAsistencia((prev) =>
           prev.map((u) => (u.id === unidadId ? { ...u, ya_verifico: false } : u))
         )
-        setMensajeAsistencia({ tipo: 'ok', texto: 'Respaldo manual retirado. La unidad vuelve al control automático de presencia.' })
+        setMensajeAsistencia({
+          tipo: 'ok',
+          texto: 'Respaldo manual retirado. La unidad vuelve al control automático de presencia.',
+        })
         await onGuardado?.()
       } else {
         setMensajeAsistencia({ tipo: 'error', texto: data.error || 'No se pudo retirar el respaldo manual.' })
@@ -231,7 +244,8 @@ export function ModalRegistroAsistencia({
             </Button>
           </div>
           <p className="text-sm text-slate-400 mt-1">
-            Usa esta herramienta solo como respaldo administrativo. El quórum principal se actualiza automáticamente por presencia activa y voto.
+            Usa esta herramienta solo como respaldo administrativo. El quórum principal se actualiza
+            automáticamente por presencia activa y voto.
           </p>
         </DialogHeader>
 
@@ -254,13 +268,15 @@ export function ModalRegistroAsistencia({
                 className="text-xs text-indigo-400 hover:text-indigo-300 underline underline-offset-2"
               >
                 {(() => {
-                  return pendientesFiltradas.length > 0 && pendientesFiltradas.every((u) => seleccionadas.has(u.id))
+                  return pendientesFiltradas.length > 0 &&
+                    pendientesFiltradas.every((u) => seleccionadas.has(u.id))
                     ? 'Deseleccionar todas'
                     : 'Seleccionar todas'
                 })()}
               </button>
               <span className="text-xs text-slate-500" aria-live="polite">
-                {unidadesFiltradas.length} resultado{unidadesFiltradas.length !== 1 ? 's' : ''} · {seleccionadas.size} seleccionada{seleccionadas.size !== 1 ? 's' : ''}
+                {unidadesFiltradas.length} resultado{unidadesFiltradas.length !== 1 ? 's' : ''} ·{' '}
+                {seleccionadas.size} seleccionada{seleccionadas.size !== 1 ? 's' : ''}
               </span>
             </div>
           )}
@@ -277,55 +293,55 @@ export function ModalRegistroAsistencia({
           ) : (
             <div className="space-y-1">
               {unidadesFiltradas.map((u) => {
-                  const checked = u.ya_verifico || seleccionadas.has(u.id)
-                  const disabled = u.ya_verifico
-                  return (
-                    <label
-                      key={u.id}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-colors ${
-                        disabled
-                          ? 'opacity-50 cursor-default'
-                          : checked
+                const checked = u.ya_verifico || seleccionadas.has(u.id)
+                const disabled = u.ya_verifico
+                return (
+                  <label
+                    key={u.id}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-colors ${
+                      disabled
+                        ? 'opacity-50 cursor-default'
+                        : checked
                           ? 'bg-emerald-900/20 border border-emerald-700/30'
                           : 'hover:bg-white/5 border border-transparent'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled}
-                        onChange={() => !disabled && toggleUnidad(u.id)}
-                        className="w-4 h-4 rounded-sm accent-emerald-500 cursor-pointer"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <span className="text-sm font-medium text-slate-200">
-                          {u.torre !== 'S/T' ? `Torre ${u.torre} · ` : ''}Apto {u.numero}
-                        </span>
-                        <span className="text-xs text-slate-400 ml-2 truncate">{u.nombre_propietario}</span>
-                      </div>
-                      <span className="text-xs text-slate-500 shrink-0">coef. {u.coeficiente.toFixed(4)}%</span>
-                      {u.ya_verifico && (
-                        <span className="text-xs text-emerald-400 font-semibold shrink-0 flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Registrada
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 px-2 text-xs text-amber-400 hover:text-amber-300 hover:bg-amber-900/20"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              quitarAsistencia(u.id)
-                            }}
-                            disabled={quitandoId === u.id || guardandoAsistencia}
-                          >
-                            {quitandoId === u.id ? 'Quitando...' : 'Quitar'}
-                          </Button>
-                        </span>
-                      )}
-                    </label>
-                  )
-                })}
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={() => !disabled && toggleUnidad(u.id)}
+                      className="w-4 h-4 rounded-sm accent-emerald-500 cursor-pointer"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-sm font-medium text-slate-200">
+                        {u.torre !== 'S/T' ? `Torre ${u.torre} · ` : ''}Apto {u.numero}
+                      </span>
+                      <span className="text-xs text-slate-400 ml-2 truncate">{u.nombre_propietario}</span>
+                    </div>
+                    <span className="text-xs text-slate-500 shrink-0">coef. {u.coeficiente.toFixed(4)}%</span>
+                    {u.ya_verifico && (
+                      <span className="text-xs text-emerald-400 font-semibold shrink-0 flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Registrada
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs text-amber-400 hover:text-amber-300 hover:bg-amber-900/20"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            quitarAsistencia(u.id)
+                          }}
+                          disabled={quitandoId === u.id || guardandoAsistencia}
+                        >
+                          {quitandoId === u.id ? 'Quitando...' : 'Quitar'}
+                        </Button>
+                      </span>
+                    )}
+                  </label>
+                )
+              })}
             </div>
           )}
         </div>

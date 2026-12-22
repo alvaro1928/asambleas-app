@@ -47,7 +47,10 @@ export async function POST(request: NextRequest) {
     const { data: unidadesRows, error: unidadesErr } = await admin
       .from('unidades')
       .select('id, torre, numero, coeficiente, nombre_propietario')
-      .in('id', representadas.map((r) => r.unidad_id))
+      .in(
+        'id',
+        representadas.map((r) => r.unidad_id)
+      )
       .order('torre')
       .order('numero')
     if (unidadesErr) {
@@ -79,4 +82,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Error al validar identificador' }, { status: 500 })
   }
 }
-

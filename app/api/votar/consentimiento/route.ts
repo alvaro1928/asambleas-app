@@ -61,7 +61,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')
     const { codigo, identificador, contexto, registro_externo } = body as {
       codigo?: string
       identificador?: string
@@ -98,7 +99,9 @@ export async function POST(request: NextRequest) {
 
     if (rpcError) {
       console.error(
-        esRegistroPoderes ? 'registrar_consentimiento_registro_poderes' : 'registrar_consentimiento_y_consumo_sesion',
+        esRegistroPoderes
+          ? 'registrar_consentimiento_registro_poderes'
+          : 'registrar_consentimiento_y_consumo_sesion',
         rpcError
       )
       return NextResponse.json({ error: rpcError.message }, { status: 500 })
@@ -107,7 +110,8 @@ export async function POST(request: NextRequest) {
     const result = rpcData as Record<string, unknown> | null
     if (!result || result.ok !== true) {
       const code = typeof result?.code === 'string' ? result.code : 'ERROR'
-      const message = typeof result?.message === 'string' ? result.message : 'No se pudo registrar el consentimiento'
+      const message =
+        typeof result?.message === 'string' ? result.message : 'No se pudo registrar el consentimiento'
       const status =
         code === 'SESSION_INACTIVE' || code === 'ACCESO_CERRADO' || code === 'REGISTRO_PODERES_CERRADO'
           ? 409

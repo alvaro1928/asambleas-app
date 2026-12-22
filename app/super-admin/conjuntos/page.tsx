@@ -38,7 +38,9 @@ export default function SuperAdminConjuntosPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
         if (!session?.user?.email) {
           router.replace('/login?redirect=/super-admin/conjuntos')
           return
@@ -65,8 +67,8 @@ export default function SuperAdminConjuntosPage() {
     load()
   }, [router])
 
-  const conjuntosFiltrados = conjuntos.filter((c) =>
-    !searchConjunto.trim() || c.name.toLowerCase().includes(searchConjunto.trim().toLowerCase())
+  const conjuntosFiltrados = conjuntos.filter(
+    (c) => !searchConjunto.trim() || c.name.toLowerCase().includes(searchConjunto.trim().toLowerCase())
   )
   const conjuntosVisibles = conjuntosFiltrados.slice(0, mostrandoConjuntos)
   const hayMas = conjuntosFiltrados.length > mostrandoConjuntos
@@ -107,7 +109,10 @@ export default function SuperAdminConjuntosPage() {
   const exportarCSV = () => {
     const headers = ['Nombre']
     const rows = conjuntosFiltrados.map((c) => [c.name])
-    const csv = [headers.join(','), ...rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))].join('\n')
+    const csv = [
+      headers.join(','),
+      ...rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')),
+    ].join('\n')
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -129,7 +134,10 @@ export default function SuperAdminConjuntosPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
       <div className="mb-6">
-        <Link href="/super-admin" className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+        <Link
+          href="/super-admin"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+        >
           <ArrowLeft className="w-4 h-4" />
           Volver al inicio
         </Link>
@@ -188,13 +196,19 @@ export default function SuperAdminConjuntosPage() {
                         <span className="font-medium text-gray-900 dark:text-white truncate">{c.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-right text-gray-500 dark:text-gray-400 text-xs">Organización</td>
+                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-right text-gray-500 dark:text-gray-400 text-xs">
+                      Organización
+                    </td>
                     <td className="px-4 sm:px-6 py-3 sm:py-4 text-right">
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className={c.puede_eliminar ? 'text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20' : 'text-gray-400 cursor-not-allowed dark:text-gray-500'}
+                        className={
+                          c.puede_eliminar
+                            ? 'text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20'
+                            : 'text-gray-400 cursor-not-allowed dark:text-gray-500'
+                        }
                         disabled={!c.puede_eliminar}
                         onClick={(e) => {
                           e.preventDefault()
@@ -203,7 +217,11 @@ export default function SuperAdminConjuntosPage() {
                           setConfirmStep(1)
                           setConfirmInput('')
                         }}
-                        title={c.puede_eliminar ? 'Eliminar conjunto' : 'Solo se puede eliminar si no tiene asambleas activas o finalizadas'}
+                        title={
+                          c.puede_eliminar
+                            ? 'Eliminar conjunto'
+                            : 'Solo se puede eliminar si no tiene asambleas activas o finalizadas'
+                        }
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -216,7 +234,11 @@ export default function SuperAdminConjuntosPage() {
         </div>
         {hayMas && (
           <div className="px-4 sm:px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex justify-center">
-            <Button variant="outline" size="sm" onClick={() => setMostrandoConjuntos((n) => n + PASOS_PAGINACION)}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMostrandoConjuntos((n) => n + PASOS_PAGINACION)}
+            >
               Cargar más
             </Button>
           </div>
@@ -233,12 +255,16 @@ export default function SuperAdminConjuntosPage() {
             <DialogDescription>
               {conjuntoToDelete && confirmStep === 1 && (
                 <span>
-                  El conjunto <strong>«{conjuntoToDelete.name}»</strong> se eliminará de forma permanente, junto con todas sus asambleas, actas, preguntas, votos, poderes, unidades y datos asociados. Esta acción no se puede deshacer. Solo puede eliminarse porque no tiene asambleas activas ni finalizadas.
+                  El conjunto <strong>«{conjuntoToDelete.name}»</strong> se eliminará de forma permanente,
+                  junto con todas sus asambleas, actas, preguntas, votos, poderes, unidades y datos asociados.
+                  Esta acción no se puede deshacer. Solo puede eliminarse porque no tiene asambleas activas ni
+                  finalizadas.
                 </span>
               )}
               {conjuntoToDelete && confirmStep === 2 && (
                 <span>
-                  Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del conjunto exactamente como aparece:
+                  Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del
+                  conjunto exactamente como aparece:
                 </span>
               )}
             </DialogDescription>
@@ -246,7 +272,8 @@ export default function SuperAdminConjuntosPage() {
           {confirmStep === 2 && conjuntoToDelete && (
             <div className="space-y-2">
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Nombre a escribir: <strong className="text-gray-900 dark:text-white">«{conjuntoToDelete.name}»</strong>
+                Nombre a escribir:{' '}
+                <strong className="text-gray-900 dark:text-white">«{conjuntoToDelete.name}»</strong>
               </p>
               <Input
                 type="text"
@@ -263,23 +290,22 @@ export default function SuperAdminConjuntosPage() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Advertencia</AlertTitle>
               <AlertDescription>
-                Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y registros asociados. Los usuarios quedarán desvinculados del conjunto. Esta acción es permanente e irreversible. Asegúrese de estar consciente antes de continuar.
+                Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y
+                registros asociados. Los usuarios quedarán desvinculados del conjunto. Esta acción es
+                permanente e irreversible. Asegúrese de estar consciente antes de continuar.
               </AlertDescription>
             </Alert>
           )}
           <div className="flex gap-3 pt-4">
-            <Button
-              variant="outline"
-              onClick={closeDeleteModal}
-              disabled={deleting}
-              className="flex-1"
-            >
+            <Button variant="outline" onClick={closeDeleteModal} disabled={deleting} className="flex-1">
               Cancelar
             </Button>
             <Button
               variant="destructive"
               onClick={handleConfirmDeleteConjunto}
-              disabled={deleting || (confirmStep === 2 && confirmInput.trim() !== conjuntoToDelete?.name.trim())}
+              disabled={
+                deleting || (confirmStep === 2 && confirmInput.trim() !== conjuntoToDelete?.name.trim())
+              }
               className="flex-1"
             >
               {deleting ? (

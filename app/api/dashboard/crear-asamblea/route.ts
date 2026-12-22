@@ -28,10 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!organization_id || !nombre?.trim() || !fecha) {
-      return NextResponse.json(
-        { error: 'Faltan organization_id, nombre o fecha' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Faltan organization_id, nombre o fecha' }, { status: 400 })
     }
 
     const { data: profile } = await supabase
@@ -58,16 +55,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const fechaHora = fecha.length <= 10 ? `${fecha}T10:00:00` : fecha
     const timerDefaultMinutes = Math.floor(Number(participacion_timer_default_minutes ?? 5))
     if (!Number.isFinite(timerDefaultMinutes) || timerDefaultMinutes < 1 || timerDefaultMinutes > 180) {
-      return NextResponse.json({ error: 'participacion_timer_default_minutes debe ser entre 1 y 180' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'participacion_timer_default_minutes debe ser entre 1 y 180' },
+        { status: 400 }
+      )
     }
 
     const { data: asamblea, error: insertError } = await admin

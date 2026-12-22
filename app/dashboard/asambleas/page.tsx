@@ -4,10 +4,10 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { 
-  Plus, 
-  Calendar, 
-  Users, 
+import {
+  Plus,
+  Calendar,
+  Users,
   ArrowLeft,
   FileText,
   CheckCircle2,
@@ -109,7 +109,9 @@ function AsambleasPageContent() {
 
   const loadAsambleas = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -121,14 +123,16 @@ function AsambleasPageContent() {
         return
       }
 
-      const ASAMBLEAS_COLUMNS =
-        'id, nombre, descripcion, fecha, estado, created_at, is_demo, is_archived'
+      const ASAMBLEAS_COLUMNS = 'id, nombre, descripcion, fecha, estado, created_at, is_demo, is_archived'
 
       const [{ data: org }, statusRes, { data: asambleasData, error }] = await Promise.all([
         supabase.from('organizations').select('name').eq('id', selectedConjuntoId).single(),
-        fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(selectedConjuntoId)}`, {
-          credentials: 'include',
-        }),
+        fetch(
+          `/api/dashboard/organization-status?organization_id=${encodeURIComponent(selectedConjuntoId)}`,
+          {
+            credentials: 'include',
+          }
+        ),
         supabase
           .from('asambleas')
           .select(ASAMBLEAS_COLUMNS)
@@ -218,25 +222,27 @@ function AsambleasPageContent() {
       borrador: {
         icon: Edit,
         text: 'Borrador',
-        className: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+        className: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200',
       },
       activa: {
         icon: CheckCircle2,
         text: 'Activa',
-        className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+        className: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       },
       finalizada: {
         icon: Clock,
         text: 'Finalizada',
-        className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
-      }
+        className: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+      },
     }
 
     const badge = badges[estado as keyof typeof badges]
     const Icon = badge.icon
 
     return (
-      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${badge.className}`}>
+      <span
+        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${badge.className}`}
+      >
         <Icon className="w-3 h-3 mr-1" />
         {badge.text}
       </span>
@@ -249,14 +255,12 @@ function AsambleasPageContent() {
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     })
   }
 
   const puedeEliminarAsamblea = (a: Asamblea) =>
-    a.is_demo === true
-      ? true
-      : a.estado === 'borrador' || a.estado === 'finalizada'
+    a.is_demo === true ? true : a.estado === 'borrador' || a.estado === 'finalizada'
 
   const openDeleteModal = (e: React.MouseEvent, a: Asamblea) => {
     e.preventDefault()
@@ -434,7 +438,9 @@ function AsambleasPageContent() {
     const archived = a.is_archived === true
     const matchTab = tabArchivo === 'archivadas' ? archived : !archived
     const matchConjuntoSoporte =
-      tabOrigen !== 'soporte' || filtroConjuntoSoporte === 'all' || a.organization_id === filtroConjuntoSoporte
+      tabOrigen !== 'soporte' ||
+      filtroConjuntoSoporte === 'all' ||
+      a.organization_id === filtroConjuntoSoporte
     return matchNombre && matchEstado && matchTab && matchConjuntoSoporte
   })
   const asambleasFiltradas = asambleasPorTab
@@ -444,7 +450,10 @@ function AsambleasPageContent() {
       {/* Header — responsive: columna en móvil, fila en desktop */}
       <header className="bg-white dark:bg-gray-800 shadow-xs border-b border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Asambleas' }]} className="mb-2" />
+          <Breadcrumbs
+            items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Asambleas' }]}
+            className="mb-2"
+          />
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0 shrink-0">
               <Link
@@ -455,9 +464,7 @@ function AsambleasPageContent() {
                 <span className="sr-only">Volver</span>
               </Link>
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                  Asambleas
-                </h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Asambleas</h1>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate max-w-full">
                   {tabOrigen === 'mis'
                     ? `${conjuntoName} • ${tabArchivo === 'activas' ? 'Activas' : 'Archivadas'}: ${asambleasFiltradas.length} asamblea${asambleasFiltradas.length !== 1 ? 's' : ''}`
@@ -468,10 +475,16 @@ function AsambleasPageContent() {
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
               <AdminThemeToggle />
               <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600 min-w-0">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 shrink-0">Billetera:</span>
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{tokensDisponibles} tokens (créditos)</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 shrink-0">
+                  Billetera:
+                </span>
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                  {tokensDisponibles} tokens (créditos)
+                </span>
                 {costoOperacion > 0 && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">(costo: {costoOperacion})</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    (costo: {costoOperacion})
+                  </span>
                 )}
               </div>
               <Button
@@ -486,8 +499,16 @@ function AsambleasPageContent() {
                 <span className="hidden sm:inline">Probar en entorno de pruebas</span>
                 <span className="sm:hidden">Pruebas</span>
               </Button>
-              <Link href="/dashboard/asambleas/nueva" title="Crear una nueva asamblea para este conjunto" className="shrink-0">
-                <Button size="sm" className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 w-full sm:w-auto" title="Crear una nueva asamblea para este conjunto">
+              <Link
+                href="/dashboard/asambleas/nueva"
+                title="Crear una nueva asamblea para este conjunto"
+                className="shrink-0"
+              >
+                <Button
+                  size="sm"
+                  className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 w-full sm:w-auto"
+                  title="Crear una nueva asamblea para este conjunto"
+                >
                   <Plus className="w-4 h-4 sm:mr-2 shrink-0" />
                   <span className="hidden sm:inline">Nueva Asamblea</span>
                   <span className="sm:hidden">Nueva</span>
@@ -523,7 +544,8 @@ function AsambleasPageContent() {
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Modo soporte</AlertTitle>
             <AlertDescription>
-              Esta vista muestra asambleas de otros conjuntos para apoyo operativo. Se mantienen separadas de tus asambleas.
+              Esta vista muestra asambleas de otros conjuntos para apoyo operativo. Se mantienen separadas de
+              tus asambleas.
             </AlertDescription>
           </Alert>
         )}
@@ -534,7 +556,9 @@ function AsambleasPageContent() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
                   type="search"
-                  placeholder={tabOrigen === 'soporte' ? 'Buscar por asamblea o conjunto...' : 'Buscar por nombre...'}
+                  placeholder={
+                    tabOrigen === 'soporte' ? 'Buscar por asamblea o conjunto...' : 'Buscar por nombre...'
+                  }
                   value={searchNombre}
                   onChange={(e) => setSearchNombre(e.target.value)}
                   className="pl-9"
@@ -542,7 +566,9 @@ function AsambleasPageContent() {
               </div>
               {tabOrigen === 'soporte' && (
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">Conjunto:</span>
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                    Conjunto:
+                  </span>
                   <select
                     value={filtroConjuntoSoporte}
                     onChange={(e) => setFiltroConjuntoSoporte(e.target.value)}
@@ -559,7 +585,9 @@ function AsambleasPageContent() {
                 </div>
               )}
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">Estado:</span>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                  Estado:
+                </span>
                 <select
                   value={filterEstado}
                   onChange={(e) => setFilterEstado(e.target.value)}
@@ -599,7 +627,9 @@ function AsambleasPageContent() {
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-12 text-center border border-gray-200 dark:border-gray-700 min-w-0">
             <Users className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              {tabOrigen === 'soporte' ? 'No hay asambleas disponibles en soporte' : 'No hay asambleas creadas'}
+              {tabOrigen === 'soporte'
+                ? 'No hay asambleas disponibles en soporte'
+                : 'No hay asambleas creadas'}
             </h3>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
               {tabOrigen === 'soporte'
@@ -608,7 +638,10 @@ function AsambleasPageContent() {
             </p>
             {tabOrigen === 'mis' && (
               <Link href="/dashboard/asambleas/nueva" title="Crear tu primera asamblea">
-                <Button className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700" title="Crear tu primera asamblea">
+                <Button
+                  className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                  title="Crear tu primera asamblea"
+                >
                   <Plus className="w-4 h-4 mr-2" />
                   Nueva Asamblea
                 </Button>
@@ -622,7 +655,9 @@ function AsambleasPageContent() {
               {tabArchivo === 'archivadas' ? 'No hay asambleas archivadas' : 'No hay asambleas en esta vista'}
             </h3>
             <p className="text-gray-600 dark:text-gray-400 mb-4">
-              {tabArchivo === 'archivadas' ? 'Las asambleas que archives aparecerán aquí. Puedes desarchivarlas cuando quieras.' : 'Usa el filtro o cambia a la pestaña Archivadas.'}
+              {tabArchivo === 'archivadas'
+                ? 'Las asambleas que archives aparecerán aquí. Puedes desarchivarlas cuando quieras.'
+                : 'Usa el filtro o cambia a la pestaña Archivadas.'}
             </p>
             {tabArchivo === 'archivadas' && (
               <Button variant="outline" onClick={() => setTabArchivo('activas')}>
@@ -638,133 +673,148 @@ function AsambleasPageContent() {
               const abiertas = counts?.abierta ?? 0
               const pendientes = counts?.pendiente ?? 0
               return (
-              <Link
-                key={asamblea.id}
-                href={`/dashboard/asambleas/${asamblea.id}`}
-                onClick={(e) => {
-                  if (tabOrigen !== 'soporte') return
-                  e.preventDefault()
-                  abrirAsambleaSoporte(asamblea)
-                }}
-                className="group min-w-0"
-              >
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-2xl hover:border-indigo-300 dark:hover:border-indigo-700 transition-all cursor-pointer min-w-0 overflow-hidden">
-                  {/* Header con estado */}
-                  <div className="flex items-start justify-between mb-4 gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                          {asamblea.nombre}
-                        </h3>
-                        {tabOrigen === 'mis' && (
+                <Link
+                  key={asamblea.id}
+                  href={`/dashboard/asambleas/${asamblea.id}`}
+                  onClick={(e) => {
+                    if (tabOrigen !== 'soporte') return
+                    e.preventDefault()
+                    abrirAsambleaSoporte(asamblea)
+                  }}
+                  className="group min-w-0"
+                >
+                  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 border border-gray-200 dark:border-gray-700 hover:shadow-2xl hover:border-indigo-300 dark:hover:border-indigo-700 transition-all cursor-pointer min-w-0 overflow-hidden">
+                    {/* Header con estado */}
+                    <div className="flex items-start justify-between mb-4 gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            {asamblea.nombre}
+                          </h3>
+                          {tabOrigen === 'mis' && (
+                            <button
+                              type="button"
+                              onClick={(e) => openEditModal(e, asamblea)}
+                              className="p-3 -m-1 sm:p-1.5 sm:m-0 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors shrink-0"
+                              title="Editar nombre, descripción o fecha"
+                            >
+                              <Pencil className="w-4 h-4" aria-hidden />
+                              <span className="sr-only">Editar datos de la asamblea</span>
+                            </button>
+                          )}
+                          {tabOrigen === 'soporte' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">
+                              {asamblea.organization_name || 'Conjunto'}
+                            </span>
+                          )}
+                          {asamblea.is_demo === true && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-700"
+                              title="Asamblea de demostración: verificación, delegado, colapsables y quórum como en una asamblea real"
+                            >
+                              <FlaskConical className="w-3 h-3 shrink-0" />
+                              Pruebas
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {tabArchivo === 'activas' && tabOrigen === 'mis' && (
                           <button
                             type="button"
-                            onClick={(e) => openEditModal(e, asamblea)}
-                            className="p-3 -m-1 sm:p-1.5 sm:m-0 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors shrink-0"
-                            title="Editar nombre, descripción o fecha"
+                            onClick={(e) => handleArchivarAsamblea(e, asamblea)}
+                            disabled={archivingId === asamblea.id}
+                            className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                            title="La asamblea se moverá al historial. Podrás recuperarla cuando quieras."
                           >
-                            <Pencil className="w-4 h-4" aria-hidden />
-                            <span className="sr-only">Editar datos de la asamblea</span>
+                            {archivingId === asamblea.id ? (
+                              <span className="inline-block w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Archive className="w-4 h-4" />
+                            )}
                           </button>
                         )}
-                        {tabOrigen === 'soporte' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">
-                            {asamblea.organization_name || 'Conjunto'}
-                          </span>
+                        {tabArchivo === 'archivadas' && tabOrigen === 'mis' && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleDesarchivarAsamblea(e, asamblea)}
+                            disabled={archivingId === asamblea.id}
+                            className="p-2 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+                            title="Devolver a la lista principal"
+                          >
+                            {archivingId === asamblea.id ? (
+                              <span className="inline-block w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <ArchiveRestore className="w-4 h-4" />
+                            )}
+                          </button>
                         )}
-                        {asamblea.is_demo === true && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-700" title="Asamblea de demostración: verificación, delegado, colapsables y quórum como en una asamblea real">
-                            <FlaskConical className="w-3 h-3 shrink-0" />
-                            Pruebas
-                          </span>
+                        {puedeEliminarAsamblea(asamblea) && tabOrigen === 'mis' && (
+                          <button
+                            type="button"
+                            onClick={(e) => openDeleteModal(e, asamblea)}
+                            className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            title="Eliminar asamblea"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         )}
+                        {getEstadoBadge(asamblea.estado)}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {tabArchivo === 'activas' && tabOrigen === 'mis' && (
-                        <button
-                          type="button"
-                          onClick={(e) => handleArchivarAsamblea(e, asamblea)}
-                          disabled={archivingId === asamblea.id}
-                          className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
-                          title="La asamblea se moverá al historial. Podrás recuperarla cuando quieras."
-                        >
-                          {archivingId === asamblea.id ? (
-                            <span className="inline-block w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <Archive className="w-4 h-4" />
-                          )}
-                        </button>
-                      )}
-                      {tabArchivo === 'archivadas' && tabOrigen === 'mis' && (
-                        <button
-                          type="button"
-                          onClick={(e) => handleDesarchivarAsamblea(e, asamblea)}
-                          disabled={archivingId === asamblea.id}
-                          className="p-2 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-                          title="Devolver a la lista principal"
-                        >
-                          {archivingId === asamblea.id ? (
-                            <span className="inline-block w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <ArchiveRestore className="w-4 h-4" />
-                          )}
-                        </button>
-                      )}
-                      {puedeEliminarAsamblea(asamblea) && tabOrigen === 'mis' && (
-                        <button
-                          type="button"
-                          onClick={(e) => openDeleteModal(e, asamblea)}
-                          className="p-3 sm:p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                          title="Eliminar asamblea"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                      {getEstadoBadge(asamblea.estado)}
+
+                    {/* Descripción */}
+                    {asamblea.descripcion && (
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+                        {asamblea.descripcion}
+                      </p>
+                    )}
+
+                    {/* Fecha */}
+                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      {formatFecha(asamblea.fecha)}
+                    </div>
+
+                    {/* Progreso preguntas */}
+                    {totalPreguntas > 0 && (
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                        {abiertas > 0 && (
+                          <span className="text-green-600 dark:text-green-400">
+                            {abiertas} abierta{abiertas !== 1 ? 's' : ''}
+                          </span>
+                        )}
+                        {abiertas > 0 && (pendientes > 0 || counts?.cerrada) && ' • '}
+                        {pendientes > 0 && (
+                          <span>
+                            {pendientes} pendiente{pendientes !== 1 ? 's' : ''}
+                          </span>
+                        )}
+                        {pendientes > 0 && counts?.cerrada ? ' • ' : ''}
+                        {counts?.cerrada ? (
+                          <span>
+                            {counts.cerrada} cerrada{counts.cerrada !== 1 ? 's' : ''}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {/* Footer */}
+                    <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400 flex items-center">
+                          <FileText className="w-4 h-4 mr-1" />
+                          Ver detalles
+                        </span>
+                        <span className="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
+                          →
+                        </span>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Descripción */}
-                  {asamblea.descripcion && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
-                      {asamblea.descripcion}
-                    </p>
-                  )}
-
-                  {/* Fecha */}
-                  <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    {formatFecha(asamblea.fecha)}
-                  </div>
-
-
-                  {/* Progreso preguntas */}
-                  {totalPreguntas > 0 && (
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                      {abiertas > 0 && <span className="text-green-600 dark:text-green-400">{abiertas} abierta{abiertas !== 1 ? 's' : ''}</span>}
-                      {abiertas > 0 && (pendientes > 0 || counts?.cerrada) && ' • '}
-                      {pendientes > 0 && <span>{pendientes} pendiente{pendientes !== 1 ? 's' : ''}</span>}
-                      {pendientes > 0 && counts?.cerrada ? ' • ' : ''}
-                      {counts?.cerrada ? <span>{counts.cerrada} cerrada{counts.cerrada !== 1 ? 's' : ''}</span> : null}
-                    </div>
-                  )}
-
-                  {/* Footer */}
-                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400 flex items-center">
-                        <FileText className="w-4 h-4 mr-1" />
-                        Ver detalles
-                      </span>
-                      <span className="text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
-                        →
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            )})}
+                </Link>
+              )
+            })}
           </div>
         )}
       </main>
@@ -779,20 +829,20 @@ function AsambleasPageContent() {
             <DialogDescription>
               {asambleaToDelete && confirmStep === 1 && (
                 <span>
-                  La asamblea <strong>«{asambleaToDelete.nombre}»</strong> se eliminará de forma permanente junto con todas sus preguntas y votos. Esta acción no se puede deshacer.
+                  La asamblea <strong>«{asambleaToDelete.nombre}»</strong> se eliminará de forma permanente
+                  junto con todas sus preguntas y votos. Esta acción no se puede deshacer.
                 </span>
               )}
               {asambleaToDelete && confirmStep === 2 && (
-                <span>
-                  Escribe el nombre de la asamblea exactamente como aparece para confirmar:
-                </span>
+                <span>Escribe el nombre de la asamblea exactamente como aparece para confirmar:</span>
               )}
             </DialogDescription>
           </DialogHeader>
           {confirmStep === 2 && asambleaToDelete && (
             <div className="space-y-2">
               <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Nombre a escribir: <strong className="text-gray-900 dark:text-white">«{asambleaToDelete.nombre}»</strong>
+                Nombre a escribir:{' '}
+                <strong className="text-gray-900 dark:text-white">«{asambleaToDelete.nombre}»</strong>
               </p>
               <Input
                 type="text"
@@ -825,7 +875,9 @@ function AsambleasPageContent() {
             <Button
               variant="destructive"
               onClick={handleConfirmDeleteAsamblea}
-              disabled={deleting || (confirmStep === 2 && confirmInput.trim() !== asambleaToDelete?.nombre.trim())}
+              disabled={
+                deleting || (confirmStep === 2 && confirmInput.trim() !== asambleaToDelete?.nombre.trim())
+              }
               className="w-full sm:flex-1"
             >
               {deleting ? (
@@ -854,7 +906,8 @@ function AsambleasPageContent() {
           <DialogHeader>
             <DialogTitle>Editar asamblea</DialogTitle>
             <DialogDescription>
-              Corrige el nombre, la descripción o la fecha. Los cambios se verán en el panel, actas y mensajes que usen estos datos.
+              Corrige el nombre, la descripción o la fecha. Los cambios se verán en el panel, actas y mensajes
+              que usen estos datos.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-1">
@@ -892,7 +945,12 @@ function AsambleasPageContent() {
             </div>
           </div>
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-            <Button variant="outline" onClick={closeEditModal} disabled={savingEdit} className="w-full sm:flex-1">
+            <Button
+              variant="outline"
+              onClick={closeEditModal}
+              disabled={savingEdit}
+              className="w-full sm:flex-1"
+            >
               Cancelar
             </Button>
             <Button onClick={handleSaveEditAsamblea} disabled={savingEdit} className="w-full sm:flex-1">
@@ -919,19 +977,34 @@ function AsambleasPageContent() {
             </DialogTitle>
             <div className="space-y-3 text-sm text-gray-500 dark:text-gray-400">
               <p>
-                Crea una asamblea de demostración con datos de ejemplo. <strong className="text-gray-700 dark:text-gray-300">No se consumen créditos (tokens)</strong> y podrás probar todas las funcionalidades antes de una asamblea real.
+                Crea una asamblea de demostración con datos de ejemplo.{' '}
+                <strong className="text-gray-700 dark:text-gray-300">No se consumen créditos (tokens)</strong>{' '}
+                y podrás probar todas las funcionalidades antes de una asamblea real.
               </p>
-              <p className="font-medium text-gray-700 dark:text-gray-300">Incluye las mismas funciones que una asamblea real:</p>
+              <p className="font-medium text-gray-700 dark:text-gray-300">
+                Incluye las mismas funciones que una asamblea real:
+              </p>
               <ul className="list-disc list-inside space-y-1 pl-1 text-gray-600 dark:text-gray-400">
                 <li>Centro de Control y página de Acceso (enlace, QR, envío por WhatsApp)</li>
-                <li><strong>Verificación de asistencia</strong> (quórum por asistencia y por votación)</li>
-                <li><strong>Acceso de asistente delegado</strong> (generar enlace para que otra persona vote por ti)</li>
-                <li>Secciones <strong>colapsables</strong> en Acceso Público y en la página de Acceso</li>
-                <li>Panel <strong>Quórum y Participación</strong> con tarjeta de asistencia verificada (incluso sin preguntas abiertas)</li>
+                <li>
+                  <strong>Verificación de asistencia</strong> (quórum por asistencia y por votación)
+                </li>
+                <li>
+                  <strong>Acceso de asistente delegado</strong> (generar enlace para que otra persona vote por
+                  ti)
+                </li>
+                <li>
+                  Secciones <strong>colapsables</strong> en Acceso Público y en la página de Acceso
+                </li>
+                <li>
+                  Panel <strong>Quórum y Participación</strong> con tarjeta de asistencia verificada (incluso
+                  sin preguntas abiertas)
+                </li>
                 <li>Acta, gestión de poderes y reinicio de simulación</li>
               </ul>
               <p>
-                Puedes usar <em>unidades de demostración</em> (10 cuentas de prueba). El cambio a <em>unidades reales</em> del conjunto está restringido a superadministrador.
+                Puedes usar <em>unidades de demostración</em> (10 cuentas de prueba). El cambio a{' '}
+                <em>unidades reales</em> del conjunto está restringido a superadministrador.
               </p>
             </div>
           </DialogHeader>
@@ -966,14 +1039,16 @@ function AsambleasPageContent() {
 
 export default function AsambleasPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-400">Cargando asambleas...</p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+            <p className="mt-4 text-gray-600 dark:text-gray-400">Cargando asambleas...</p>
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <AsambleasPageContent />
     </Suspense>
   )

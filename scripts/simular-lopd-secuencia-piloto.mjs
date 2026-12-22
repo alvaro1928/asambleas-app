@@ -27,10 +27,7 @@ function loadEnvFromRoot(fileName) {
     if (eq <= 0) continue
     const key = s.slice(0, eq).trim()
     let val = s.slice(eq + 1).trim()
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1)
     }
     if (process.env[key] === undefined) process.env[key] = val
@@ -146,7 +143,9 @@ async function main() {
   const isDemo = !!asm.is_demo
 
   const orden = emailsOrdenTabla(PILOT_EMAIL_RAW)
-  console.error(`[secuencia] ${orden.length} filas (primer correo por unidad), is_demo=${isDemo}, codigo=${codigoNorm}\n`)
+  console.error(
+    `[secuencia] ${orden.length} filas (primer correo por unidad), is_demo=${isDemo}, codigo=${codigoNorm}\n`
+  )
 
   // Pasada 1
   const unidadesSesion = new Set()
@@ -218,7 +217,9 @@ async function main() {
       email,
       ok: true,
       cobro_paso: sim.chargeTotal,
-      todos_motivos_reuso: sim.detalle.every((d) => d.motivo === 'ya cobrado en esta sesión' || d.cobro === 0),
+      todos_motivos_reuso: sim.detalle.every(
+        (d) => d.motivo === 'ya cobrado en esta sesión' || d.cobro === 0
+      ),
     })
   }
 
@@ -232,10 +233,9 @@ async function main() {
     pasada2_total_tokens: totalTokensP2,
     pasada2_debe_ser_cero: totalTokensP2 === 0,
     unidades_distintas_finales: unidadesSesion.size,
-    nota:
-      isDemo
-        ? 'is_demo=true: cobro siempre 0 (regla de negocio demo).'
-        : 'En producción real, pasada 1 debería mostrar cobro 0 en pasos 1–5 (unidades nuevas) y 1 a partir de la 6.ª unidad distinta global.',
+    nota: isDemo
+      ? 'is_demo=true: cobro siempre 0 (regla de negocio demo).'
+      : 'En producción real, pasada 1 debería mostrar cobro 0 en pasos 1–5 (unidades nuevas) y 1 a partir de la 6.ª unidad distinta global.',
   }
 
   console.log(JSON.stringify({ resumen, pasada1: filasP1, pasada2: filasP2 }, null, 2))

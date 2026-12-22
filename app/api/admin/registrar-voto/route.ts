@@ -20,14 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}))
-    const {
-      asamblea_id,
-      unidad_id,
-      unidad_ids,
-      votante_email,
-      votante_nombre,
-      votos,
-    } = body as {
+    const { asamblea_id, unidad_id, unidad_ids, votante_email, votante_nombre, votos } = body as {
       asamblea_id?: string
       unidad_id?: string
       unidad_ids?: string[]
@@ -38,7 +31,9 @@ export async function POST(request: NextRequest) {
 
     const unidadIds = Array.isArray(unidad_ids)
       ? unidad_ids.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim())
-      : (unidad_id ? [unidad_id] : [])
+      : unidad_id
+        ? [unidad_id]
+        : []
 
     if (!asamblea_id || unidadIds.length === 0 || !Array.isArray(votos) || votos.length === 0) {
       return NextResponse.json(
@@ -51,11 +46,9 @@ export async function POST(request: NextRequest) {
     if (!serviceRoleKey) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Verificar que el usuario tiene acceso al conjunto de la asamblea
     const { data: asambleaRow } = await admin
@@ -97,11 +90,17 @@ export async function POST(request: NextRequest) {
       .in('id', unidadIds)
 
     if (!unidadesRows || unidadesRows.length !== unidadIds.length) {
-      return NextResponse.json({ error: 'Una o más unidades no son válidas para esta asamblea' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Una o más unidades no son válidas para esta asamblea' },
+        { status: 400 }
+      )
     }
 
     if (unidadesRows.some((u) => u.organization_id !== asambleaRow.organization_id)) {
-      return NextResponse.json({ error: 'Una o más unidades no pertenecen al conjunto de la asamblea' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Una o más unidades no pertenecen al conjunto de la asamblea' },
+        { status: 400 }
+      )
     }
 
     // Verificar que cada pregunta pertenece a la asamblea y está abierta
@@ -123,9 +122,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Una pregunta no pertenece a esta asamblea' }, { status: 400 })
       }
       if (!preguntasAbiertas.has(v.pregunta_id)) {
-        return NextResponse.json({
-          error: 'Solo se pueden registrar votos en preguntas con votación abierta',
-        }, { status: 400 })
+        return NextResponse.json(
+          {
+            error: 'Solo se pueden registrar votos en preguntas con votación abierta',
+          },
+          { status: 400 }
+        )
       }
     }
 
@@ -197,15 +199,18 @@ export async function POST(request: NextRequest) {
     // No se restan tokens al administrador cuando registra votos por una unidad.
     // Consumo típico de tokens: aceptación LOPD en sesión de votación pública (RPC registrar_consentimiento_y_consumo_sesion), WhatsApp masivo, etc.
 
-    return NextResponse.json({
-      success: allOk,
-      results,
-      total_intentos: results.length,
-      total_ok: okCount,
-      message: allOk
-        ? 'Votos registrados correctamente'
-        : `Registro parcial: ${okCount}/${results.length} votos`,
-    }, { status: allOk ? 200 : 207 })
+    return NextResponse.json(
+      {
+        success: allOk,
+        results,
+        total_intentos: results.length,
+        total_ok: okCount,
+        message: allOk
+          ? 'Votos registrados correctamente'
+          : `Registro parcial: ${okCount}/${results.length} votos`,
+      },
+      { status: allOk ? 200 : 207 }
+    )
   } catch (e) {
     console.error('[api/admin/registrar-voto]', e)
     return NextResponse.json(

@@ -12,10 +12,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function ImportarPoderesLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function ImportarPoderesLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Lista y gestión de asambleas del conjunto.',
 }
 
-export default function AsambleasSectionLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function AsambleasSectionLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

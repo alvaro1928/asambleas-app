@@ -45,28 +45,32 @@ export async function POST(request: NextRequest) {
     const colNombre = header.split(',').findIndex((c) => /nombre|name/.test(c.trim()))
 
     if (colId < 0 && colNombre < 0) {
-      return NextResponse.json({
-        error: 'El CSV debe tener columna "organization_id" o "nombre" (nombre del conjunto)',
-      }, { status: 400 })
+      return NextResponse.json(
+        {
+          error: 'El CSV debe tener columna "organization_id" o "nombre" (nombre del conjunto)',
+        },
+        { status: 400 }
+      )
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: planPilot } = await admin
       .from('planes')
       .select('tokens_iniciales, vigencia_meses')
       .eq('key', 'pilot')
       .maybeSingle()
-    const tokensPilot = planPilot != null && typeof (planPilot as { tokens_iniciales?: number }).tokens_iniciales === 'number'
-      ? Math.max(0, (planPilot as { tokens_iniciales: number }).tokens_iniciales)
-      : 10
-    const vigenciaMeses = planPilot != null && typeof (planPilot as { vigencia_meses?: number | null }).vigencia_meses === 'number'
-      ? Math.max(0, (planPilot as { vigencia_meses: number }).vigencia_meses)
-      : 3
+    const tokensPilot =
+      planPilot != null && typeof (planPilot as { tokens_iniciales?: number }).tokens_iniciales === 'number'
+        ? Math.max(0, (planPilot as { tokens_iniciales: number }).tokens_iniciales)
+        : 10
+    const vigenciaMeses =
+      planPilot != null &&
+      typeof (planPilot as { vigencia_meses?: number | null }).vigencia_meses === 'number'
+        ? Math.max(0, (planPilot as { vigencia_meses: number }).vigencia_meses)
+        : 3
 
     const now = new Date()
     const activeUntil = new Date(now)
@@ -86,11 +90,7 @@ export async function POST(request: NextRequest) {
 
       let orgId: string | null = null
       if (idRaw && idRaw.length > 10) {
-        const { data: byId } = await admin
-          .from('organizations')
-          .select('id')
-          .eq('id', idRaw)
-          .maybeSingle()
+        const { data: byId } = await admin.from('organizations').select('id').eq('id', idRaw).maybeSingle()
         if (byId) orgId = (byId as { id: string }).id
       }
       if (!orgId && nombreRaw) {
@@ -104,7 +104,12 @@ export async function POST(request: NextRequest) {
       }
 
       if (!orgId) {
-        resultados.push({ fila: i + 1, nombre: nombreRaw || idRaw, ok: false, error: 'Conjunto no encontrado' })
+        resultados.push({
+          fila: i + 1,
+          nombre: nombreRaw || idRaw,
+          ok: false,
+          error: 'Conjunto no encontrado',
+        })
         continue
       }
 

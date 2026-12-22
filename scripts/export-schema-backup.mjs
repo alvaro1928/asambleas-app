@@ -69,7 +69,9 @@ async function sectionEnums() {
   `)
   const lines = ['-- Custom ENUM types']
   for (const r of rows(result)) {
-    lines.push(`DO $$ BEGIN CREATE TYPE public.${cell(r, 'typname')} AS ENUM (${cell(r, 'labels')}); EXCEPTION WHEN duplicate_object THEN NULL; END $$;`)
+    lines.push(
+      `DO $$ BEGIN CREATE TYPE public.${cell(r, 'typname')} AS ENUM (${cell(r, 'labels')}); EXCEPTION WHEN duplicate_object THEN NULL; END $$;`
+    )
   }
   return lines.join('\n')
 }

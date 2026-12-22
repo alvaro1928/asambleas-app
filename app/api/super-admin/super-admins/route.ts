@@ -65,7 +65,10 @@ export async function POST(request: NextRequest) {
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {
-      return NextResponse.json({ error: 'Solo el super admin principal puede gestionar cuentas.' }, { status: 403 })
+      return NextResponse.json(
+        { error: 'Solo el super admin principal puede gestionar cuentas.' },
+        { status: 403 }
+      )
     }
 
     const body = await request.json().catch(() => ({}))
@@ -107,7 +110,10 @@ export async function PATCH(request: NextRequest) {
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {
-      return NextResponse.json({ error: 'Solo el super admin principal puede gestionar cuentas.' }, { status: 403 })
+      return NextResponse.json(
+        { error: 'Solo el super admin principal puede gestionar cuentas.' },
+        { status: 403 }
+      )
     }
 
     const body = await request.json().catch(() => ({}))
@@ -146,7 +152,10 @@ export async function DELETE(request: NextRequest) {
 
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
     if (!isPrincipalSuperAdmin(session.user.email)) {
-      return NextResponse.json({ error: 'Solo el super admin principal puede gestionar cuentas.' }, { status: 403 })
+      return NextResponse.json(
+        { error: 'Solo el super admin principal puede gestionar cuentas.' },
+        { status: 403 }
+      )
     }
 
     const body = await request.json().catch(() => ({}))

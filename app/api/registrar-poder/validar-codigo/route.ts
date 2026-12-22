@@ -24,7 +24,10 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!url || !serviceRoleKey) {
-      return NextResponse.json({ ok: false, error: 'Configuración del servidor incompleta' }, { status: 500, headers: noStoreHeaders })
+      return NextResponse.json(
+        { ok: false, error: 'Configuración del servidor incompleta' },
+        { status: 500, headers: noStoreHeaders }
+      )
     }
 
     const admin = createClient(url, serviceRoleKey, {
@@ -36,9 +39,14 @@ export async function POST(request: NextRequest) {
     })
 
     if (codigoError) {
-      logRouteError('api/registrar-poder/validar-codigo', codigoError, { rpc: 'validar_codigo_registro_poderes' })
+      logRouteError('api/registrar-poder/validar-codigo', codigoError, {
+        rpc: 'validar_codigo_registro_poderes',
+      })
       return NextResponse.json(
-        { ok: false, error: publicErrorMessage(codigoError, 'No se pudo validar el código. Intenta de nuevo.') },
+        {
+          ok: false,
+          error: publicErrorMessage(codigoError, 'No se pudo validar el código. Intenta de nuevo.'),
+        },
         { status: 500, headers: noStoreHeaders }
       )
     }

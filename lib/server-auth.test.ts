@@ -7,10 +7,14 @@ const cliente = (r: unknown) => ({ auth: { getUser: vi.fn().mockResolvedValue(r)
 
 describe('getVerifiedSession', () => {
   it('devuelve el usuario validado', async () => {
-    expect(await getVerifiedSession(cliente({ data: { user: { id: 'u' } }, error: null }))).toEqual({ user: { id: 'u' } })
+    expect(await getVerifiedSession(cliente({ data: { user: { id: 'u' } }, error: null }))).toEqual({
+      user: { id: 'u' },
+    })
   })
   it('rechaza un token inválido', async () => {
-    expect(await getVerifiedSession(cliente({ data: { user: null }, error: new Error('bad_jwt') }))).toBeNull()
+    expect(
+      await getVerifiedSession(cliente({ data: { user: null }, error: new Error('bad_jwt') }))
+    ).toBeNull()
   })
   it('ninguna ruta API confía en getSession()', () => {
     const api = join(process.cwd(), 'app/api')

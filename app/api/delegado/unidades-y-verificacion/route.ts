@@ -83,7 +83,9 @@ export async function POST(request: NextRequest) {
         .order('cierre_at', { ascending: false })
         .limit(1)
       if (ultimaSesionCerrada?.length) {
-        conAsistencia = Number((ultimaSesionCerrada[0] as { total_verificados?: number }).total_verificados ?? 0)
+        conAsistencia = Number(
+          (ultimaSesionCerrada[0] as { total_verificados?: number }).total_verificados ?? 0
+        )
       }
     }
     const pendientes = Math.max(0, totalUnidades - conAsistencia)

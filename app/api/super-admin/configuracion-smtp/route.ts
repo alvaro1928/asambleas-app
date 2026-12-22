@@ -21,11 +21,9 @@ export async function GET() {
       return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data, error } = await admin
       .from('configuracion_smtp')
@@ -91,11 +89,9 @@ export async function PATCH(request: NextRequest) {
       from_address?: string
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const updates: Record<string, string | number | boolean | null> = {
       updated_at: new Date().toISOString(),
@@ -104,8 +100,9 @@ export async function PATCH(request: NextRequest) {
     if (port !== undefined) updates.port = typeof port === 'number' && port > 0 ? port : 465
     if (secure !== undefined) updates.secure = !!secure
     if (user !== undefined) updates.user = typeof user === 'string' ? user.trim() || null : null
-    if (pass !== undefined) updates.pass = typeof pass === 'string' ? (pass.trim() || null) : null
-    if (from_address !== undefined) updates.from_address = typeof from_address === 'string' ? from_address.trim() || null : null
+    if (pass !== undefined) updates.pass = typeof pass === 'string' ? pass.trim() || null : null
+    if (from_address !== undefined)
+      updates.from_address = typeof from_address === 'string' ? from_address.trim() || null : null
 
     const { data: existing } = await admin
       .from('configuracion_smtp')
@@ -114,17 +111,15 @@ export async function PATCH(request: NextRequest) {
       .maybeSingle()
 
     if (!existing) {
-      const { error: insertErr } = await admin
-        .from('configuracion_smtp')
-        .insert({
-          key: 'default',
-          host: updates.host ?? null,
-          port: updates.port ?? 465,
-          secure: updates.secure ?? true,
-          user: updates.user ?? null,
-          pass: updates.pass ?? null,
-          from_address: updates.from_address ?? null,
-        })
+      const { error: insertErr } = await admin.from('configuracion_smtp').insert({
+        key: 'default',
+        host: updates.host ?? null,
+        port: updates.port ?? 465,
+        secure: updates.secure ?? true,
+        user: updates.user ?? null,
+        pass: updates.pass ?? null,
+        from_address: updates.from_address ?? null,
+      })
       if (insertErr) {
         console.error('super-admin configuracion-smtp INSERT:', insertErr)
         return NextResponse.json({ error: insertErr.message }, { status: 500 })

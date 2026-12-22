@@ -6,9 +6,9 @@ import { flushSync } from 'react-dom'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { 
-  ArrowLeft, 
-  Plus, 
+import {
+  ArrowLeft,
+  Plus,
   Trash2,
   Pencil,
   Search,
@@ -60,15 +60,12 @@ interface Asamblea {
   registro_poderes_publico?: boolean
 }
 
-const QRCodeSVG = dynamic(
-  () => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-[120px] w-[120px] bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg mx-auto" />
-    ),
-  }
-)
+const QRCodeSVG = dynamic(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[120px] w-[120px] bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg mx-auto" />
+  ),
+})
 
 interface Unidad {
   id: string
@@ -123,7 +120,7 @@ function ChecklistPoderLey675() {
     'Descripción clara de los actos autorizados (votar en la asamblea, temas específicos)',
     'Identificación explícita de quién otorga y quién recibe el poder',
     'Firma del propietario y fecha',
-    'Referencia a la asamblea o conjunto (según reglamento)'
+    'Referencia a la asamblea o conjunto (según reglamento)',
   ]
   return (
     <div className="mb-4 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10">
@@ -147,7 +144,8 @@ function ChecklistPoderLey675() {
             </li>
           ))}
           <p className="text-xs text-amber-700/80 dark:text-amber-200/80 pt-1">
-            Revise el documento antes de subirlo. Esta lista es orientativa; consulte a un abogado si tiene dudas.
+            Revise el documento antes de subirlo. Esta lista es orientativa; consulte a un abogado si tiene
+            dudas.
           </p>
         </ul>
       )}
@@ -186,7 +184,10 @@ export default function PoderesPage() {
   const [poderes, setPoderes] = useState<Poder[]>([])
   const [unidades, setUnidades] = useState<Unidad[]>([])
   const [resumen, setResumen] = useState<ResumenPoderes | null>(null)
-  const [config, setConfig] = useState<ConfigPoderes>({ max_poderes_por_apoderado: 3, requiere_documento: false })
+  const [config, setConfig] = useState<ConfigPoderes>({
+    max_poderes_por_apoderado: 3,
+    requiere_documento: false,
+  })
   const [loading, setLoading] = useState(true)
   const [successMessage, setSuccessMessage] = useState('')
   const [guardandoRegistroPublico, setGuardandoRegistroPublico] = useState(false)
@@ -247,9 +248,13 @@ export default function PoderesPage() {
       .single()
       .then(({ data }) => {
         if (cancelled || !data) return
-        setSelectedOtorgante((prev) => (prev ? { ...prev, ...data, coeficiente: Number(data.coeficiente) || 0 } : null))
+        setSelectedOtorgante((prev) =>
+          prev ? { ...prev, ...data, coeficiente: Number(data.coeficiente) || 0 } : null
+        )
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [selectedOtorgante?.id])
 
   useEffect(() => {
@@ -266,7 +271,9 @@ export default function PoderesPage() {
         setEmailReceptor(u.email_propietario ?? u.email ?? '')
         setNombreReceptor(u.nombre_propietario ?? '')
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [selectedReceptor?.id])
 
   const resetPoderForm = () => {
@@ -294,7 +301,9 @@ export default function PoderesPage() {
   const abrirRegistrarOtroPoderDesdeEdicion = () => {
     if (poderModal.type !== 'edit') return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     const p = poderModal.poder
@@ -323,7 +332,9 @@ export default function PoderesPage() {
 
   const openCreatePoderModal = () => {
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     resetPoderForm()
@@ -356,7 +367,9 @@ export default function PoderesPage() {
 
   const loadData = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -372,7 +385,9 @@ export default function PoderesPage() {
       // Cargar asamblea (incl. is_demo para filtrar unidades en no-sandbox)
       const { data: asambleaData, error: asambleaError } = await supabase
         .from('asambleas')
-        .select('id, nombre, fecha, estado, organization_id, is_demo, sandbox_usar_unidades_reales, codigo_acceso, registro_poderes_publico')
+        .select(
+          'id, nombre, fecha, estado, organization_id, is_demo, sandbox_usar_unidades_reales, codigo_acceso, registro_poderes_publico'
+        )
         .eq('id', params.id)
         .eq('organization_id', selectedConjuntoId)
         .single()
@@ -381,7 +396,8 @@ export default function PoderesPage() {
       setAsamblea(asambleaData)
 
       // Cargar unidades del conjunto: en asambleas no sandbox solo unidades reales; en sandbox según sandbox_usar_unidades_reales
-      const soloUnidadesDemo = (asambleaData as { is_demo?: boolean })?.is_demo === true &&
+      const soloUnidadesDemo =
+        (asambleaData as { is_demo?: boolean })?.is_demo === true &&
         !((asambleaData as { sandbox_usar_unidades_reales?: boolean })?.sandbox_usar_unidades_reales === true)
       let queryUnidades = supabase
         .from('unidades')
@@ -389,7 +405,9 @@ export default function PoderesPage() {
         .eq('organization_id', selectedConjuntoId)
         .order('torre', { ascending: true })
         .order('numero', { ascending: true })
-      queryUnidades = soloUnidadesDemo ? queryUnidades.eq('is_demo', true) : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
+      queryUnidades = soloUnidadesDemo
+        ? queryUnidades.eq('is_demo', true)
+        : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
       const { data: unidadesData, error: unidadesError } = await queryUnidades
 
       if (unidadesError) throw unidadesError
@@ -438,7 +456,7 @@ export default function PoderesPage() {
   const loadResumen = async () => {
     try {
       const { data, error } = await supabase.rpc('resumen_poderes_asamblea', {
-        p_asamblea_id: params.id
+        p_asamblea_id: params.id,
       })
 
       if (!error && data && data.length > 0) {
@@ -452,14 +470,14 @@ export default function PoderesPage() {
           .eq('estado', 'activo')
 
         const totalPoderes = poderesData?.length || 0
-        const coeficienteDelegado = poderesData?.reduce((sum: number, p: any) => 
-          sum + (p.unidades?.coeficiente || 0), 0) || 0
+        const coeficienteDelegado =
+          poderesData?.reduce((sum: number, p: any) => sum + (p.unidades?.coeficiente || 0), 0) || 0
 
         setResumen({
           total_poderes_activos: totalPoderes,
           total_unidades_delegadas: totalPoderes,
           coeficiente_total_delegado: coeficienteDelegado,
-          porcentaje_coeficiente: 0 // Calcular después
+          porcentaje_coeficiente: 0, // Calcular después
         })
       }
     } catch (error: any) {
@@ -471,7 +489,9 @@ export default function PoderesPage() {
     if (!selectedOtorgante) return null
     if (!apoderadoEsTercero && !selectedReceptor) return null
     if (!emailReceptor.trim() || !nombreReceptor.trim()) return null
-    const emailOtorgante = emailContactoUnidad(selectedOtorgante as { email_propietario?: string; email?: string })
+    const emailOtorgante = emailContactoUnidad(
+      selectedOtorgante as { email_propietario?: string; email?: string }
+    )
     return {
       id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `tmp-${Date.now()}`,
       unidad_otorgante_id: selectedOtorgante.id,
@@ -493,12 +513,16 @@ export default function PoderesPage() {
   const agregarPoderALaCola = async () => {
     if (poderModal.type !== 'create') return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     const item = buildColaItemFromForm()
     if (!item) {
-      toast.error('Completa unidad otorgante, apoderado, correo/identificación y nombre para añadir a la cola.')
+      toast.error(
+        'Completa unidad otorgante, apoderado, correo/identificación y nombre para añadir a la cola.'
+      )
       return
     }
     if (archivoPoder && !esDocumentoPoderValido(archivoPoder)) {
@@ -544,7 +568,9 @@ export default function PoderesPage() {
   const handleCreatePoder = async () => {
     if (poderModal.type !== 'create') return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
 
@@ -618,7 +644,9 @@ export default function PoderesPage() {
   const handleUpdatePoder = async () => {
     if (poderModal.type !== 'edit') return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     const poderExistente = poderModal.poder
@@ -673,7 +701,9 @@ export default function PoderesPage() {
       }
     }
 
-    const emailOtorgante = emailContactoUnidad(selectedOtorgante as { email_propietario?: string; email?: string })
+    const emailOtorgante = emailContactoUnidad(
+      selectedOtorgante as { email_propietario?: string; email?: string }
+    )
 
     setSavingPoder(true)
     try {
@@ -712,7 +742,9 @@ export default function PoderesPage() {
 
   const handleRevocarPoder = async (poderId: string) => {
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     if (!confirm('¿Estás seguro de revocar este poder? Esta acción no se puede deshacer.')) {
@@ -725,7 +757,9 @@ export default function PoderesPage() {
   const confirmarRevocarPoder = async () => {
     if (!revocandoPoderId) return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       setRevocandoPoderId(null)
       return
     }
@@ -741,7 +775,9 @@ export default function PoderesPage() {
   const handleReemplazarDocumento = async () => {
     if (!reemplazandoPoderId || !archivoReemplazo) return
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     if (!esDocumentoPoderValido(archivoReemplazo)) {
@@ -779,7 +815,7 @@ export default function PoderesPage() {
         .from('poderes')
         .update({
           estado: 'revocado',
-          revocado_at: new Date().toISOString()
+          revocado_at: new Date().toISOString(),
         })
         .eq('id', poderId)
 
@@ -798,7 +834,9 @@ export default function PoderesPage() {
 
   const handleActivarPoderPendiente = async (poderId: string) => {
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     if (!asamblea?.organization_id) return
@@ -869,12 +907,14 @@ export default function PoderesPage() {
     if (matchesTorreUnidadSearch(u.torre, u.numero, search)) return true
     const term = search.toLowerCase().trim()
     const nom = String(u.nombre_propietario ?? '').toLowerCase()
-    const em = String((u as { email_propietario?: string }).email_propietario ?? (u as { email?: string }).email ?? '').toLowerCase()
+    const em = String(
+      (u as { email_propietario?: string }).email_propietario ?? (u as { email?: string }).email ?? ''
+    ).toLowerCase()
     return nom.includes(term) || em.includes(term)
   }
 
-  const filteredOtorgantes = unidades.filter(u => matchUnidad(u, searchOtorgante))
-  const filteredReceptores = unidades.filter(u => matchUnidad(u, searchReceptor))
+  const filteredOtorgantes = unidades.filter((u) => matchUnidad(u, searchOtorgante))
+  const filteredReceptores = unidades.filter((u) => matchUnidad(u, searchReceptor))
 
   const filteredPoderes = poderes.filter((p) => {
     if (filtroEstadoPoder === 'activos' && p.estado !== 'activo') return false
@@ -883,19 +923,20 @@ export default function PoderesPage() {
     if (!searchTerm.trim()) return true
     const term = searchTerm.toLowerCase().trim()
     if (matchesTorreUnidadSearch(p.unidad_otorgante_torre, p.unidad_otorgante_numero, searchTerm)) return true
-    if (
-      matchesTorreUnidadSearch(
-        p.unidad_receptor_torre,
-        p.unidad_receptor_numero,
-        searchTerm
-      )
-    )
-      return true
+    if (matchesTorreUnidadSearch(p.unidad_receptor_torre, p.unidad_receptor_numero, searchTerm)) return true
     return (
-      String(p.nombre_otorgante ?? '').toLowerCase().includes(term) ||
-      String(p.email_otorgante ?? '').toLowerCase().includes(term) ||
-      String(p.nombre_receptor ?? '').toLowerCase().includes(term) ||
-      String(p.email_receptor ?? '').toLowerCase().includes(term)
+      String(p.nombre_otorgante ?? '')
+        .toLowerCase()
+        .includes(term) ||
+      String(p.email_otorgante ?? '')
+        .toLowerCase()
+        .includes(term) ||
+      String(p.nombre_receptor ?? '')
+        .toLowerCase()
+        .includes(term) ||
+      String(p.email_receptor ?? '')
+        .toLowerCase()
+        .includes(term)
     )
   })
 
@@ -910,13 +951,18 @@ export default function PoderesPage() {
 
   const getSortIcon = (key: PoderSortKey) => {
     if (sortKey !== key) return <span className="text-[10px] opacity-70">↕</span>
-    return sortDirection === 'asc'
-      ? <ChevronUp className="w-3.5 h-3.5" />
-      : <ChevronDown className="w-3.5 h-3.5" />
+    return sortDirection === 'asc' ? (
+      <ChevronUp className="w-3.5 h-3.5" />
+    ) : (
+      <ChevronDown className="w-3.5 h-3.5" />
+    )
   }
 
   const sortedPoderes = useMemo(() => {
-    const normalizar = (v: unknown) => String(v ?? '').toLowerCase().trim()
+    const normalizar = (v: unknown) =>
+      String(v ?? '')
+        .toLowerCase()
+        .trim()
     const estadoOrden: Record<string, number> = {
       pendiente_verificacion: 1,
       activo: 2,
@@ -965,7 +1011,9 @@ export default function PoderesPage() {
   const toggleRegistroPoderesPublico = async (checked: boolean) => {
     if (!asamblea) return
     if (asamblea.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     setGuardandoRegistroPublico(true)
@@ -1000,7 +1048,9 @@ export default function PoderesPage() {
 
   const enviarCorreoRegistroPoderes = async () => {
     if (asamblea?.estado === 'finalizada') {
-      toast.error('La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.')
+      toast.error(
+        'La asamblea está finalizada. Reabre la asamblea desde el panel principal para gestionar poderes.'
+      )
       return
     }
     setEnviandoCorreoRegistro(true)
@@ -1060,9 +1110,7 @@ export default function PoderesPage() {
                   <Users className="w-6 h-6 mr-2 text-indigo-600 dark:text-indigo-400" />
                   Gestión de Poderes
                 </h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  {asamblea.nombre}
-                </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{asamblea.nombre}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -1118,9 +1166,12 @@ export default function PoderesPage() {
         {asamblea?.estado === 'finalizada' && (
           <Alert className="mb-6 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800">
             <Lock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-            <AlertTitle className="text-amber-950 dark:text-amber-100">Asamblea finalizada — gestión de poderes cerrada</AlertTitle>
+            <AlertTitle className="text-amber-950 dark:text-amber-100">
+              Asamblea finalizada — gestión de poderes cerrada
+            </AlertTitle>
             <AlertDescription className="text-amber-900/90 dark:text-amber-100/90">
-              Solo puedes <strong>consultar</strong> el listado y documentos. Para registrar, importar o cambiar poderes,{' '}
+              Solo puedes <strong>consultar</strong> el listado y documentos. Para registrar, importar o
+              cambiar poderes,{' '}
               <Link href={`/dashboard/asambleas/${params.id}`} className="underline font-medium">
                 reabre la asamblea
               </Link>{' '}
@@ -1142,133 +1193,135 @@ export default function PoderesPage() {
 
         {/* Enlace público: registro de poderes sin abrir votación (colapsable) */}
         <div className="mb-6 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 p-4 sm:p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setMostrarBloqueEnlaceQr((v) => !v)}
-                className="flex items-center gap-2 text-left min-w-0 flex-1 rounded-lg -m-1 p-1 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
-                aria-expanded={mostrarBloqueEnlaceQr}
-                aria-label="Mostrar u ocultar enlace y QR de registro de poderes"
-              >
-                <FileText className="w-4 h-4 shrink-0 text-amber-900 dark:text-amber-100" />
-                <span className="text-sm font-bold text-amber-900 dark:text-amber-100">
-                  Enlace y QR de registro de poderes
-                </span>
-                {mostrarBloqueEnlaceQr ? (
-                  <ChevronUp className="w-4 h-4 shrink-0 text-amber-800 dark:text-amber-200" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 shrink-0 text-amber-800 dark:text-amber-200" />
-                )}
-              </button>
-              <label
-                className={`flex items-center gap-2 shrink-0 select-none ${
-                  gestionHabilitada && !guardandoRegistroPublico ? 'cursor-pointer' : 'cursor-not-allowed opacity-80'
-                }`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <input
-                  type="checkbox"
-                  checked={!!asamblea.registro_poderes_publico}
-                  disabled={!gestionHabilitada || guardandoRegistroPublico}
-                  onChange={(e) => void toggleRegistroPoderesPublico(e.target.checked)}
-                  className="rounded-sm border-amber-400 text-amber-700 focus:ring-amber-600"
-                />
-                <span className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                  {guardandoRegistroPublico ? 'Guardando…' : 'Destacar / envío masivo'}
-                </span>
-              </label>
-            </div>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setMostrarBloqueEnlaceQr((v) => !v)}
+              className="flex items-center gap-2 text-left min-w-0 flex-1 rounded-lg -m-1 p-1 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
+              aria-expanded={mostrarBloqueEnlaceQr}
+              aria-label="Mostrar u ocultar enlace y QR de registro de poderes"
+            >
+              <FileText className="w-4 h-4 shrink-0 text-amber-900 dark:text-amber-100" />
+              <span className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                Enlace y QR de registro de poderes
+              </span>
+              {mostrarBloqueEnlaceQr ? (
+                <ChevronUp className="w-4 h-4 shrink-0 text-amber-800 dark:text-amber-200" />
+              ) : (
+                <ChevronDown className="w-4 h-4 shrink-0 text-amber-800 dark:text-amber-200" />
+              )}
+            </button>
+            <label
+              className={`flex items-center gap-2 shrink-0 select-none ${
+                gestionHabilitada && !guardandoRegistroPublico
+                  ? 'cursor-pointer'
+                  : 'cursor-not-allowed opacity-80'
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <input
+                type="checkbox"
+                checked={!!asamblea.registro_poderes_publico}
+                disabled={!gestionHabilitada || guardandoRegistroPublico}
+                onChange={(e) => void toggleRegistroPoderesPublico(e.target.checked)}
+                className="rounded-sm border-amber-400 text-amber-700 focus:ring-amber-600"
+              />
+              <span className="text-sm font-medium text-amber-900 dark:text-amber-100">
+                {guardandoRegistroPublico ? 'Guardando…' : 'Destacar / envío masivo'}
+              </span>
+            </label>
+          </div>
 
-            {mostrarBloqueEnlaceQr && (
-              <>
-                <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-3 mb-3 max-w-2xl">
-                  Quien tenga el enlace o el código puede declarar poderes (pendiente de aprobación), sin iniciar sesión.
-                  El código en la URL es único por asamblea: no depende de tener la votación pública abierta.
-                  Requiere aceptación LOPD igual que en la votación en línea. El interruptor solo marca si quieres destacar
-                  este bloque y usar el envío masivo por correo.
+          {mostrarBloqueEnlaceQr && (
+            <>
+              <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-3 mb-3 max-w-2xl">
+                Quien tenga el enlace o el código puede declarar poderes (pendiente de aprobación), sin
+                iniciar sesión. El código en la URL es único por asamblea: no depende de tener la votación
+                pública abierta. Requiere aceptación LOPD igual que en la votación en línea. El interruptor
+                solo marca si quieres destacar este bloque y usar el envío masivo por correo.
+              </p>
+
+              {!asamblea.codigo_acceso?.trim() ? (
+                <p className="text-xs text-amber-800 dark:text-amber-200">
+                  Primero debe existir un código de acceso en la asamblea. Ve a{' '}
+                  <Link href={`/dashboard/asambleas/${params.id}/acceso`} className="underline font-medium">
+                    Acceso y QR
+                  </Link>{' '}
+                  para generarlo o activar la votación pública.
                 </p>
-
-                {!asamblea.codigo_acceso?.trim() ? (
-                  <p className="text-xs text-amber-800 dark:text-amber-200">
-                    Primero debe existir un código de acceso en la asamblea. Ve a{' '}
-                    <Link href={`/dashboard/asambleas/${params.id}/acceso`} className="underline font-medium">
-                      Acceso y QR
-                    </Link>{' '}
-                    para generarlo o activar la votación pública.
-                  </p>
-                ) : (
-                  <div className="flex flex-col lg:flex-row gap-4 items-start">
-                    <div className="flex-1 min-w-0 space-y-2 w-full">
-                      <Label className="text-xs text-amber-900 dark:text-amber-100">Enlace</Label>
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Input
-                          readOnly
-                          value={urlRegistroPoderPublico}
-                          className="text-xs font-mono bg-white dark:bg-gray-900"
-                        />
-                        <div className="flex flex-wrap gap-2 shrink-0">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => void copiarEnlaceRegistroPoder()}
-                            disabled={!urlRegistroPoderPublico}
-                            className="border-amber-300 dark:border-amber-700"
+              ) : (
+                <div className="flex flex-col lg:flex-row gap-4 items-start">
+                  <div className="flex-1 min-w-0 space-y-2 w-full">
+                    <Label className="text-xs text-amber-900 dark:text-amber-100">Enlace</Label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input
+                        readOnly
+                        value={urlRegistroPoderPublico}
+                        className="text-xs font-mono bg-white dark:bg-gray-900"
+                      />
+                      <div className="flex flex-wrap gap-2 shrink-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void copiarEnlaceRegistroPoder()}
+                          disabled={!urlRegistroPoderPublico}
+                          className="border-amber-300 dark:border-amber-700"
+                        >
+                          <Copy className="w-4 h-4 mr-1.5" />
+                          Copiar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void enviarCorreoRegistroPoderes()}
+                          disabled={!gestionHabilitada || enviandoCorreoRegistro}
+                          className="border-amber-300 dark:border-amber-700"
+                        >
+                          <Mail className="w-4 h-4 mr-1.5" />
+                          {enviandoCorreoRegistro ? 'Enviando…' : 'Correo a censo'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          asChild
+                          className="border-amber-300 dark:border-amber-700"
+                        >
+                          <a
+                            href={
+                              urlRegistroPoderPublico
+                                ? `https://wa.me/?text=${encodeURIComponent(
+                                    `Registro de poderes — ${asamblea.nombre}\n${urlRegistroPoderPublico}`
+                                  )}`
+                                : '#'
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={!urlRegistroPoderPublico ? 'pointer-events-none opacity-50' : ''}
                           >
-                            <Copy className="w-4 h-4 mr-1.5" />
-                            Copiar
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => void enviarCorreoRegistroPoderes()}
-                            disabled={!gestionHabilitada || enviandoCorreoRegistro}
-                            className="border-amber-300 dark:border-amber-700"
-                          >
-                            <Mail className="w-4 h-4 mr-1.5" />
-                            {enviandoCorreoRegistro ? 'Enviando…' : 'Correo a censo'}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            asChild
-                            className="border-amber-300 dark:border-amber-700"
-                          >
-                            <a
-                              href={
-                                urlRegistroPoderPublico
-                                  ? `https://wa.me/?text=${encodeURIComponent(
-                                      `Registro de poderes — ${asamblea.nombre}\n${urlRegistroPoderPublico}`
-                                    )}`
-                                  : '#'
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={!urlRegistroPoderPublico ? 'pointer-events-none opacity-50' : ''}
-                            >
-                              WhatsApp
-                            </a>
-                          </Button>
-                        </div>
+                            WhatsApp
+                          </a>
+                        </Button>
                       </div>
                     </div>
-                    {urlRegistroPoderPublico && (
-                      <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-white/80 dark:bg-gray-900/50 border border-amber-200/80 dark:border-amber-800/80 mx-auto lg:mx-0">
-                        <span className="text-xs font-medium text-amber-900 dark:text-amber-100 flex items-center gap-1">
-                          <QrCode className="w-3.5 h-3.5" /> QR
-                        </span>
-                        <div className="p-2 bg-white rounded-lg">
-                          <QRCodeSVG value={urlRegistroPoderPublico} size={120} level="M" includeMargin />
-                        </div>
-                      </div>
-                    )}
                   </div>
-                )}
-              </>
-            )}
-          </div>
+                  {urlRegistroPoderPublico && (
+                    <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-white/80 dark:bg-gray-900/50 border border-amber-200/80 dark:border-amber-800/80 mx-auto lg:mx-0">
+                      <span className="text-xs font-medium text-amber-900 dark:text-amber-100 flex items-center gap-1">
+                        <QrCode className="w-3.5 h-3.5" /> QR
+                      </span>
+                      <div className="p-2 bg-white rounded-lg">
+                        <QRCodeSVG value={urlRegistroPoderPublico} size={120} level="M" includeMargin />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
 
         {/* Resumen de Poderes (colapsable) */}
         {resumen && (
@@ -1335,23 +1388,30 @@ export default function PoderesPage() {
                 ℹ️ Sobre los Poderes en Asambleas
               </AlertTitle>
             </div>
-            {mostrarInfoPoderes
-              ? <ChevronUp className="h-4 w-4 text-blue-700 dark:text-blue-300" />
-              : <ChevronDown className="h-4 w-4 text-blue-700 dark:text-blue-300" />}
+            {mostrarInfoPoderes ? (
+              <ChevronUp className="h-4 w-4 text-blue-700 dark:text-blue-300" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-blue-700 dark:text-blue-300" />
+            )}
           </button>
           {mostrarInfoPoderes && (
             <AlertDescription className="text-blue-800 dark:text-blue-200 text-sm mt-3">
-              • Cada <strong>unidad que delega</strong> (apartamento que otorga el poder) solo puede tener <strong>un poder activo</strong> a la vez en esta asamblea; para cambiar de apoderado, <strong>revoca o edita</strong> el existente
+              • Cada <strong>unidad que delega</strong> (apartamento que otorga el poder) solo puede tener{' '}
+              <strong>un poder activo</strong> a la vez en esta asamblea; para cambiar de apoderado,{' '}
+              <strong>revoca o edita</strong> el existente
+              <br />• El <strong>mismo apoderado</strong> (persona o unidad receptora){' '}
+              <strong>sí puede recibir varios poderes</strong> si vienen de{' '}
+              <strong>apartamentos distintos</strong>, hasta el límite configurado
+              <br />• Límite actual: máximo <strong>{config.max_poderes_por_apoderado} poderes</strong> por
+              apoderado (configurable en Configuración → Poderes)
               <br />
-              • El <strong>mismo apoderado</strong> (persona o unidad receptora) <strong>sí puede recibir varios poderes</strong> si vienen de <strong>apartamentos distintos</strong>, hasta el límite configurado
-              <br />
-              • Límite actual: máximo <strong>{config.max_poderes_por_apoderado} poderes</strong> por apoderado (configurable en Configuración → Poderes)
-              <br />
-              • El voto del apoderado representa la suma de su coeficiente más el de todas las unidades que representa
-              <br />
-              • Los poderes activos se pueden <strong>editar</strong> (corregir apoderado o unidad) o revocar antes de la votación
-              <br />
-              • Los votantes pueden <strong>declarar un poder recibido</strong> desde «Mis datos»; queda <strong>pendiente de verificación</strong> hasta que usted lo active aquí (tras revisar documento o acta física)
+              • El voto del apoderado representa la suma de su coeficiente más el de todas las unidades que
+              representa
+              <br />• Los poderes activos se pueden <strong>editar</strong> (corregir apoderado o unidad) o
+              revocar antes de la votación
+              <br />• Los votantes pueden <strong>declarar un poder recibido</strong> desde «Mis datos»; queda{' '}
+              <strong>pendiente de verificación</strong> hasta que usted lo active aquí (tras revisar
+              documento o acta física)
             </AlertDescription>
           )}
         </Alert>
@@ -1386,9 +1446,7 @@ export default function PoderesPage() {
               <select
                 title="Filtrar por estado del poder"
                 value={filtroEstadoPoder}
-                onChange={(e) =>
-                  setFiltroEstadoPoder(e.target.value as 'activos' | 'pendientes' | 'todos')
-                }
+                onChange={(e) => setFiltroEstadoPoder(e.target.value as 'activos' | 'pendientes' | 'todos')}
                 className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm px-3 py-2"
               >
                 <option value="activos">Solo vigentes</option>
@@ -1398,7 +1456,8 @@ export default function PoderesPage() {
             </div>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Tip: elige “Unidad otorgante” para filtrar por apartamento; “Pendientes de verificar” para activar solicitudes enviadas desde la votación; “Todos” para auditoría.
+            Tip: elige “Unidad otorgante” para filtrar por apartamento; “Pendientes de verificar” para activar
+            solicitudes enviadas desde la votación; “Todos” para auditoría.
           </p>
         </div>
 
@@ -1414,7 +1473,9 @@ export default function PoderesPage() {
             <div className="p-12 text-center">
               <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
               <p className="text-gray-600 dark:text-gray-400">
-                {searchTerm.trim() ? 'No se encontraron poderes con ese criterio' : 'No hay poderes registrados'}
+                {searchTerm.trim()
+                  ? 'No se encontraron poderes con ese criterio'
+                  : 'No hay poderes registrados'}
               </p>
               {!searchTerm.trim() && (
                 <Button
@@ -1429,56 +1490,86 @@ export default function PoderesPage() {
               )}
             </div>
           ) : (
-            <div
-              className="md:max-h-[min(70vh,42rem)] md:overflow-auto md:overscroll-contain border-t border-gray-100 dark:border-gray-700/80"
-            >
+            <div className="md:max-h-[min(70vh,42rem)] md:overflow-auto md:overscroll-contain border-t border-gray-100 dark:border-gray-700/80">
               <table className="tabla-tarjetas w-full md:min-w-[960px]">
                 <thead className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 shadow-xs [&_th]:bg-gray-50 dark:[&_th]:bg-gray-700">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('unidad_otorgante')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('unidad_otorgante')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Unidad Otorgante
                         {getSortIcon('unidad_otorgante')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('propietario')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('propietario')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Propietario
                         {getSortIcon('propietario')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('apoderado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('apoderado')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Apoderado
                         {getSortIcon('apoderado')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('coeficiente')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('coeficiente')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Coeficiente
                         {getSortIcon('coeficiente')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('documento')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('documento')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Documento
                         {getSortIcon('documento')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('registrado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('registrado')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Registrado
                         {getSortIcon('registrado')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('estado')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('estado')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Estado
                         {getSortIcon('estado')}
                       </button>
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      <button type="button" onClick={() => toggleSort('acciones')} className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('acciones')}
+                        className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      >
                         Acciones
                         {getSortIcon('acciones')}
                       </button>
@@ -1514,15 +1605,19 @@ export default function PoderesPage() {
                         )}
                         {poder.unidad_receptor_id && (
                           <div className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                            {(poder.unidad_receptor_torre && String(poder.unidad_receptor_torre).trim()) || 'S/T'} —{' '}
-                            {(poder.unidad_receptor_numero && String(poder.unidad_receptor_numero).trim()) || 'S/N'}
+                            {(poder.unidad_receptor_torre && String(poder.unidad_receptor_torre).trim()) ||
+                              'S/T'}{' '}
+                            —{' '}
+                            {(poder.unidad_receptor_numero && String(poder.unidad_receptor_numero).trim()) ||
+                              'S/N'}
                           </div>
                         )}
                         <div className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
                           {(poder.nombre_receptor && String(poder.nombre_receptor).trim()) || '—'}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400 break-all">
-                          {(poder.email_receptor && String(poder.email_receptor).trim()) || 'Sin identificador registrado'}
+                          {(poder.email_receptor && String(poder.email_receptor).trim()) ||
+                            'Sin identificador registrado'}
                         </div>
                       </td>
                       <td data-etiqueta="Coeficiente" className="px-4 py-4 whitespace-nowrap">
@@ -1548,7 +1643,9 @@ export default function PoderesPage() {
                                     : 'text-amber-800 dark:text-amber-300'
                                 }`}
                               >
-                                {poder.firma_verificada ? 'Identidad confirmada por correo' : 'Confirma la identidad antes de aprobar'}
+                                {poder.firma_verificada
+                                  ? 'Identidad confirmada por correo'
+                                  : 'Confirma la identidad antes de aprobar'}
                               </span>
                             </>
                           ) : poder.archivo_poder ? (
@@ -1592,7 +1689,10 @@ export default function PoderesPage() {
                         </div>
                       </td>
                       <td data-etiqueta="Registrado" className="px-4 py-4 whitespace-nowrap">
-                        <span className="text-xs text-gray-600 dark:text-gray-400" title="Fecha y hora de registro del poder">
+                        <span
+                          className="text-xs text-gray-600 dark:text-gray-400"
+                          title="Fecha y hora de registro del poder"
+                        >
                           {poder.created_at
                             ? new Date(poder.created_at).toLocaleString('es-CO', {
                                 timeZone: 'America/Bogota',
@@ -1624,7 +1724,10 @@ export default function PoderesPage() {
                           </span>
                         )}
                       </td>
-                      <td data-etiqueta="Acciones" className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td
+                        data-etiqueta="Acciones"
+                        className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium"
+                      >
                         {poder.estado === 'activo' && (
                           <div className="flex flex-wrap gap-2 justify-end">
                             {poder.origen !== 'firma_digital' && (
@@ -1711,16 +1814,21 @@ export default function PoderesPage() {
           {poderModal.type === 'edit' && (
             <Alert className="mt-2 border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30">
               <AlertDescription className="text-sm text-indigo-900 dark:text-indigo-100">
-                ¿El mismo apoderado representará otro apartamento? Usa «Registrar otro poder (otra unidad)» abajo: se copian los datos del apoderado; solo elige la unidad que otorga el poder y, si aplica, vuelve a adjuntar el documento.
+                ¿El mismo apoderado representará otro apartamento? Usa «Registrar otro poder (otra unidad)»
+                abajo: se copian los datos del apoderado; solo elige la unidad que otorga el poder y, si
+                aplica, vuelve a adjuntar el documento.
               </AlertDescription>
             </Alert>
           )}
 
           {poderModal.type === 'create' && colaPoderes.length > 0 && (
             <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/30 px-3 py-2 text-sm">
-              <p className="font-medium text-indigo-900 dark:text-indigo-100 mb-1">Pendientes de registrar ({colaPoderes.length})</p>
+              <p className="font-medium text-indigo-900 dark:text-indigo-100 mb-1">
+                Pendientes de registrar ({colaPoderes.length})
+              </p>
               <p className="text-xs text-indigo-700/90 dark:text-indigo-300/90 mb-2">
-                Mismo apoderado: los datos del paso 2 siguen rellenos; solo cambia la unidad que otorga en el paso 1 en cada nueva fila.
+                Mismo apoderado: los datos del paso 2 siguen rellenos; solo cambia la unidad que otorga en el
+                paso 1 en cada nueva fila.
               </p>
               <ul className="max-h-28 overflow-y-auto space-y-1 text-xs text-indigo-800 dark:text-indigo-200">
                 {colaPoderes.map((c) => {
@@ -1728,7 +1836,8 @@ export default function PoderesPage() {
                   return (
                     <li key={c.id} className="flex justify-between gap-2 items-start">
                       <span>
-                        {uo ? `${uo.torre}-${uo.numero}` : 'Unidad'} → {c.nombre_receptor} ({c.email_receptor})
+                        {uo ? `${uo.torre}-${uo.numero}` : 'Unidad'} → {c.nombre_receptor} ({c.email_receptor}
+                        )
                       </span>
                       <button
                         type="button"
@@ -1767,7 +1876,7 @@ export default function PoderesPage() {
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Comienza a escribir para buscar una unidad
                 </p>
-                <Link 
+                <Link
                   href="/dashboard/unidades"
                   target="_blank"
                   className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center"
@@ -1791,43 +1900,41 @@ export default function PoderesPage() {
                         Coeficiente: {selectedOtorgante.coeficiente.toFixed(4)}%
                       </p>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedOtorgante(null)}
-                    >
+                    <Button variant="outline" size="sm" onClick={() => setSelectedOtorgante(null)}>
                       Cambiar
                     </Button>
                   </div>
                 </div>
-              ) : searchOtorgante && (
-                <div className="mt-2 max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg">
-                  {filteredOtorgantes.length === 0 ? (
-                    <p className="p-4 text-sm text-gray-500 dark:text-gray-400 text-center">
-                      No se encontraron unidades
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                      {filteredOtorgantes.slice(0, 10).map((unidad) => (
-                        <button
-                          key={unidad.id}
-                          onClick={() => {
-                            setSelectedOtorgante(unidad)
-                            setSearchOtorgante('')
-                          }}
-                          className="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                        >
-                          <p className="font-medium text-gray-900 dark:text-white">
-                            {unidad.torre} - {unidad.numero}
-                          </p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            {unidad.nombre_propietario} • {unidad.coeficiente.toFixed(4)}%
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              ) : (
+                searchOtorgante && (
+                  <div className="mt-2 max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+                    {filteredOtorgantes.length === 0 ? (
+                      <p className="p-4 text-sm text-gray-500 dark:text-gray-400 text-center">
+                        No se encontraron unidades
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {filteredOtorgantes.slice(0, 10).map((unidad) => (
+                          <button
+                            key={unidad.id}
+                            onClick={() => {
+                              setSelectedOtorgante(unidad)
+                              setSearchOtorgante('')
+                            }}
+                            className="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                          >
+                            <p className="font-medium text-gray-900 dark:text-white">
+                              {unidad.torre} - {unidad.numero}
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {unidad.nombre_propietario} • {unidad.coeficiente.toFixed(4)}%
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
               )}
             </div>
 
@@ -1865,7 +1972,9 @@ export default function PoderesPage() {
                     }}
                     className="rounded-full border-gray-300 text-indigo-600 focus:ring-indigo-500"
                   />
-                  <span className="text-sm text-gray-700 dark:text-gray-300">Tercero (no es propietario de una unidad)</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300">
+                    Tercero (no es propietario de una unidad)
+                  </span>
                 </label>
               </div>
 
@@ -1895,7 +2004,8 @@ export default function PoderesPage() {
                             {(selectedReceptor as { nombre_propietario?: string }).nombre_propietario}
                           </p>
                           <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                            {(selectedReceptor as { email_propietario?: string; email?: string }).email_propietario ?? (selectedReceptor as { email?: string }).email}
+                            {(selectedReceptor as { email_propietario?: string; email?: string })
+                              .email_propietario ?? (selectedReceptor as { email?: string }).email}
                           </p>
                         </div>
                         <Button
@@ -1911,45 +2021,54 @@ export default function PoderesPage() {
                         </Button>
                       </div>
                     </div>
-                  ) : searchReceptor && (
-                    <div className="mt-2 max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg">
-                      {filteredReceptores.length === 0 ? (
-                        <p className="p-4 text-sm text-gray-500 dark:text-gray-400 text-center">
-                          No se encontraron unidades
-                        </p>
-                      ) : (
-                        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                          {filteredReceptores.slice(0, 10).map((unidad) => (
-                            <button
-                              key={unidad.id}
-                              type="button"
-                              onClick={() => {
-                                const u = unidad as { nombre_propietario?: string; email_propietario?: string; email?: string }
-                                setSelectedReceptor(unidad)
-                                setEmailReceptor(u.email_propietario ?? u.email ?? '')
-                                setNombreReceptor(u.nombre_propietario ?? '')
-                                setSearchReceptor('')
-                              }}
-                              className="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                            >
-                              <p className="font-medium text-gray-900 dark:text-white">
-                                {unidad.torre} - {unidad.numero}
-                              </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                {(unidad as { nombre_propietario?: string }).nombre_propietario} • {(unidad as { email_propietario?: string; email?: string }).email_propietario ?? (unidad as { email?: string }).email}
-                              </p>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                  ) : (
+                    searchReceptor && (
+                      <div className="mt-2 max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+                        {filteredReceptores.length === 0 ? (
+                          <p className="p-4 text-sm text-gray-500 dark:text-gray-400 text-center">
+                            No se encontraron unidades
+                          </p>
+                        ) : (
+                          <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                            {filteredReceptores.slice(0, 10).map((unidad) => (
+                              <button
+                                key={unidad.id}
+                                type="button"
+                                onClick={() => {
+                                  const u = unidad as {
+                                    nombre_propietario?: string
+                                    email_propietario?: string
+                                    email?: string
+                                  }
+                                  setSelectedReceptor(unidad)
+                                  setEmailReceptor(u.email_propietario ?? u.email ?? '')
+                                  setNombreReceptor(u.nombre_propietario ?? '')
+                                  setSearchReceptor('')
+                                }}
+                                className="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                              >
+                                <p className="font-medium text-gray-900 dark:text-white">
+                                  {unidad.torre} - {unidad.numero}
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                  {(unidad as { nombre_propietario?: string }).nombre_propietario} •{' '}
+                                  {(unidad as { email_propietario?: string; email?: string })
+                                    .email_propietario ?? (unidad as { email?: string }).email}
+                                </p>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
                   )}
                 </>
               )}
 
               {apoderadoEsTercero && (
                 <p className="text-sm text-amber-700 dark:text-amber-300 mb-2">
-                  Ingresa nombre y correo del apoderado (persona que no es propietaria de una unidad en el conjunto).
+                  Ingresa nombre y correo del apoderado (persona que no es propietaria de una unidad en el
+                  conjunto).
                 </p>
               )}
 
@@ -1970,18 +2089,25 @@ export default function PoderesPage() {
 
                 <div>
                   <Label htmlFor="email-receptor">
-                    {apoderadoEsTercero ? 'Identificador del apoderado' : 'Email del apoderado'} <span className="text-red-500">*</span>
+                    {apoderadoEsTercero ? 'Identificador del apoderado' : 'Email del apoderado'}{' '}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="email-receptor"
                     type="text"
-                    placeholder={apoderadoEsTercero ? 'apoderado@ejemplo.com, 3001234567 o 1234567890' : 'apoderado@ejemplo.com'}
+                    placeholder={
+                      apoderadoEsTercero
+                        ? 'apoderado@ejemplo.com, 3001234567 o 1234567890'
+                        : 'apoderado@ejemplo.com'
+                    }
                     value={emailReceptor}
                     onChange={(e) => setEmailReceptor(e.target.value)}
                     className="mt-2"
                   />
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    {apoderadoEsTercero ? 'Para tercero puedes usar email, teléfono o identificación. Ese dato será el que use para entrar a votar.' : 'Se autollena al elegir la unidad; puedes editarlo si hace falta.'}
+                    {apoderadoEsTercero
+                      ? 'Para tercero puedes usar email, teléfono o identificación. Ese dato será el que use para entrar a votar.'
+                      : 'Se autollena al elegir la unidad; puedes editarlo si hace falta.'}
                   </p>
                 </div>
 
@@ -2009,7 +2135,10 @@ export default function PoderesPage() {
                       accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       onChange={(e) => {
                         const f = e.target.files?.[0]
-                        if (!f) { setArchivoPoder(null); return }
+                        if (!f) {
+                          setArchivoPoder(null)
+                          return
+                        }
                         if (!esDocumentoPoderValido(f)) {
                           toast.error('Archivo debe ser PDF o Word y máximo 2MB')
                           e.target.value = ''
@@ -2020,7 +2149,10 @@ export default function PoderesPage() {
                       className="hidden"
                       id="archivo-poder-input"
                     />
-                    <label htmlFor="archivo-poder-input" className="cursor-pointer flex items-start sm:items-center gap-3">
+                    <label
+                      htmlFor="archivo-poder-input"
+                      className="cursor-pointer flex items-start sm:items-center gap-3"
+                    >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
                         <Upload className="w-5 h-5" aria-hidden />
                       </span>
@@ -2029,7 +2161,10 @@ export default function PoderesPage() {
                           {archivoPoder.name} ({(archivoPoder.size / 1024).toFixed(1)} KB)
                           <button
                             type="button"
-                            onClick={(ev) => { ev.preventDefault(); setArchivoPoder(null); }}
+                            onClick={(ev) => {
+                              ev.preventDefault()
+                              setArchivoPoder(null)
+                            }}
                             className="ml-2 text-red-600 hover:underline"
                           >
                             Quitar
@@ -2128,9 +2263,15 @@ export default function PoderesPage() {
       </Dialog>
 
       {/* Modal: Reemplazar documento */}
-      <Dialog open={!!reemplazandoPoderId} onOpenChange={(open) => {
-        if (!open) { setReemplazandoPoderId(null); setArchivoReemplazo(null) }
-      }}>
+      <Dialog
+        open={!!reemplazandoPoderId}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReemplazandoPoderId(null)
+            setArchivoReemplazo(null)
+          }
+        }}
+      >
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Documento del poder</DialogTitle>
@@ -2146,7 +2287,10 @@ export default function PoderesPage() {
                 accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
-                  if (!f) { setArchivoReemplazo(null); return }
+                  if (!f) {
+                    setArchivoReemplazo(null)
+                    return
+                  }
                   if (!esDocumentoPoderValido(f)) {
                     toast.error('Archivo debe ser PDF o Word y máximo 2MB')
                     e.target.value = ''
@@ -2157,7 +2301,10 @@ export default function PoderesPage() {
                 className="hidden"
                 id="archivo-reemplazo-input"
               />
-              <label htmlFor="archivo-reemplazo-input" className="cursor-pointer flex items-start sm:items-center gap-3">
+              <label
+                htmlFor="archivo-reemplazo-input"
+                className="cursor-pointer flex items-start sm:items-center gap-3"
+              >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
                   <Upload className="w-5 h-5" aria-hidden />
                 </span>
@@ -2166,7 +2313,10 @@ export default function PoderesPage() {
                     {archivoReemplazo.name} ({(archivoReemplazo.size / 1024).toFixed(1)} KB)
                     <button
                       type="button"
-                      onClick={(ev) => { ev.preventDefault(); setArchivoReemplazo(null); }}
+                      onClick={(ev) => {
+                        ev.preventDefault()
+                        setArchivoReemplazo(null)
+                      }}
                       className="ml-2 text-red-600 hover:underline"
                     >
                       Quitar
@@ -2185,7 +2335,14 @@ export default function PoderesPage() {
               </label>
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => { setReemplazandoPoderId(null); setArchivoReemplazo(null) }} disabled={reemplazando}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setReemplazandoPoderId(null)
+                  setArchivoReemplazo(null)
+                }}
+                disabled={reemplazando}
+              >
                 Cancelar
               </Button>
               <Button
@@ -2215,7 +2372,8 @@ export default function PoderesPage() {
           <DialogHeader>
             <DialogTitle>¿Revocar este poder?</DialogTitle>
             <DialogDescription>
-              Esta acción no se puede deshacer. El apoderado dejará de poder votar por la unidad que le otorgó el poder.
+              Esta acción no se puede deshacer. El apoderado dejará de poder votar por la unidad que le otorgó
+              el poder.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2 pt-4">

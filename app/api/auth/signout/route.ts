@@ -15,9 +15,6 @@ export async function POST() {
     return NextResponse.json({ success: true })
   } catch (e) {
     logRouteError('api/auth/signout', e)
-    return NextResponse.json(
-      { error: publicErrorMessage(e, 'No se pudo cerrar la sesión') },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: publicErrorMessage(e, 'No se pudo cerrar la sesión') }, { status: 500 })
   }
 }

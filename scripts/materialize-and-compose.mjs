@@ -13,12 +13,7 @@ import { readFile, writeFile, mkdir, readdir, access } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
-import {
-  parseMcpDdl,
-  normalizeSql,
-  fixIndexSemicolons,
-  fixDoubleSemicolons,
-} from './lib/mcp-parse.mjs'
+import { parseMcpDdl, normalizeSql, fixIndexSemicolons, fixDoubleSemicolons } from './lib/mcp-parse.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
@@ -32,7 +27,7 @@ const AGENT_TOOLS = path.join(
   '.cursor',
   'projects',
   'c-Users-Alvaro-Contreras-asambleas-app',
-  'agent-tools',
+  'agent-tools'
 )
 
 const ENUMS_SQL = `-- Custom ENUM types
@@ -178,9 +173,7 @@ async function main() {
 
   const snapshotOk = await fileExists(path.join(SNAPSHOT_DIR, 'tables.mcp.json'))
   if (!snapshotOk) {
-    console.error(
-      'Sin SUPABASE_ACCESS_TOKEN ni snapshots en supabase/schema/.export-chunks/snapshot/',
-    )
+    console.error('Sin SUPABASE_ACCESS_TOKEN ni snapshots en supabase/schema/.export-chunks/snapshot/')
     console.error('Guarda respuestas MCP con scripts/save-mcp-snapshot.mjs o usa export-schema-backup.mjs')
     process.exit(1)
   }

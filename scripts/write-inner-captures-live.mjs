@@ -9,7 +9,16 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const CAP = path.join(__dirname, '..', 'supabase', 'schema', '.export-chunks', 'snapshot', 'bootstrap', 'captures')
+const CAP = path.join(
+  __dirname,
+  '..',
+  'supabase',
+  'schema',
+  '.export-chunks',
+  'snapshot',
+  'bootstrap',
+  'captures'
+)
 
 // inner JSON [{"ddl":"..."}] comprimido — se rellena en runtime vía fetch-inner-captures o MCP
 const PLACEHOLDER = true

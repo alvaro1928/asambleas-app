@@ -21,7 +21,9 @@ export default function SuperAdminWhatsAppPage() {
   useEffect(() => {
     const load = async () => {
       const { supabase } = await import('@/lib/supabase')
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
       if (!session?.user?.email) {
         router.replace('/login?redirect=/super-admin/whatsapp')
         return
@@ -54,7 +56,12 @@ export default function SuperAdminWhatsAppPage() {
           access_token: accessToken.trim() || null,
           phone_number_id: phoneNumberId.trim() || null,
           template_name: templateName.trim() || null,
-          tokens_por_mensaje_whatsapp: typeof tokensPorMensaje === 'number' ? tokensPorMensaje : (tokensPorMensaje !== '' ? parseInt(String(tokensPorMensaje), 10) : 1),
+          tokens_por_mensaje_whatsapp:
+            typeof tokensPorMensaje === 'number'
+              ? tokensPorMensaje
+              : tokensPorMensaje !== ''
+                ? parseInt(String(tokensPorMensaje), 10)
+                : 1,
           habilitado,
         }),
       })
@@ -88,13 +95,18 @@ export default function SuperAdminWhatsAppPage() {
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/super-admin" className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+            <Link
+              href="/super-admin"
+              className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            >
               <ArrowLeft className="w-6 h-6" />
             </Link>
             <MessageCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             <div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">WhatsApp (Meta API)</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Token, Phone Number ID, plantilla y tokens (créditos) por mensaje</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Token, Phone Number ID, plantilla y tokens (créditos) por mensaje
+              </p>
             </div>
           </div>
         </div>
@@ -105,14 +117,19 @@ export default function SuperAdminWhatsAppPage() {
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between rounded-2xl border border-gray-200 dark:border-gray-600 p-4 bg-gray-50 dark:bg-gray-800/50">
               <div>
-                <label className="text-sm font-medium text-gray-900 dark:text-white">Envío masivo por WhatsApp</label>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Activa o desactiva el envío masivo para todos los usuarios (ej. mientras la plantilla está en verificación en Meta)</p>
+                <label className="text-sm font-medium text-gray-900 dark:text-white">
+                  Envío masivo por WhatsApp
+                </label>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  Activa o desactiva el envío masivo para todos los usuarios (ej. mientras la plantilla está
+                  en verificación en Meta)
+                </p>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={habilitado}
-                onClick={() => setHabilitado(v => !v)}
+                onClick={() => setHabilitado((v) => !v)}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${habilitado ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}`}
               >
                 <span
@@ -121,7 +138,9 @@ export default function SuperAdminWhatsAppPage() {
               </button>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Token de acceso (Meta)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Token de acceso (Meta)
+              </label>
               <input
                 type="password"
                 value={accessToken}
@@ -129,10 +148,14 @@ export default function SuperAdminWhatsAppPage() {
                 placeholder="EAAM..."
                 className="w-full rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white font-mono text-sm"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Token de la app de Meta for Developers. No se muestra en la interfaz tras guardar.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Token de la app de Meta for Developers. No se muestra en la interfaz tras guardar.
+              </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone Number ID</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Phone Number ID
+              </label>
               <input
                 type="text"
                 value={phoneNumberId}
@@ -140,10 +163,14 @@ export default function SuperAdminWhatsAppPage() {
                 placeholder="Ej. 123456789012345"
                 className="w-full max-w-md rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">ID del número de WhatsApp Business en Meta.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                ID del número de WhatsApp Business en Meta.
+              </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre de la plantilla</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Nombre de la plantilla
+              </label>
               <input
                 type="text"
                 value={templateName}
@@ -151,11 +178,16 @@ export default function SuperAdminWhatsAppPage() {
                 placeholder="Ej. notificacion_votacion"
                 className="w-full max-w-md rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Nombre exacto de la plantilla aprobada por Meta. Variables: {'{{1}}'} nombre, {'{{2}}'} conjunto, {'{{3}}'} título asamblea, {'{{4}}'} fecha, {'{{5}}'} o botón = link.</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Nombre exacto de la plantilla aprobada por Meta. Variables: {'{{1}}'} nombre, {'{{2}}'}{' '}
+                conjunto, {'{{3}}'} título asamblea, {'{{4}}'} fecha, {'{{5}}'} o botón = link.
+              </p>
             </div>
 
             <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tokens (créditos) por mensaje WhatsApp</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Tokens (créditos) por mensaje WhatsApp
+              </label>
               <input
                 type="number"
                 min={1}
@@ -168,7 +200,11 @@ export default function SuperAdminWhatsAppPage() {
                 className="w-24 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 max-w-xl">
-                <strong>Meta cobra por mensaje tipo marketing</strong> aproximadamente USD 0,025 – 0,14 según el país (Colombia suele estar en el rango bajo). Cada envío masivo descuenta (mensajes enviados × este valor) tokens (créditos) del gestor. Fija este número para que <strong>(tokens (créditos) por mensaje × precio por token (crédito) en COP)</strong> sea un poco mayor que el costo en COP de Meta, así no pierdes dinero.
+                <strong>Meta cobra por mensaje tipo marketing</strong> aproximadamente USD 0,025 – 0,14 según
+                el país (Colombia suele estar en el rango bajo). Cada envío masivo descuenta (mensajes
+                enviados × este valor) tokens (créditos) del gestor. Fija este número para que{' '}
+                <strong>(tokens (créditos) por mensaje × precio por token (crédito) en COP)</strong> sea un
+                poco mayor que el costo en COP de Meta, así no pierdes dinero.
               </p>
             </div>
 
@@ -178,7 +214,9 @@ export default function SuperAdminWhatsAppPage() {
                 Guardar configuración WhatsApp
               </Button>
               <Link href="/super-admin">
-                <Button variant="outline" className="rounded-2xl">Volver al Super Admin</Button>
+                <Button variant="outline" className="rounded-2xl">
+                  Volver al Super Admin
+                </Button>
               </Link>
             </div>
           </div>

@@ -11,9 +11,11 @@ const normalizar = (s: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
-const esAFavor = (t: string) => /\ba favor\b/.test(t) || /^(si|apruebo|aprobar|aprobado|de acuerdo|acepto)\b/.test(t)
+const esAFavor = (t: string) =>
+  /\ba favor\b/.test(t) || /^(si|apruebo|aprobar|aprobado|de acuerdo|acepto)\b/.test(t)
 const esNoAprobatoria = (t: string) =>
-  /\ben contra\b|\babst|\ben blanco\b|\bdesacuerdo\b/.test(t) || /^(no|blanco|nulo|ningun[oa]?|rechazo|rechazar|desapruebo)\b/.test(t)
+  /\ben contra\b|\babst|\ben blanco\b|\bdesacuerdo\b/.test(t) ||
+  /^(no|blanco|nulo|ningun[oa]?|rechazo|rechazar|desapruebo)\b/.test(t)
 
 /**
  * Opción cuyo porcentaje se compara con el umbral de aprobación:

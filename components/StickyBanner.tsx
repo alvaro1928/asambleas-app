@@ -10,7 +10,8 @@ export function StickyBanner() {
       role="alert"
       className="sticky top-0 z-20 w-full bg-amber-500/90 dark:bg-amber-600/90 text-amber-950 dark:text-amber-100 px-4 py-2 text-center text-sm font-medium shadow-md print:hidden"
     >
-      Entorno de pruebas: estás viendo una asamblea de demostración. Los resultados aquí mostrados son simulados y no tienen validez legal.
+      Entorno de pruebas: estás viendo una asamblea de demostración. Los resultados aquí mostrados son
+      simulados y no tienen validez legal.
     </div>
   )
 }

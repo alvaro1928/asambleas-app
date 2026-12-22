@@ -10,14 +10,18 @@ export type MatchUnidadSearchOptions = {
 }
 
 function normalizeTorre(raw: string | null | undefined, displaySentinels: boolean): string {
-  const s = String(raw ?? '').trim().toLowerCase()
+  const s = String(raw ?? '')
+    .trim()
+    .toLowerCase()
   if (!displaySentinels) return s
   if (!s || s === 's/t' || s === 's/t —' || s === 's/t -') return ''
   return s
 }
 
 function normalizeNumero(raw: string | number | null | undefined, displaySentinels: boolean): string {
-  const s = String(raw ?? '').trim().toLowerCase()
+  const s = String(raw ?? '')
+    .trim()
+    .toLowerCase()
   if (!displaySentinels) return s
   if (!s || s === 's/n') return ''
   return s

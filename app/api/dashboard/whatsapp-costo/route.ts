@@ -23,11 +23,9 @@ export async function GET() {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data } = await admin
       .from('configuracion_whatsapp')
@@ -35,9 +33,8 @@ export async function GET() {
       .eq('key', 'default')
       .maybeSingle()
 
-    const tokensPorMensaje = data?.tokens_por_mensaje_whatsapp != null
-      ? Math.max(1, Number(data.tokens_por_mensaje_whatsapp))
-      : 1
+    const tokensPorMensaje =
+      data?.tokens_por_mensaje_whatsapp != null ? Math.max(1, Number(data.tokens_por_mensaje_whatsapp)) : 1
     const habilitado = data?.habilitado !== false
 
     return NextResponse.json({

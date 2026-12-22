@@ -4,7 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export function mensajeErrorInsertPoder(err: { message?: string; code?: string }): string {
   const m = String(err.message || '').toLowerCase()
   const code = String(err.code || '')
-  if (code === '23505' || m.includes('duplicate key') || m.includes('poderes_activo') || m.includes('unique')) {
+  if (
+    code === '23505' ||
+    m.includes('duplicate key') ||
+    m.includes('poderes_activo') ||
+    m.includes('unique')
+  ) {
     if (
       m.includes('poderes_activo_otorgante_email_receptor') ||
       m.includes('poderes_activo_o_pendiente_otorgante_email')
@@ -20,10 +25,7 @@ export function normalizarEmailReceptor(s: string): string {
   return s.trim().toLowerCase()
 }
 
-export function emailContactoUnidad(u: {
-  email_propietario?: string | null
-  email?: string | null
-}): string {
+export function emailContactoUnidad(u: { email_propietario?: string | null; email?: string | null }): string {
   return (u.email?.trim() || u.email_propietario || '').trim()
 }
 
@@ -140,7 +142,9 @@ export async function insertarPoderesYSubirDocumentos(
       const file = item.archivo!
       const ext = extensionDocPoder(file)
       const path = `${asambleaId}/${id}/doc${ext}`
-      const { error: uploadError } = await supabase.storage.from('poderes-docs').upload(path, file, { upsert: true })
+      const { error: uploadError } = await supabase.storage
+        .from('poderes-docs')
+        .upload(path, file, { upsert: true })
       if (uploadError) return
       await supabase.from('poderes').update({ archivo_poder: path }).eq('id', id)
     })

@@ -33,12 +33,7 @@ async function responderPreguntasAbiertas(codigoRaw: string | null | undefined) 
     p_codigo: codigo,
   })
 
-  if (
-    codigoError ||
-    !codigoData ||
-    codigoData.length === 0 ||
-    !codigoData[0]?.acceso_valido
-  ) {
+  if (codigoError || !codigoData || codigoData.length === 0 || !codigoData[0]?.acceso_valido) {
     return NextResponse.json({ preguntas: [] }, { headers: noStoreHeaders })
   }
 

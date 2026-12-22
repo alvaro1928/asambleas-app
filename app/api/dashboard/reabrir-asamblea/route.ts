@@ -28,11 +28,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: asambleaRow, error: asambleaError } = await admin
       .from('asambleas')
@@ -81,7 +79,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { data: byUser } = await admin.from('profiles').select('tokens_disponibles').eq('user_id', session.user.id)
+    const { data: byUser } = await admin
+      .from('profiles')
+      .select('tokens_disponibles')
+      .eq('user_id', session.user.id)
     const { data: byId } = await admin.from('profiles').select('tokens_disponibles').eq('id', session.user.id)
     const allTokens = [
       ...(Array.isArray(byUser) ? byUser : byUser ? [byUser] : []),

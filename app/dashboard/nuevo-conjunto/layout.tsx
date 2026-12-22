@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Registrar un nuevo conjunto residencial.',
 }
 
-export default function NuevoConjuntoLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function NuevoConjuntoLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

@@ -62,13 +62,13 @@ export default function EPBCOPage() {
             </div>
             <div className="space-y-4 leading-relaxed text-[#464554]">
               <p>
-                Desarrollamos soluciones de software que automatizan procesos operativos y de gobierno: votaciones,
-                actas, gestión de asambleas y cumplimiento normativo. Nuestro enfoque es entregar productos usables,
-                seguros y alineados con la ley (por ejemplo, Ley 675 en Colombia).
+                Desarrollamos soluciones de software que automatizan procesos operativos y de gobierno:
+                votaciones, actas, gestión de asambleas y cumplimiento normativo. Nuestro enfoque es entregar
+                productos usables, seguros y alineados con la ley (por ejemplo, Ley 675 en Colombia).
               </p>
               <p>
-                Trabajamos con administradores de propiedad horizontal, consejos de administración y empresas que
-                buscan digitalizar y auditar sus procesos de forma confiable.
+                Trabajamos con administradores de propiedad horizontal, consejos de administración y empresas
+                que buscan digitalizar y auditar sus procesos de forma confiable.
               </p>
             </div>
           </section>
@@ -77,9 +77,9 @@ export default function EPBCOPage() {
             <h2 className="mb-4 text-2xl font-bold tracking-tight text-[#0b1c30]">Nuestro producto</h2>
             <p className="mb-6 leading-relaxed text-[#464554]">
               <strong className="font-semibold text-[#0b1c30]">Asambleas App</strong> (VOTA TECH) es nuestra
-              plataforma de votaciones online para asambleas de propiedad horizontal: quórum en tiempo real, actas,
-              auditoría y cumplimiento Ley 675. Si quieres conocer la aplicación, precios y empezar a usarla, entra al
-              sitio del producto.
+              plataforma de votaciones online para asambleas de propiedad horizontal: quórum en tiempo real,
+              actas, auditoría y cumplimiento Ley 675. Si quieres conocer la aplicación, precios y empezar a
+              usarla, entra al sitio del producto.
             </p>
             <Link
               href="/"
@@ -135,11 +135,7 @@ export default function EPBCOPage() {
               <a
                 href="/EULA-Asambleas-App.txt"
                 download
-                className={cn(
-                  'transition-colors hover:text-[#4338ca]',
-                  landingLegalFocusRing,
-                  'rounded-md'
-                )}
+                className={cn('transition-colors hover:text-[#4338ca]', landingLegalFocusRing, 'rounded-md')}
               >
                 Descargar EULA
               </a>

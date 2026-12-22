@@ -195,9 +195,10 @@ export function RegistroPoderPublicoForm({
           <strong>pendiente de aprobación</strong> por el administrador antes de poder usarse para votar.
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 pt-3 border-t border-gray-200 dark:border-gray-600 leading-relaxed">
-          Los poderes se <strong>activan a discreción del administrador</strong> del conjunto. Solo se tendrán en cuenta las
-          solicitudes presentadas <strong>dentro del plazo</strong> que defina la administración; de forma habitual se solicita
-          entregar la documentación hasta <strong>24 horas antes</strong> de la asamblea.
+          Los poderes se <strong>activan a discreción del administrador</strong> del conjunto. Solo se tendrán
+          en cuenta las solicitudes presentadas <strong>dentro del plazo</strong> que defina la
+          administración; de forma habitual se solicita entregar la documentación hasta{' '}
+          <strong>24 horas antes</strong> de la asamblea.
         </p>
       </div>
 
@@ -209,14 +210,14 @@ export function RegistroPoderPublicoForm({
           </h3>
           {modoRegistroExterno && (
             <p className="text-xs text-indigo-900 dark:text-indigo-100 bg-indigo-50 dark:bg-indigo-950/40 rounded-lg px-2 py-1.5 border border-indigo-200/80 dark:border-indigo-800/70">
-              Modo <strong>apoderado externo</strong>: ya indicaste cédula y/o celular en el paso anterior; elige la unidad
-              que te delegó y tu nombre completo. Con ese contacto podrás ingresar cuando el poder esté activo. El administrador
-              validará la solicitud.
+              Modo <strong>apoderado externo</strong>: ya indicaste cédula y/o celular en el paso anterior;
+              elige la unidad que te delegó y tu nombre completo. Con ese contacto podrás ingresar cuando el
+              poder esté activo. El administrador validará la solicitud.
             </p>
           )}
           <p className="text-xs text-gray-600 dark:text-gray-400">
-            La solicitud <strong>no activa el poder para votar</strong> hasta que un administrador lo verifique en la tabla de
-            poderes.
+            La solicitud <strong>no activa el poder para votar</strong> hasta que un administrador lo
+            verifique en la tabla de poderes.
           </p>
           {cargandoDelegacion ? (
             <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -226,7 +227,10 @@ export function RegistroPoderPublicoForm({
           ) : (
             <>
               <div className="space-y-1.5">
-                <label htmlFor="poder-otorgante-rp" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="poder-otorgante-rp"
+                  className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                >
                   Unidad que otorga el poder <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -236,11 +240,11 @@ export function RegistroPoderPublicoForm({
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 text-sm px-3 py-2"
                 >
                   <option value="">— Elige torre y apartamento —</option>
-                          {opcionesOtorgantesPoder.map((u) => (
-                            <option key={u.id} value={u.id}>
-                              {u.torre || 'S/T'} — {u.numero || 'S/N'}
-                            </option>
-                          ))}
+                  {opcionesOtorgantesPoder.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.torre || 'S/T'} — {u.numero || 'S/N'}
+                    </option>
+                  ))}
                 </select>
                 {opcionesOtorgantesPoder.length === 0 && (
                   <p className="text-xs text-indigo-700 dark:text-indigo-300">
@@ -249,7 +253,10 @@ export function RegistroPoderPublicoForm({
                 )}
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="poder-nombre-receptor-rp" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="poder-nombre-receptor-rp"
+                  className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                >
                   Tu nombre (apoderado){modoRegistroExterno ? ' — obligatorio' : ' — opcional'}
                 </label>
                 <input
@@ -263,7 +270,10 @@ export function RegistroPoderPublicoForm({
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="poder-obs-rp" className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="poder-obs-rp"
+                  className="text-xs font-medium text-gray-700 dark:text-gray-300"
+                >
                   Notas — opcional
                 </label>
                 <textarea
@@ -276,7 +286,9 @@ export function RegistroPoderPublicoForm({
                 />
               </div>
               <div className="space-y-1.5">
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Documento escaneado — opcional</span>
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Documento escaneado — opcional
+                </span>
                 <div className="rounded-xl border-2 border-dashed border-indigo-300/90 dark:border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 px-3 py-3 sm:px-4 sm:py-4 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors">
                   <input
                     id="poder-archivo-publico-rp"
@@ -297,9 +309,7 @@ export function RegistroPoderPublicoForm({
                         {archivoPoderVotante ? 'Archivo listo para enviar' : 'Toca para subir el documento'}
                       </span>
                       <span className="block text-xs text-gray-700 dark:text-gray-300 mt-1 wrap-break-word">
-                        {archivoPoderVotante
-                          ? archivoPoderVotante.name
-                          : 'PDF o Word · máximo 2 MB'}
+                        {archivoPoderVotante ? archivoPoderVotante.name : 'PDF o Word · máximo 2 MB'}
                       </span>
                     </span>
                   </label>
@@ -340,10 +350,10 @@ export function RegistroPoderPublicoForm({
                   key={p.id}
                   className="text-xs rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-gray-800/80 p-2.5"
                 >
-                          <div className="font-medium text-gray-900 dark:text-white">
-                            Unidad que otorga: {p.unidad_otorgante_torre} — {p.unidad_otorgante_numero}
-                          </div>
-                          <div className="text-gray-500 dark:text-gray-500 mt-1">
+                  <div className="font-medium text-gray-900 dark:text-white">
+                    Unidad que otorga: {p.unidad_otorgante_torre} — {p.unidad_otorgante_numero}
+                  </div>
+                  <div className="text-gray-500 dark:text-gray-500 mt-1">
                     Coef. delegado: {Number(p.coeficiente_delegado || 0).toFixed(4)}% ·{' '}
                     {p.created_at
                       ? new Date(p.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })
@@ -360,7 +370,9 @@ export function RegistroPoderPublicoForm({
                       Ver documento cargado
                     </a>
                   )}
-                  <p className="text-indigo-700 dark:text-indigo-300 mt-1.5 font-medium">En espera de verificación del administrador</p>
+                  <p className="text-indigo-700 dark:text-indigo-300 mt-1.5 font-medium">
+                    En espera de verificación del administrador
+                  </p>
                   <Button
                     type="button"
                     variant="outline"
@@ -385,8 +397,8 @@ export function RegistroPoderPublicoForm({
 
       {unidades.length === 0 && !modoRegistroExterno && (
         <p className="text-sm text-gray-600 dark:text-gray-400 text-center py-6">
-          Tu identificador no está asociado a una unidad ni a un poder activo en este conjunto; no puedes declarar poderes
-          recibidos desde aquí. Si necesitas ayuda, contacta al administrador.
+          Tu identificador no está asociado a una unidad ni a un poder activo en este conjunto; no puedes
+          declarar poderes recibidos desde aquí. Si necesitas ayuda, contacta al administrador.
         </p>
       )}
     </div>

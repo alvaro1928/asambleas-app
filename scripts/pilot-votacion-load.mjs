@@ -44,10 +44,7 @@ function loadEnvFromRoot(fileName) {
     if (eq <= 0) continue
     const key = s.slice(0, eq).trim()
     let val = s.slice(eq + 1).trim()
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1)
     }
     if (process.env[key] === undefined) process.env[key] = val
@@ -244,7 +241,7 @@ async function fetchPairs(supabase, asamblea) {
 function printDetalleCorreos(detallePorCorreo) {
   console.log('\n--- Detalle por correo (todos, orden del listado) ---')
   console.log(
-    '(✓ = email coincide con una unidad de la copropiedad; ✗ = no hay unidad con ese email exacto)\n',
+    '(✓ = email coincide con una unidad de la copropiedad; ✗ = no hay unidad con ese email exacto)\n'
   )
   for (const row of detallePorCorreo) {
     const tag = row.ok ? '✓' : '✗'
@@ -350,7 +347,7 @@ async function fetchOpcionesPregunta(supabase, preguntaId) {
 async function runRotateOpcionesRounds(supabase, preguntaId, paresEnvio, opciones, rounds, concurrency) {
   if (opciones.length === 0) throw new Error('La pregunta no tiene opciones.')
   console.log(
-    `\n=== Rotación de opciones: ${rounds} ronda(s), ${opciones.length} opción(es), ${paresEnvio.length} unidad(es), concurrencia ${concurrency} ===\n`,
+    `\n=== Rotación de opciones: ${rounds} ronda(s), ${opciones.length} opción(es), ${paresEnvio.length} unidad(es), concurrencia ${concurrency} ===\n`
   )
   console.log('Orden de opciones:', opciones.map((o) => `${o.orden}:${o.texto_opcion}`).join(' | '))
 
@@ -425,13 +422,9 @@ async function main() {
   const preguntaIdRaw = process.env.PREGUNTA_ID?.trim()
   const opcionIdRaw = process.env.OPCION_ID?.trim()
   const preguntaIdEnv =
-    preguntaIdRaw === undefined && opcionIdRaw === undefined
-      ? DEFAULT_PREGUNTA_ID
-      : preguntaIdRaw
+    preguntaIdRaw === undefined && opcionIdRaw === undefined ? DEFAULT_PREGUNTA_ID : preguntaIdRaw
   const opcionIdEnv =
-    preguntaIdRaw === undefined && opcionIdRaw === undefined
-      ? DEFAULT_OPCION_ID_A_FAVOR
-      : opcionIdRaw
+    preguntaIdRaw === undefined && opcionIdRaw === undefined ? DEFAULT_OPCION_ID_A_FAVOR : opcionIdRaw
   const rotateRounds = parseInt(process.env.ROTATE_OPCIONES_ROUNDS || '0', 10)
 
   console.log('=== Piloto: carga votación (stress bypass) ===')
@@ -445,7 +438,7 @@ async function main() {
     if (!supabaseUrl) console.error('Falta NEXT_PUBLIC_SUPABASE_URL (en .env.local o en el entorno).')
     if (!serviceKey) {
       console.error(
-        'Falta SUPABASE_SERVICE_ROLE_KEY — en Supabase: Project Settings → API → service_role (secret).',
+        'Falta SUPABASE_SERVICE_ROLE_KEY — en Supabase: Project Settings → API → service_role (secret).'
       )
       console.error('Añádela a .env.local en la raíz del repo (una línea: SUPABASE_SERVICE_ROLE_KEY=...).')
     }
@@ -453,7 +446,7 @@ async function main() {
   }
   if (!dryRun && rotateRounds === 0 && !stressSecret) {
     console.error(
-      'Para el modo HTTP (/api/votar stress) hace falta STRESS_TEST_SECRET. Para rotar opciones vía RPC usa ROTATE_OPCIONES_ROUNDS (>0) sin ese secreto.',
+      'Para el modo HTTP (/api/votar stress) hace falta STRESS_TEST_SECRET. Para rotar opciones vía RPC usa ROTATE_OPCIONES_ROUNDS (>0) sin ese secreto.'
     )
     process.exit(1)
   }
@@ -484,7 +477,7 @@ async function main() {
 
   const { pairs, missing, totalEmails, unidadesCargadas, detallePorCorreo } = await fetchPairs(
     supabase,
-    asamblea,
+    asamblea
   )
   console.log('\n--- Emparejamiento correo → unidad ---')
   console.log('Unidades en copropiedad (filtro demo/real):', unidadesCargadas)
@@ -514,7 +507,7 @@ async function main() {
   const paresEnvio = [...porUnidad.values()]
   if (paresEnvio.length < pairs.length) {
     console.log(
-      `\n(Nota: ${pairs.length} correos emparejados → ${paresEnvio.length} unidades únicas; un voto por unidad.)\n`,
+      `\n(Nota: ${pairs.length} correos emparejados → ${paresEnvio.length} unidades únicas; un voto por unidad.)\n`
     )
   }
 
@@ -524,7 +517,7 @@ async function main() {
         const opcionesDry = await fetchOpcionesPregunta(supabase, resolved.pregunta_id)
         console.log(
           `\nDRY_RUN: ROTATE_OPCIONES_ROUNDS=${rotateRounds} simularía ${rotateRounds} ronda(s) con opciones:`,
-          opcionesDry.map((o) => o.texto_opcion).join(' → '),
+          opcionesDry.map((o) => o.texto_opcion).join(' → ')
         )
       } catch (e) {
         console.log('\nDRY_RUN: no se pudieron cargar opciones:', e instanceof Error ? e.message : e)
@@ -542,7 +535,7 @@ async function main() {
       paresEnvio,
       opciones,
       rotateRounds,
-      concurrency,
+      concurrency
     )
     process.exit(okRotate ? 0 : 1)
   }
@@ -557,9 +550,7 @@ async function main() {
 
   console.log(`\nEnviando ${payloads.length} votos (concurrencia ${concurrency})...\n`)
 
-  const results = await runInChunks(payloads, concurrency, (body) =>
-    sendVoto(baseUrl, stressSecret, body)
-  )
+  const results = await runInChunks(payloads, concurrency, (body) => sendVoto(baseUrl, stressSecret, body))
 
   const okCount = results.filter((r) => r.ok).length
   const latenciesOk = results.filter((r) => r.ok).map((r) => r.latencyMs)

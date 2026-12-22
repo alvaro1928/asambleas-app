@@ -11,7 +11,10 @@ export interface BreadcrumbItem {
 
 export function Breadcrumbs({ items, className }: { items: BreadcrumbItem[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn('flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400', className)}>
+    <nav
+      aria-label="Breadcrumb"
+      className={cn('flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400', className)}
+    >
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1">
           {i > 0 && <ChevronRight className="w-4 h-4 shrink-0 text-gray-400" aria-hidden />}

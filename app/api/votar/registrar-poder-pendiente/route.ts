@@ -53,7 +53,9 @@ export async function POST(request: NextRequest) {
 
     const { data: unidadesRows, error: unidadesErr } = await admin
       .from('unidades')
-      .select('id, torre, numero, coeficiente, nombre_propietario, email, email_propietario, telefono, telefono_propietario')
+      .select(
+        'id, torre, numero, coeficiente, nombre_propietario, email, email_propietario, telefono, telefono_propietario'
+      )
       .eq('organization_id', organizationId)
 
     if (unidadesErr) {
@@ -109,7 +111,10 @@ export async function POST(request: NextRequest) {
 
     if (propiasIds.has(unidadOtorganteId)) {
       return NextResponse.json(
-        { error: 'No puedes registrar un poder «recibido» desde una unidad que te pertenece. Elige el apartamento que te delegó el voto.' },
+        {
+          error:
+            'No puedes registrar un poder «recibido» desde una unidad que te pertenece. Elige el apartamento que te delegó el voto.',
+        },
         { status: 400 }
       )
     }
@@ -200,7 +205,9 @@ export async function POST(request: NextRequest) {
       }
       const ext = extensionDocPoder(rawArchivo)
       const path = `${asambleaId}/${insertedId}/doc${ext}`
-      const { error: upErr } = await admin.storage.from('poderes-docs').upload(path, rawArchivo, { upsert: true })
+      const { error: upErr } = await admin.storage
+        .from('poderes-docs')
+        .upload(path, rawArchivo, { upsert: true })
       if (!upErr) {
         archivoPoder = path
         await admin.from('poderes').update({ archivo_poder: archivoPoder }).eq('id', insertedId)

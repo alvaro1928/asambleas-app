@@ -36,11 +36,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración interna incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Verificar que la asamblea existe y tiene la verificación activa
     const { data: asamblea, error: fetchErr } = await admin
@@ -79,7 +77,10 @@ export async function POST(request: NextRequest) {
 
     if (filas.length === 0) {
       return NextResponse.json(
-        { error: 'No encontramos tu presencia en esta asamblea. Reingresa para reactivar el registro automático.' },
+        {
+          error:
+            'No encontramos tu presencia en esta asamblea. Reingresa para reactivar el registro automático.',
+        },
         { status: 404 }
       )
     }
@@ -101,15 +102,16 @@ export async function POST(request: NextRequest) {
       pregunta_id: preguntaId,
       creado_en: now,
     }))
-    const { error: upsertRegErr } = await admin
-      .from('verificacion_asistencia_registro')
-      .upsert(registros, {
-        onConflict: 'quorum_asamblea_id,pregunta_id',
-        ignoreDuplicates: false,
-      })
+    const { error: upsertRegErr } = await admin.from('verificacion_asistencia_registro').upsert(registros, {
+      onConflict: 'quorum_asamblea_id,pregunta_id',
+      ignoreDuplicates: false,
+    })
     if (upsertRegErr) {
       console.error('verificar-asistencia upsert registros:', upsertRegErr)
-      return NextResponse.json({ error: 'No se pudo registrar la confirmación manual de respaldo' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'No se pudo registrar la confirmación manual de respaldo' },
+        { status: 500 }
+      )
     }
 
     const insertadas = filas.length

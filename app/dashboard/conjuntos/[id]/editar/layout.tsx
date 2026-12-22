@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Datos del conjunto y configuración.',
 }
 
-export default function EditarConjuntoLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function EditarConjuntoLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

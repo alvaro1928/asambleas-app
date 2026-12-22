@@ -9,11 +9,7 @@ function esCorreoValido(s: string | null | undefined): boolean {
 }
 
 function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /**
@@ -98,10 +94,13 @@ export async function POST(request: NextRequest) {
     const urlVotacion = codigoAcceso ? `${siteUrl}/votar/${codigoAcceso}` : siteUrl
 
     const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).maybeSingle()
-    const nombreConjunto = String((org as { name?: string } | null)?.name ?? 'Copropiedad').trim() || 'Copropiedad'
+    const nombreConjunto =
+      String((org as { name?: string } | null)?.name ?? 'Copropiedad').trim() || 'Copropiedad'
 
     const unidadOtorganteTxt = `${row.unidad_otorgante_torre || 'S/T'} — ${row.unidad_otorgante_numero || 'S/N'}`
-    const nombreAsamblea = String(row.asamblea_nombre ?? (asamblea as { nombre?: string }).nombre ?? 'Asamblea')
+    const nombreAsamblea = String(
+      row.asamblea_nombre ?? (asamblea as { nombre?: string }).nombre ?? 'Asamblea'
+    )
     const esApoderadoSinUnidad = !row.unidad_receptor_id
 
     const ot = esCorreoValido(row.email_otorgante) ? String(row.email_otorgante).trim().toLowerCase() : null

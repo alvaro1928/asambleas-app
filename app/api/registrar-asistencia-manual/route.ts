@@ -50,11 +50,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración interna incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Obtener organización y contexto de verificación de la asamblea
     const { data: asamblea } = await admin
@@ -89,7 +87,10 @@ export async function POST(request: NextRequest) {
     // Solo procesar las unidades que efectivamente pertenecen a la organización
     const unidadesValidadas = unidades || []
     if (unidadesValidadas.length === 0) {
-      return NextResponse.json({ error: 'No hay unidades válidas para registrar respaldo manual en esta asamblea' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'No hay unidades válidas para registrar respaldo manual en esta asamblea' },
+        { status: 400 }
+      )
     }
 
     const now = new Date().toISOString()
@@ -117,11 +118,17 @@ export async function POST(request: NextRequest) {
         .from('quorum_asamblea')
         .update({ verifico_asistencia: true, hora_verificacion: now })
         .eq('asamblea_id', asamblea_id.trim())
-        .in('unidad_id', unidadesValidadas.map((u: any) => u.id))
+        .in(
+          'unidad_id',
+          unidadesValidadas.map((u: any) => u.id)
+        )
 
       if (updateErr) {
         console.error('registrar-asistencia-manual fallback update:', updateErr)
-        return NextResponse.json({ error: 'No se pudo guardar el respaldo manual de asistencia' }, { status: 500 })
+        return NextResponse.json(
+          { error: 'No se pudo guardar el respaldo manual de asistencia' },
+          { status: 500 }
+        )
       }
     }
 

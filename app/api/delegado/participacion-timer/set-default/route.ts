@@ -21,20 +21,31 @@ export async function POST(request: NextRequest) {
     const minutesNum = typeof minutes === 'number' ? minutes : Number(minutes)
 
     const validUUID = /^[0-9a-f-]{36}$/i
-    if (!asambleaId || !tokenStr || !validUUID.test(asambleaId) || !validUUID.test(tokenStr) || !Number.isFinite(minutesNum)) {
+    if (
+      !asambleaId ||
+      !tokenStr ||
+      !validUUID.test(asambleaId) ||
+      !validUUID.test(tokenStr) ||
+      !Number.isFinite(minutesNum)
+    ) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
     }
 
     const MIN_MINUTES = 1
     const MAX_MINUTES = 180
     if (!Number.isInteger(minutesNum) || minutesNum < MIN_MINUTES || minutesNum > MAX_MINUTES) {
-      return NextResponse.json({ error: `minutes debe ser entero entre ${MIN_MINUTES} y ${MAX_MINUTES}` }, { status: 400 })
+      return NextResponse.json(
+        { error: `minutes debe ser entero entre ${MIN_MINUTES} y ${MAX_MINUTES}` },
+        { status: 400 }
+      )
     }
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) return NextResponse.json({ error: 'Config interna incompleta' }, { status: 500 })
 
-    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, { auth: { persistSession: false } })
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Validar token
     const { data: asamblea } = await admin
@@ -44,7 +55,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (!asamblea) return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
-    if (!asamblea.token_delegado || asamblea.token_delegado !== tokenStr) return NextResponse.json({ error: 'Token inválido' }, { status: 403 })
+    if (!asamblea.token_delegado || asamblea.token_delegado !== tokenStr)
+      return NextResponse.json({ error: 'Token inválido' }, { status: 403 })
 
     const { error: updateError } = await admin
       .from('asambleas')
@@ -59,4 +71,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Error interno' }, { status: 500 })
   }
 }
-

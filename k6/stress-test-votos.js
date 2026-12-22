@@ -49,7 +49,9 @@ export const options = {
 
 export default function () {
   if (!PREGUNTA_ID || !OPCION_ID || !UNIDAD_ID) {
-    console.warn('Faltan PREGUNTA_ID, OPCION_ID o UNIDAD_ID; usa -e PREGUNTA_ID=... -e OPCION_ID=... -e UNIDAD_ID=...')
+    console.warn(
+      'Faltan PREGUNTA_ID, OPCION_ID o UNIDAD_ID; usa -e PREGUNTA_ID=... -e OPCION_ID=... -e UNIDAD_ID=...'
+    )
   }
 
   // 1. GET /api/client-info (trazabilidad)

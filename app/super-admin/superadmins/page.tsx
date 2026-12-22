@@ -43,7 +43,9 @@ export default function SuperAdminsPage() {
   useEffect(() => {
     const run = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
         if (!session?.user?.email) {
           router.replace('/login?redirect=/super-admin/superadmins')
           return
@@ -133,7 +135,10 @@ export default function SuperAdminsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <Link href="/super-admin" className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+      <Link
+        href="/super-admin"
+        className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+      >
         <ArrowLeft className="w-4 h-4" />
         Volver al inicio
       </Link>
@@ -144,7 +149,8 @@ export default function SuperAdminsPage() {
           Gestión de Super Admins
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          El super admin principal definido en Vercel sigue siendo el principal. Desde aquí puedes agregar cuentas adicionales.
+          El super admin principal definido en Vercel sigue siendo el principal. Desde aquí puedes agregar
+          cuentas adicionales.
         </p>
         {principalEmail && (
           <p className="text-xs text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3 py-2">

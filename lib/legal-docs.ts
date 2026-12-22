@@ -243,4 +243,3 @@ Nota: esta política debe revisarse con tu asesor legal según el uso específic
 export function getDefaultLegalDocs(): LegalDocument[] {
   return LEGAL_DOC_ORDER.map((key) => ({ ...LEGAL_DOCS_DEFAULT[key] }))
 }
-

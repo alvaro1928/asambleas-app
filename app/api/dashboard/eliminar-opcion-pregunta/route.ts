@@ -70,7 +70,8 @@ export async function POST(request: NextRequest) {
     if (estadoP !== 'abierta' && estadoP !== 'cerrada') {
       return NextResponse.json(
         {
-          error: 'Solo se pueden eliminar opciones de preguntas abiertas o cerradas. En pendiente, edita y guarda desde el formulario.',
+          error:
+            'Solo se pueden eliminar opciones de preguntas abiertas o cerradas. En pendiente, edita y guarda desde el formulario.',
           code: 'PREGUNTA_ESTADO',
         },
         { status: 403 }
@@ -121,7 +122,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { error: delErr } = await admin.from('opciones_pregunta').delete().eq('id', opcion_id).eq('pregunta_id', pregunta_id)
+    const { error: delErr } = await admin
+      .from('opciones_pregunta')
+      .delete()
+      .eq('id', opcion_id)
+      .eq('pregunta_id', pregunta_id)
 
     if (delErr) {
       console.error('eliminar-opcion-pregunta delete:', delErr)

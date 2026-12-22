@@ -20,9 +20,7 @@ export default function AsambleasError({
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Error al cargar las asambleas
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Error al cargar las asambleas</h1>
           <p className="text-gray-500 dark:text-gray-400">
             No se pudieron cargar las asambleas. Verifica tu conexión e intenta nuevamente.
           </p>

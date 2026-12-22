@@ -69,7 +69,9 @@ export default function PoderFirmadoPage() {
         {cargando ? (
           <p className="py-20 text-center text-gray-600 dark:text-gray-300">Cargando…</p>
         ) : !firma ? (
-          <p className="py-20 text-center text-gray-600 dark:text-gray-300">Este poder no tiene firma digital.</p>
+          <p className="py-20 text-center text-gray-600 dark:text-gray-300">
+            Este poder no tiene firma digital.
+          </p>
         ) : (
           <article className="rounded-2xl bg-white p-6 text-gray-900 shadow-sm sm:p-10 print:rounded-none print:shadow-none">
             <h1 className="mb-6 text-center text-lg font-bold">{parrafos[0]}</h1>
@@ -79,10 +81,24 @@ export default function PoderFirmadoPage() {
               </p>
             ))}
             <figure className="mt-8 max-w-xs">
-              <svg viewBox={`0 0 ${ANCHO_FIRMA} ${ALTO_FIRMA}`} className="w-full" role="img" aria-label="Firma del otorgante">
-                <path d={firma.trazo} fill="none" stroke="#0f172a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                viewBox={`0 0 ${ANCHO_FIRMA} ${ALTO_FIRMA}`}
+                className="w-full"
+                role="img"
+                aria-label="Firma del otorgante"
+              >
+                <path
+                  d={firma.trazo}
+                  fill="none"
+                  stroke="#0f172a"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
-              <figcaption className="border-t border-gray-500 pt-1 text-sm">Firma de quien otorga el poder</figcaption>
+              <figcaption className="border-t border-gray-500 pt-1 text-sm">
+                Firma de quien otorga el poder
+              </figcaption>
             </figure>
             <section className="mt-8 break-inside-avoid rounded-xl border border-gray-300 p-4 text-sm">
               <h2 className="mb-2 flex items-center gap-2 font-bold">

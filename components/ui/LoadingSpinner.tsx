@@ -26,9 +26,7 @@ export function LoadingSpinner({ className, size = 'md', label }: LoadingSpinner
         role="status"
         aria-label={label ?? 'Cargando'}
       />
-      {label && (
-        <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>
-      )}
+      {label && <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>}
     </div>
   )
 }

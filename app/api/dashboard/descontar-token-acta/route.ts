@@ -29,11 +29,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: asambleaRow, error: asambleaError } = await admin
       .from('asambleas')
@@ -45,7 +43,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
 
-    const asamblea = asambleaRow as { organization_id?: string; pago_realizado?: boolean; is_demo?: boolean; estado?: string }
+    const asamblea = asambleaRow as {
+      organization_id?: string
+      pago_realizado?: boolean
+      is_demo?: boolean
+      estado?: string
+    }
     const orgId = asamblea.organization_id
     if (!orgId) {
       return NextResponse.json({ error: 'Asamblea sin conjunto' }, { status: 400 })
@@ -67,8 +70,14 @@ export async function POST(request: NextRequest) {
 
     // Acceso gratuito al acta si la asamblea está activa o finalizada (cobro único fue al activar)
     if (asamblea.estado === 'activa' || asamblea.estado === 'finalizada') {
-      const { data: byUser } = await admin.from('profiles').select('tokens_disponibles').eq('user_id', session.user.id)
-      const { data: byId } = await admin.from('profiles').select('tokens_disponibles').eq('id', session.user.id)
+      const { data: byUser } = await admin
+        .from('profiles')
+        .select('tokens_disponibles')
+        .eq('user_id', session.user.id)
+      const { data: byId } = await admin
+        .from('profiles')
+        .select('tokens_disponibles')
+        .eq('id', session.user.id)
       const allTokens = [
         ...(Array.isArray(byUser) ? byUser : byUser ? [byUser] : []),
         ...(Array.isArray(byId) ? byId : byId ? [byId] : []),
@@ -89,8 +98,14 @@ export async function POST(request: NextRequest) {
 
     // El cobro es solo al activar la asamblea; activar habilita generar el acta sin nuevo cobro
     if (asamblea.pago_realizado === true) {
-      const { data: byUser } = await admin.from('profiles').select('tokens_disponibles').eq('user_id', session.user.id)
-      const { data: byId } = await admin.from('profiles').select('tokens_disponibles').eq('id', session.user.id)
+      const { data: byUser } = await admin
+        .from('profiles')
+        .select('tokens_disponibles')
+        .eq('user_id', session.user.id)
+      const { data: byId } = await admin
+        .from('profiles')
+        .select('tokens_disponibles')
+        .eq('id', session.user.id)
       const allTokens = [
         ...(Array.isArray(byUser) ? byUser : byUser ? [byUser] : []),
         ...(Array.isArray(byId) ? byId : byId ? [byId] : []),
@@ -110,7 +125,10 @@ export async function POST(request: NextRequest) {
 
     // No se cobra aquí: el cobro es solo al activar la asamblea
     return NextResponse.json(
-      { error: 'Debes activar la asamblea primero. El cobro de tokens es una sola vez al activar y eso habilita generar el acta.' },
+      {
+        error:
+          'Debes activar la asamblea primero. El cobro de tokens es una sola vez al activar y eso habilita generar el acta.',
+      },
       { status: 400 }
     )
   } catch (e) {

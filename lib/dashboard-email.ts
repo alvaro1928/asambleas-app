@@ -42,13 +42,13 @@ export async function getEmailConfig(): Promise<EmailConfig | null> {
   if (useResend) {
     return { type: 'resend', from: process.env.RESEND_FROM!.trim() }
   }
-  const useSmtp =
-    process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASS
+  const useSmtp = process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASS
   if (useSmtp) {
     const port = parseInt(process.env.SMTP_PORT || '465', 10)
     return {
       type: 'smtp',
-      from: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || 'Votaciones <noreply@epbco.cloud>',
+      from:
+        process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || 'Votaciones <noreply@epbco.cloud>',
       host: process.env.SMTP_HOST!.trim(),
       port: isNaN(port) ? 465 : port,
       secure: process.env.SMTP_SECURE !== 'false',

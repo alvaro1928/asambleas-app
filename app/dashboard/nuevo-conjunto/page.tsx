@@ -20,12 +20,12 @@ export default function NuevoConjuntoPage() {
   const formatNIT = (value: string) => {
     // Eliminar todo excepto números y guión
     const cleaned = value.replace(/[^\d-]/g, '')
-    
+
     // Si ya tiene formato, devolverlo
     if (cleaned.includes('-')) {
       return cleaned
     }
-    
+
     // Si tiene solo números, formatear automáticamente
     const numbers = cleaned.replace(/-/g, '')
     if (numbers.length > 9) {
@@ -46,8 +46,11 @@ export default function NuevoConjuntoPage() {
 
     try {
       // Obtener el usuario actual
-      const { data: { user }, error: userError } = await supabase.auth.getUser()
-      
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser()
+
       if (userError || !user) {
         throw new Error('No hay usuario autenticado')
       }
@@ -70,12 +73,14 @@ export default function NuevoConjuntoPage() {
       }
 
       // Crear slug único
-      const baseSlug = nombre.toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Eliminar acentos
+      const baseSlug = nombre
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // Eliminar acentos
         .replace(/[^\w\s-]/g, '') // Eliminar caracteres especiales
         .replace(/\s+/g, '-') // Espacios a guiones
         .replace(/-+/g, '-') // Múltiples guiones a uno
-      
+
       const slug = `${baseSlug}-${Date.now()}`
 
       // Crear la organización
@@ -93,28 +98,26 @@ export default function NuevoConjuntoPage() {
 
       if (orgError) {
         console.error('Error creating organization:', orgError)
-        
+
         // Manejar error de NIT duplicado
         if (orgError.code === '23505' && orgError.message.includes('unique_organization_nit')) {
           throw new Error(`El NIT ${nit} ya está registrado`)
         }
-        
+
         throw new Error('Error al crear el conjunto: ' + orgError.message)
       }
 
       // Crear perfil para este conjunto (un usuario puede tener múltiples perfiles, uno por conjunto)
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({
-          user_id: user.id,
-          email: user.email,
-          organization_id: newOrg.id,
-          role: 'owner',
-        })
+      const { error: profileError } = await supabase.from('profiles').insert({
+        user_id: user.id,
+        email: user.email,
+        organization_id: newOrg.id,
+        role: 'owner',
+      })
 
       if (profileError) {
         console.error('Error creating profile:', profileError)
-        
+
         // Si ya existe un perfil para este usuario en este conjunto, actualizar
         if (profileError.code === '23505') {
           const { error: updateError } = await supabase
@@ -137,7 +140,6 @@ export default function NuevoConjuntoPage() {
 
       // Redirigir al dashboard con mensaje de éxito
       router.push('/dashboard?success=conjunto-creado')
-      
     } catch (error: any) {
       console.error('Error:', error)
       setError(error.message || 'Error al registrar el conjunto')
@@ -156,18 +158,8 @@ export default function NuevoConjuntoPage() {
                 href="/dashboard"
                 className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
               </Link>
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
@@ -186,12 +178,7 @@ export default function NuevoConjuntoPage() {
           <div className="bg-linear-to-r from-indigo-600 to-purple-600 px-8 py-6">
             <div className="flex items-center space-x-4">
               <div className="w-16 h-16 bg-white/20 backdrop-blur-xs rounded-xl flex items-center justify-center">
-                <svg
-                  className="w-8 h-8 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -201,12 +188,8 @@ export default function NuevoConjuntoPage() {
                 </svg>
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-white">
-                  Datos de la Copropiedad
-                </h2>
-                <p className="text-indigo-100">
-                  Completa la información legal de tu conjunto residencial
-                </p>
+                <h2 className="text-2xl font-bold text-white">Datos de la Copropiedad</h2>
+                <p className="text-indigo-100">Completa la información legal de tu conjunto residencial</p>
               </div>
             </div>
           </div>
@@ -343,11 +326,10 @@ export default function NuevoConjuntoPage() {
                   />
                 </svg>
                 <div>
-                  <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1">
-                    Importante
-                  </h4>
+                  <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1">Importante</h4>
                   <p className="text-sm text-blue-800 dark:text-blue-400">
-                    Puedes administrar múltiples conjuntos con esta cuenta. Cada conjunto es independiente y tiene su propia base de datos de unidades y coeficientes.
+                    Puedes administrar múltiples conjuntos con esta cuenta. Cada conjunto es independiente y
+                    tiene su propia base de datos de unidades y coeficientes.
                   </p>
                 </div>
               </div>
@@ -392,18 +374,8 @@ export default function NuevoConjuntoPage() {
                   </>
                 ) : (
                   <>
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 13l4 4L19 7"
-                      />
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>Registrar Conjunto</span>
                   </>

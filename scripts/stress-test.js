@@ -97,7 +97,9 @@ async function run() {
 
   const unidadIds = getUnidadIds()
   if (!unidadIds) {
-    console.error('Faltan UNIDAD_IDS (ej: UNIDAD_IDS=\'["uuid1","uuid2",...]\'). Necesitas al menos 1 unidad (se reutiliza para 500 votos).')
+    console.error(
+      'Faltan UNIDAD_IDS (ej: UNIDAD_IDS=\'["uuid1","uuid2",...]\'). Necesitas al menos 1 unidad (se reutiliza para 500 votos).'
+    )
     process.exit(1)
   }
 
@@ -105,7 +107,9 @@ async function run() {
   const results = []
   const latencies = []
 
-  console.log(`\nEnviando ${TARGET_VOTES} votos en ~${(DURATION_MS / 1000).toFixed(1)}s (~${(1000 / intervalMs).toFixed(0)}/s)...\n`)
+  console.log(
+    `\nEnviando ${TARGET_VOTES} votos en ~${(DURATION_MS / 1000).toFixed(1)}s (~${(1000 / intervalMs).toFixed(0)}/s)...\n`
+  )
 
   const startTotal = performance.now()
   const promises = []
@@ -126,7 +130,10 @@ async function run() {
 
   const okCount = results.filter((r) => r.ok).length
   const failCount = results.length - okCount
-  const latenciesOk = results.filter((r) => r.ok).map((r) => r.latencyMs).filter((n) => n != null)
+  const latenciesOk = results
+    .filter((r) => r.ok)
+    .map((r) => r.latencyMs)
+    .filter((n) => n != null)
 
   console.log('--- Resultados ---')
   console.log('Total enviados:', results.length)
@@ -138,14 +145,20 @@ async function run() {
     console.log('Latencia p95 (ms):', percentile(latenciesOk, 95))
     console.log('Latencia p99 (ms):', percentile(latenciesOk, 99))
     const under200 = latenciesOk.filter((n) => n < 200).length
-    console.log('Votos con latencia < 200ms:', under200, `(${((under200 / latenciesOk.length) * 100).toFixed(1)}%)`)
+    console.log(
+      'Votos con latencia < 200ms:',
+      under200,
+      `(${((under200 / latenciesOk.length) * 100).toFixed(1)}%)`
+    )
   }
   if (failCount > 0) {
     const errors = {}
-    results.filter((r) => !r.ok).forEach((r) => {
-      const key = r.errMsg || `status ${r.status}`
-      errors[key] = (errors[key] || 0) + 1
-    })
+    results
+      .filter((r) => !r.ok)
+      .forEach((r) => {
+        const key = r.errMsg || `status ${r.status}`
+        errors[key] = (errors[key] || 0) + 1
+      })
     console.log('Errores:', errors)
   }
   console.log('\nObjetivo: latencia < 200ms por voto (landing).')

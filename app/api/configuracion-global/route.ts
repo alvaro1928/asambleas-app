@@ -21,7 +21,9 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from('configuracion_global')
-      .select('titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, acta_blockchain_ots_enabled')
+      .select(
+        'titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, acta_blockchain_ots_enabled'
+      )
       .eq('key', 'landing')
       .maybeSingle()
 

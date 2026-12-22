@@ -22,7 +22,10 @@ export async function POST(request: NextRequest) {
     const preguntaId = String(body.pregunta_id ?? '').trim() || null
 
     if (!asambleaId || !identificador) {
-      return NextResponse.json({ error: 'Faltan datos para mantener la presencia automática en quórum' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Faltan datos para mantener la presencia automática en quórum' },
+        { status: 400 }
+      )
     }
 
     const eventType = body.activity_hint ? 'activity' : 'heartbeat'

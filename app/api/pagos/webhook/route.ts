@@ -75,16 +75,33 @@ function verifyWompiSignature(
       let ts = timestamp
       if (ts == null) {
         const sentAt = fullBody?.sent_at ? Date.parse(fullBody.sent_at) : NaN
-        const finalized = tx.finalized_at != null
-          ? (typeof tx.finalized_at === 'string' ? Date.parse(tx.finalized_at) : Number(tx.finalized_at))
-          : NaN
-        const created = tx.created_at != null
-          ? (typeof tx.created_at === 'string' ? Date.parse(tx.created_at) : Number(tx.created_at))
-          : NaN
-        const createdCamel = tx.createdAt != null
-          ? (typeof tx.createdAt === 'string' ? Date.parse(tx.createdAt as string) : Number(tx.createdAt))
-          : NaN
-        ts = Number.isFinite(sentAt) ? sentAt : (Number.isFinite(finalized) ? finalized : (Number.isFinite(created) ? created : (Number.isFinite(createdCamel) ? createdCamel : undefined)))
+        const finalized =
+          tx.finalized_at != null
+            ? typeof tx.finalized_at === 'string'
+              ? Date.parse(tx.finalized_at)
+              : Number(tx.finalized_at)
+            : NaN
+        const created =
+          tx.created_at != null
+            ? typeof tx.created_at === 'string'
+              ? Date.parse(tx.created_at)
+              : Number(tx.created_at)
+            : NaN
+        const createdCamel =
+          tx.createdAt != null
+            ? typeof tx.createdAt === 'string'
+              ? Date.parse(tx.createdAt as string)
+              : Number(tx.createdAt)
+            : NaN
+        ts = Number.isFinite(sentAt)
+          ? sentAt
+          : Number.isFinite(finalized)
+            ? finalized
+            : Number.isFinite(created)
+              ? created
+              : Number.isFinite(createdCamel)
+                ? createdCamel
+                : undefined
       }
       if (ts != null) {
         const concat = String(idVal) + String(statusVal) + String(amountVal) + ts + secret
@@ -93,7 +110,9 @@ function verifyWompiSignature(
         if (hash.length === receivedHexNorm.length) {
           try {
             if (timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(receivedHexNorm, 'hex'))) return true
-          } catch { /* continue */ }
+          } catch {
+            /* continue */
+          }
         }
       }
     }
@@ -112,10 +131,7 @@ function verifyWompiSignature(
   const receivedHex = expectedChecksum.toLowerCase().replace(/\s/g, '')
 
   // Doc Wompi: timestamp puede ser UNIX en segundos o milisegundos; probar ambos
-  const timestampsToTry: number[] = [
-    timestamp > 1e12 ? Math.floor(timestamp / 1000) : timestamp,
-    timestamp,
-  ]
+  const timestampsToTry: number[] = [timestamp > 1e12 ? Math.floor(timestamp / 1000) : timestamp, timestamp]
   const uniqueTimestamps = Array.from(new Set(timestampsToTry))
 
   for (const ts of uniqueTimestamps) {
@@ -189,7 +205,12 @@ export async function POST(request: NextRequest) {
 async function processWompiWebhookPost(request: NextRequest): Promise<NextResponse> {
   const secret = process.env.WOMPI_EVENTS_SECRET || process.env.WEBHOOK_PAGOS_SECRET
   if (!secret) {
-    return NextResponse.json({ error: 'WOMPI_EVENTS_SECRET o WEBHOOK_PAGOS_SECRET no configurado (usa el secreto Eventos de Wompi)' }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: 'WOMPI_EVENTS_SECRET o WEBHOOK_PAGOS_SECRET no configurado (usa el secreto Eventos de Wompi)',
+      },
+      { status: 500 }
+    )
   }
 
   let body: WompiEventPayload
@@ -210,27 +231,46 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
   const txId = txIdRaw != null ? String(txIdRaw) : null
   const referenceRaw = getNestedValueFirst(data, ['transaction.reference'])
   const reference = referenceRaw != null ? String(referenceRaw) : null
-  const paymentLinkIdRaw = getNestedValueFirst(data, ['transaction.payment_link_id', 'transaction.paymentLinkId'])
+  const paymentLinkIdRaw = getNestedValueFirst(data, [
+    'transaction.payment_link_id',
+    'transaction.paymentLinkId',
+  ])
   const paymentLinkId = paymentLinkIdRaw != null ? String(paymentLinkIdRaw) : null
   const statusRaw = getNestedValueFirst(data, ['transaction.status'])
   const status = normalizeTransactionStatus(statusRaw != null ? String(statusRaw) : '')
   const amountRaw = getNestedValueFirst(data, ['transaction.amount_in_cents', 'transaction.amountInCents'])
-  const amountInCents = typeof amountRaw === 'number' ? amountRaw : (typeof amountRaw === 'string' ? parseInt(amountRaw, 10) || 0 : 0)
+  const amountInCents =
+    typeof amountRaw === 'number'
+      ? amountRaw
+      : typeof amountRaw === 'string'
+        ? parseInt(amountRaw, 10) || 0
+        : 0
 
-  console.log('[webhook pagos] Evento recibido:', { txId, reference, payment_link_id: paymentLinkId, status, amount_in_cents: amountInCents })
+  console.log('[webhook pagos] Evento recibido:', {
+    txId,
+    reference,
+    payment_link_id: paymentLinkId,
+    status,
+    amount_in_cents: amountInCents,
+  })
 
   const signature = body.signature ?? {}
   const checksumHeader = request.headers.get('x-event-checksum')
   const checksumToVerify = signature.checksum ?? checksumHeader ?? ''
   const timestamp = signature.timestamp ?? body.timestamp
-  const isValid = verifyWompiSignature(data, body, { ...signature, timestamp, checksum: checksumToVerify }, secret)
+  const isValid = verifyWompiSignature(
+    data,
+    body,
+    { ...signature, timestamp, checksum: checksumToVerify },
+    secret
+  )
   if (!isValid) {
     console.error('[webhook pagos] Firma de integridad inválida', {
       hasSignature: !!body.signature,
       hasProperties: Array.isArray(signature.properties) && signature.properties.length > 0,
       hasTimestamp: timestamp != null,
       hasChecksum: !!checksumToVerify,
-      timestampFrom: body.timestamp != null ? 'root' : (signature.timestamp != null ? 'signature' : 'none'),
+      timestampFrom: body.timestamp != null ? 'root' : signature.timestamp != null ? 'signature' : 'none',
     })
     return NextResponse.json({ error: 'Firma de integridad inválida' }, { status: 401 })
   }
@@ -275,7 +315,11 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
           linkIdToResolve = fromTx.trim()
           console.log('[webhook pagos] payment_link_id obtenido por GET transaction:', linkIdToResolve)
         } else {
-          console.log('[webhook pagos] GET transaction sin payment_link_id:', txRes.status, Object.keys(txJson?.data ?? txJson ?? {}))
+          console.log(
+            '[webhook pagos] GET transaction sin payment_link_id:',
+            txRes.status,
+            Object.keys(txJson?.data ?? txJson ?? {})
+          )
         }
       } catch (e) {
         console.error('[webhook pagos] Error al obtener transaction por id:', e)
@@ -296,7 +340,9 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
         })
         const linkJson = await linkRes.json().catch(() => ({}))
         const data = linkJson?.data ?? linkJson
-        const sku = (typeof data?.sku === 'string' ? data.sku : null) ?? (typeof data?.attributes?.sku === 'string' ? data.attributes.sku : null)
+        const sku =
+          (typeof data?.sku === 'string' ? data.sku : null) ??
+          (typeof data?.attributes?.sku === 'string' ? data.attributes.sku : null)
         if (sku && typeof sku === 'string') {
           const { data: refRow } = await supabase
             .from('pagos_checkout_ref')
@@ -311,26 +357,57 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
             console.log('[webhook pagos] sku del link no encontrado en pagos_checkout_ref:', sku)
           }
         } else {
-          console.log('[webhook pagos] payment link sin sku. status:', linkRes.status, 'data_keys:', data ? Object.keys(data) : [])
+          console.log(
+            '[webhook pagos] payment link sin sku. status:',
+            linkRes.status,
+            'data_keys:',
+            data ? Object.keys(data) : []
+          )
         }
       } catch (e) {
         console.error('[webhook pagos] Error al obtener payment link:', e)
       }
     } else if (!userId) {
-      console.log('[webhook pagos] WOMPI_PRIVATE_KEY no configurada; no se puede resolver por payment_link_id')
+      console.log(
+        '[webhook pagos] WOMPI_PRIVATE_KEY no configurada; no se puede resolver por payment_link_id'
+      )
     }
   }
 
   if (status === STATUS_APPROVED) {
     if (!userId) {
-      console.error('[webhook pagos] APPROVED pero user_id no resuelto. reference:', reference, 'payment_link_id:', paymentLinkId)
-      await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Referencia sin UUID válido (REF_USERID_TIMESTAMP o ref en pagos_checkout_ref)')
+      console.error(
+        '[webhook pagos] APPROVED pero user_id no resuelto. reference:',
+        reference,
+        'payment_link_id:',
+        paymentLinkId
+      )
+      await logPaymentError(
+        supabase,
+        null,
+        reference,
+        txId,
+        amountInCents,
+        status,
+        'Referencia sin UUID válido (REF_USERID_TIMESTAMP o ref en pagos_checkout_ref)'
+      )
       // 200 para que Wompi no reintente; el pago ya está aprobado y no podemos acreditar sin user
-      return NextResponse.json({ received: true, skipped: 'user_not_resolved', error: 'Referencia inválida' }, { status: 200 })
+      return NextResponse.json(
+        { received: true, skipped: 'user_not_resolved', error: 'Referencia inválida' },
+        { status: 200 }
+      )
     }
 
     if (!txId) {
-      await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Evento aprobado sin id de transacción')
+      await logPaymentError(
+        supabase,
+        null,
+        reference,
+        txId,
+        amountInCents,
+        status,
+        'Evento aprobado sin id de transacción'
+      )
       return NextResponse.json({ received: true, skipped: 'sin_transaction_id' }, { status: 200 })
     }
 
@@ -343,12 +420,28 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
     const precioCop = configRow?.precio_por_token_cop != null ? Number(configRow.precio_por_token_cop) : 0
     const precioCentavosPorToken = Math.max(0, Math.round(precioCop * 100))
     if (precioCentavosPorToken <= 0) {
-      await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Precio por token no configurado (configuracion_global.precio_por_token_cop)')
+      await logPaymentError(
+        supabase,
+        null,
+        reference,
+        txId,
+        amountInCents,
+        status,
+        'Precio por token no configurado (configuracion_global.precio_por_token_cop)'
+      )
       return NextResponse.json({ received: true, skipped: 'precio_no_configurado' }, { status: 200 })
     }
     const tokensComprados = Math.floor(amountInCents / precioCentavosPorToken)
     if (tokensComprados < 1) {
-      await logPaymentError(supabase, null, reference, txId, amountInCents, status, `Monto insuficiente para 1 token (precio ${precioCop} COP = ${precioCentavosPorToken} centavos)`)
+      await logPaymentError(
+        supabase,
+        null,
+        reference,
+        txId,
+        amountInCents,
+        status,
+        `Monto insuficiente para 1 token (precio ${precioCop} COP = ${precioCentavosPorToken} centavos)`
+      )
       return NextResponse.json({ received: true, skipped: 'monto_insuficiente' }, { status: 200 })
     }
 
@@ -381,7 +474,8 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       try {
         const { data: authUser } = await supabase.auth.admin.getUserById(userId)
         insertEmail = authUser?.user?.email ?? null
-        insertFullName = authUser?.user?.user_metadata?.full_name ?? authUser?.user?.user_metadata?.name ?? null
+        insertFullName =
+          authUser?.user?.user_metadata?.full_name ?? authUser?.user?.user_metadata?.name ?? null
       } catch {
         // ignorar; insertar sin email/nombre
       }
@@ -400,18 +494,47 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
         const isDuplicate = /duplicate key|unique constraint|already exists/i.test(msg)
         if (isFk) {
           console.error('[webhook pagos] Usuario no existe en Auth (FK). user_id:', userId, 'txId:', txId)
-          await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Usuario no existe en Auth (FK profiles.id -> auth.users)')
-          return NextResponse.json({ received: true, skipped: 'user_not_in_auth', error: 'Usuario no encontrado' }, { status: 200 })
+          await logPaymentError(
+            supabase,
+            null,
+            reference,
+            txId,
+            amountInCents,
+            status,
+            'Usuario no existe en Auth (FK profiles.id -> auth.users)'
+          )
+          return NextResponse.json(
+            { received: true, skipped: 'user_not_in_auth', error: 'Usuario no encontrado' },
+            { status: 200 }
+          )
         }
         if (isDuplicate) {
-          const { data: retry } = await supabase.from('profiles').select('id, tokens_disponibles, organization_id').eq('id', userId).limit(1).maybeSingle()
+          const { data: retry } = await supabase
+            .from('profiles')
+            .select('id, tokens_disponibles, organization_id')
+            .eq('id', userId)
+            .limit(1)
+            .maybeSingle()
           if (retry) {
             perfilesGestor = [retry as { tokens_disponibles?: number; organization_id?: string }]
           } else {
-            const { data: retry2 } = await supabase.from('profiles').select('id, tokens_disponibles, organization_id').eq('user_id', userId).limit(1).maybeSingle()
+            const { data: retry2 } = await supabase
+              .from('profiles')
+              .select('id, tokens_disponibles, organization_id')
+              .eq('user_id', userId)
+              .limit(1)
+              .maybeSingle()
             if (retry2) perfilesGestor = [retry2 as { tokens_disponibles?: number; organization_id?: string }]
             else {
-              await logPaymentError(supabase, null, reference, txId, amountInCents, status, insertError.message)
+              await logPaymentError(
+                supabase,
+                null,
+                reference,
+                txId,
+                amountInCents,
+                status,
+                insertError.message
+              )
               logRouteError('api/pagos/webhook', insertError, { phase: 'insert_profile_duplicate_branch' })
               return NextResponse.json({ error: 'Error al crear perfil' }, { status: 500 })
             }
@@ -427,11 +550,14 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       }
     }
 
-    const firstProfile = perfilesGestor[0] as { tokens_disponibles?: number; organization_id?: string } | undefined
+    const firstProfile = perfilesGestor[0] as
+      { tokens_disponibles?: number; organization_id?: string } | undefined
     // Cualquier organización del usuario para pagos_log
     let orgIdForLog =
       firstProfile?.organization_id ??
-      (perfilesGestor as Array<{ organization_id?: string }>).map((p) => p.organization_id).filter(Boolean)[0] ??
+      (perfilesGestor as Array<{ organization_id?: string }>)
+        .map((p) => p.organization_id)
+        .filter(Boolean)[0] ??
       null
     if (!orgIdForLog) {
       // Buscar en cualquier perfil del usuario (id o user_id) con organización
@@ -464,9 +590,19 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       organizationId: orgIdForLog,
     })
     if (!acreditado) {
-      return NextResponse.json({ received: true, skipped: 'already_processed', user_id: userId, tokens_disponibles: saldo })
+      return NextResponse.json({
+        received: true,
+        skipped: 'already_processed',
+        user_id: userId,
+        tokens_disponibles: saldo,
+      })
     }
-    console.log('[webhook pagos] Tokens acreditados:', { user_id: userId, tokens_comprados: tokensComprados, nuevo_saldo: saldo, txId })
+    console.log('[webhook pagos] Tokens acreditados:', {
+      user_id: userId,
+      tokens_comprados: tokensComprados,
+      nuevo_saldo: saldo,
+      txId,
+    })
     return NextResponse.json({
       received: true,
       user_id: userId,
@@ -503,13 +639,25 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       user_id: userId,
     })
     if (logErr) {
-      console.error('[webhook pagos] No se pudo registrar en pagos_log (estado no aprobado):', status, logErr.message)
+      console.error(
+        '[webhook pagos] No se pudo registrar en pagos_log (estado no aprobado):',
+        status,
+        logErr.message
+      )
       if (!orgIdForDeclined && /null value|not-null|organization_id/i.test(logErr.message)) {
         console.error('[webhook pagos] Ejecuta ADD-USER-ID-PAGOS-LOG.sql para permitir organization_id NULL.')
       }
     }
   } else {
-    await logPaymentError(supabase, null, reference, txId, amountInCents, status, 'Referencia sin UUID (pago no aprobado)')
+    await logPaymentError(
+      supabase,
+      null,
+      reference,
+      txId,
+      amountInCents,
+      status,
+      'Referencia sin UUID (pago no aprobado)'
+    )
   }
 
   return NextResponse.json({ received: true, status }, { status: 200 })

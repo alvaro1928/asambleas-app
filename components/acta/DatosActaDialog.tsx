@@ -26,7 +26,8 @@ export function DatosActaDialog({ asambleaId, datos, abierto, onCerrar, onGuarda
   const [form, setForm] = useState<ActaDatos>(datos)
   const [guardando, setGuardando] = useState(false)
 
-  const cambiar = (campo: keyof ActaDatos, valor: string | boolean) => setForm((f) => ({ ...f, [campo]: valor }))
+  const cambiar = (campo: keyof ActaDatos, valor: string | boolean) =>
+    setForm((f) => ({ ...f, [campo]: valor }))
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()

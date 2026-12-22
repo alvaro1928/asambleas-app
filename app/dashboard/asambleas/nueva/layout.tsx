@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Crear una nueva asamblea.',
 }
 
-export default function NuevaAsambleaLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function NuevaAsambleaLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

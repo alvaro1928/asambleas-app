@@ -23,10 +23,7 @@ export function getCostoEnTokens(unidadesCount: number): number {
  * si tokens_gestor < costo (unidades del conjunto).
  * Comparación estricta con enteros para evitar redondeos o saldos negativos.
  */
-export function puedeRealizarOperacion(
-  tokensGestor: number,
-  unidadesDelConjunto: number
-): boolean {
+export function puedeRealizarOperacion(tokensGestor: number, unidadesDelConjunto: number): boolean {
   const tokens = Math.max(0, Math.floor(Number(tokensGestor)))
   const costo = getCostoEnTokens(unidadesDelConjunto)
   return tokens >= costo

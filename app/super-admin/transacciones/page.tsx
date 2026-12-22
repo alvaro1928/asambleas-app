@@ -41,7 +41,13 @@ export default function SuperAdminTransaccionesPage() {
   const [reprocesando, setReprocesando] = useState(false)
 
   const loadData = useCallback(
-    async (filtros?: { fechaDesde: string; fechaHasta: string; estado: string; conjuntoId: string; busqueda: string }) => {
+    async (filtros?: {
+      fechaDesde: string
+      fechaHasta: string
+      estado: string
+      conjuntoId: string
+      busqueda: string
+    }) => {
       const {
         data: { session },
       } = await supabase.auth.getSession()
@@ -57,7 +63,9 @@ export default function SuperAdminTransaccionesPage() {
       if (f.conjuntoId && f.conjuntoId !== 'todos') params.set('conjunto_id', f.conjuntoId)
       if (f.busqueda.trim()) params.set('busqueda', f.busqueda.trim())
 
-      const res = await fetch(`/api/super-admin/transacciones?${params.toString()}`, { credentials: 'include' })
+      const res = await fetch(`/api/super-admin/transacciones?${params.toString()}`, {
+        credentials: 'include',
+      })
       if (res.status === 401 || res.status === 403) {
         router.replace('/login?redirect=/super-admin/transacciones')
         setLoading(false)
@@ -170,9 +178,7 @@ export default function SuperAdminTransaccionesPage() {
   }
 
   const exportarSeleccion = () => {
-    const toExport = selectedIds.size > 0
-      ? transacciones.filter((t) => selectedIds.has(t.id))
-      : transacciones
+    const toExport = selectedIds.size > 0 ? transacciones.filter((t) => selectedIds.has(t.id)) : transacciones
     if (toExport.length === 0) {
       toast.error('No hay transacciones para exportar')
       return
@@ -193,7 +199,11 @@ export default function SuperAdminTransaccionesPage() {
     a.download = `transacciones_${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success(toExport.length === transacciones.length ? 'Exportadas todas las transacciones mostradas' : `Exportadas ${toExport.length} transacción(es)`)
+    toast.success(
+      toExport.length === transacciones.length
+        ? 'Exportadas todas las transacciones mostradas'
+        : `Exportadas ${toExport.length} transacción(es)`
+    )
   }
 
   if (loading && transacciones.length === 0) {
@@ -214,9 +224,7 @@ export default function SuperAdminTransaccionesPage() {
           <div className="flex items-center gap-3">
             <Shield className="w-8 h-8 text-amber-500" />
             <div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Transacciones y pagos
-              </h1>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">Transacciones y pagos</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Historial de pagos registrados (Wompi / tokens)
               </p>
@@ -238,11 +246,15 @@ export default function SuperAdminTransaccionesPage() {
             Reprocesar pago manualmente
           </h2>
           <p className="text-sm text-amber-800 dark:text-amber-300 mb-4">
-            Si un pago fue aprobado en Wompi pero no acreditó tokens (ej. el webhook no llegó), pega aquí el <strong>ID de la transacción</strong> que aparece en el comprobante de Wompi (ej. 12026427-1770149683-95297) y pulsa Reprocesar.
+            Si un pago fue aprobado en Wompi pero no acreditó tokens (ej. el webhook no llegó), pega aquí el{' '}
+            <strong>ID de la transacción</strong> que aparece en el comprobante de Wompi (ej.
+            12026427-1770149683-95297) y pulsa Reprocesar.
           </p>
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">ID transacción Wompi</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                ID transacción Wompi
+              </label>
               <input
                 type="text"
                 value={reprocesarTxId}
@@ -276,7 +288,9 @@ export default function SuperAdminTransaccionesPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Desde (fecha)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Desde (fecha)
+              </label>
               <input
                 type="date"
                 value={fechaDesde}
@@ -285,7 +299,9 @@ export default function SuperAdminTransaccionesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Hasta (fecha)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Hasta (fecha)
+              </label>
               <input
                 type="date"
                 value={fechaHasta}
@@ -294,7 +310,9 @@ export default function SuperAdminTransaccionesPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Estado</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Estado
+              </label>
               <select
                 value={estado}
                 onChange={(e) => setEstado(e.target.value)}
@@ -308,7 +326,9 @@ export default function SuperAdminTransaccionesPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Conjunto (cuenta)</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Conjunto (cuenta)
+              </label>
               <select
                 value={conjuntoId}
                 onChange={(e) => setConjuntoId(e.target.value)}
@@ -316,12 +336,16 @@ export default function SuperAdminTransaccionesPage() {
               >
                 <option value="todos">Todos</option>
                 {organizaciones.map((o) => (
-                  <option key={o.id} value={o.id}>{o.name}</option>
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Buscar por conjunto</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Buscar por conjunto
+              </label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
@@ -369,14 +393,20 @@ export default function SuperAdminTransaccionesPage() {
                 className="gap-1"
                 title={selectedIds.size === transacciones.length ? 'Quitar selección' : 'Seleccionar todas'}
               >
-                {selectedIds.size === transacciones.length && transacciones.length > 0 ? 'Quitar todas' : 'Seleccionar todas'}
+                {selectedIds.size === transacciones.length && transacciones.length > 0
+                  ? 'Quitar todas'
+                  : 'Seleccionar todas'}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={exportarSeleccion}
                 className="gap-2"
-                title={selectedIds.size > 0 ? `Exportar ${selectedIds.size} seleccionadas` : 'Exportar todas las mostradas'}
+                title={
+                  selectedIds.size > 0
+                    ? `Exportar ${selectedIds.size} seleccionadas`
+                    : 'Exportar todas las mostradas'
+                }
               >
                 <FileDown className="w-4 h-4" />
                 {selectedIds.size > 0 ? `Exportar (${selectedIds.size})` : 'Exportar todas'}
@@ -438,7 +468,10 @@ export default function SuperAdminTransaccionesPage() {
                           {t.estado}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs truncate max-w-[180px]" title={t.wompi_transaction_id ?? ''}>
+                      <td
+                        className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs truncate max-w-[180px]"
+                        title={t.wompi_transaction_id ?? ''}
+                      >
                         {t.wompi_transaction_id ?? '—'}
                       </td>
                     </tr>

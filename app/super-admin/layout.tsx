@@ -31,11 +31,7 @@ const navItems = [
   { href: '/super-admin/superadmins', label: 'Super Admins', icon: UserCog },
 ]
 
-export default function SuperAdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -72,7 +68,9 @@ export default function SuperAdminLayout({
             <div className="flex items-center gap-3 min-w-0">
               <Shield className="w-8 h-8 text-amber-500 shrink-0" />
               <div className="min-w-0">
-                <h1 className="text-lg font-bold text-gray-900 dark:text-white truncate">Super Administración</h1>
+                <h1 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+                  Super Administración
+                </h1>
                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Resúmenes y configuración</p>
               </div>
             </div>
@@ -88,9 +86,10 @@ export default function SuperAdminLayout({
                   onClick={() => setSidebarOpen(false)}
                   className={`
                     flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors
-                    ${isActive
-                      ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ${
+                      isActive
+                        ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }
                   `}
                 >
@@ -122,9 +121,7 @@ export default function SuperAdminLayout({
       )}
 
       {/* Contenido principal */}
-      <main className="flex-1 min-w-0 overflow-auto">
-        {children}
-      </main>
+      <main className="flex-1 min-w-0 overflow-auto">{children}</main>
     </div>
   )
 }

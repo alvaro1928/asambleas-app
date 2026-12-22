@@ -35,21 +35,17 @@ import { POLL_MS_FLAGS, POLL_MS_HEAVY, shouldSkipFocusRefresh } from '@/lib/vota
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
 import { cn } from '@/lib/utils'
 
-const QRCodeSVG = dynamic(
-  () => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })),
-  {
-    ssr: false,
-    loading: () => <div className="w-[180px] h-[180px] bg-gray-200 dark:bg-gray-700 animate-pulse rounded-xl" />,
-  }
-)
+const QRCodeSVG = dynamic(() => import('qrcode.react').then((m) => ({ default: m.QRCodeSVG })), {
+  ssr: false,
+  loading: () => (
+    <div className="w-[180px] h-[180px] bg-gray-200 dark:bg-gray-700 animate-pulse rounded-xl" />
+  ),
+})
 
-const VotacionBarChart = dynamic(
-  () => import('@/components/charts/VotacionBarChart'),
-  {
-    ssr: false,
-    loading: () => <div className="w-full h-full bg-gray-800/40 animate-pulse rounded-xl" />,
-  }
-)
+const VotacionBarChart = dynamic(() => import('@/components/charts/VotacionBarChart'), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-gray-800/40 animate-pulse rounded-xl" />,
+})
 
 interface Asamblea {
   id: string
@@ -159,36 +155,44 @@ function ResumenLineaAvanceGrafica({
       : hi
         ? 'text-xs text-slate-200 mt-1 leading-snug'
         : 'text-xs text-slate-600 dark:text-slate-400 mt-1 leading-snug'
-  const numCls = hi ? 'font-bold tabular-nums text-slate-100' : 'font-bold tabular-nums text-slate-800 dark:text-slate-300'
+  const numCls = hi
+    ? 'font-bold tabular-nums text-slate-100'
+    : 'font-bold tabular-nums text-slate-800 dark:text-slate-300'
   const denCls = hi ? 'tabular-nums text-slate-100' : 'tabular-nums text-slate-800 dark:text-slate-300'
   return (
     <p className={cls}>
       {tu != null ? (
         <>
-          <span className={numCls}>{av.total_votos}</span>
-          /<span className={denCls}>{tu}</span> en esta pregunta
+          <span className={numCls}>{av.total_votos}</span>/<span className={denCls}>{tu}</span> en esta
+          pregunta
           {sinVotar != null && sinVotar > 0 && (
             <>
               {' '}
-              · <span className={hi ? 'font-bold tabular-nums text-amber-200' : 'font-bold tabular-nums'}>{sinVotar}</span> sin votar
+              ·{' '}
+              <span className={hi ? 'font-bold tabular-nums text-amber-200' : 'font-bold tabular-nums'}>
+                {sinVotar}
+              </span>{' '}
+              sin votar
             </>
           )}
           {sinVotar === 0 && tu > 0 && ' · todas las unidades votaron'}
         </>
       ) : (
         <>
-          <span className={numCls}>{av.total_votos}</span>{' '}
-          {av.total_votos === 1 ? 'unidad' : 'unidades'} en esta pregunta
+          <span className={numCls}>{av.total_votos}</span> {av.total_votos === 1 ? 'unidad' : 'unidades'} en
+          esta pregunta
         </>
       )}
       {' · '}
       {tipoV === 'coeficiente' ? (
         <>
-          {av.porcentaje_participacion.toFixed(2)}% coeficiente emitido · {pend.toFixed(2)}% pendiente (del conjunto)
+          {av.porcentaje_participacion.toFixed(2)}% coeficiente emitido · {pend.toFixed(2)}% pendiente (del
+          conjunto)
         </>
       ) : (
         <>
-          {av.porcentaje_participacion.toFixed(2)}% participación · {pend.toFixed(2)}% pendiente (del conjunto)
+          {av.porcentaje_participacion.toFixed(2)}% participación · {pend.toFixed(2)}% pendiente (del
+          conjunto)
         </>
       )}
     </p>
@@ -242,7 +246,8 @@ export default function AsambleaAccesoPage() {
   const TIMER_DEFAULT_MINUTES_FALLBACK = 5
   const participationTimerEnabled = asamblea?.participacion_timer_enabled ?? true
   const timerDefaultSecondsValue =
-    (Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) || TIMER_DEFAULT_MINUTES_FALLBACK) * 60
+    (Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) ||
+      TIMER_DEFAULT_MINUTES_FALLBACK) * 60
   const [timerSecondsLeft, setTimerSecondsLeft] = useState<number>(timerDefaultSecondsValue)
   const [timerStartDraftMinutes, setTimerStartDraftMinutes] = useState<number>(TIMER_DEFAULT_MINUTES_FALLBACK)
   const [timerStarting, setTimerStarting] = useState(false)
@@ -337,7 +342,9 @@ export default function AsambleaAccesoPage() {
 
       const { data, error } = await supabase
         .from('asambleas')
-        .select('id, nombre, codigo_acceso, estado, organization_id, is_demo, sandbox_usar_unidades_reales, verificacion_asistencia_activa, verificacion_pregunta_id, participacion_timer_end_at, participacion_timer_default_minutes, participacion_timer_enabled')
+        .select(
+          'id, nombre, codigo_acceso, estado, organization_id, is_demo, sandbox_usar_unidades_reales, verificacion_asistencia_activa, verificacion_pregunta_id, participacion_timer_end_at, participacion_timer_default_minutes, participacion_timer_enabled'
+        )
         .eq('id', params.id)
         .eq('organization_id', selectedConjuntoId)
         .single()
@@ -360,7 +367,10 @@ export default function AsambleaAccesoPage() {
       }
       setUrlPublica(buildPublicVotarUrl(data.codigo_acceso))
       if (data.organization_id) {
-        const res = await fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(data.organization_id)}`, { credentials: 'include' })
+        const res = await fetch(
+          `/api/dashboard/organization-status?organization_id=${encodeURIComponent(data.organization_id)}`,
+          { credentials: 'include' }
+        )
         if (res.ok) {
           const status = await res.json().catch(() => ({}))
           setTokensDisponibles(Math.max(0, Number(status.tokens_disponibles ?? 0)))
@@ -379,7 +389,9 @@ export default function AsambleaAccesoPage() {
 
     const tick = () => {
       const endIso = asamblea?.participacion_timer_end_at ?? null
-      const defaultMinutes = Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) || TIMER_DEFAULT_MINUTES_FALLBACK
+      const defaultMinutes =
+        Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) ||
+        TIMER_DEFAULT_MINUTES_FALLBACK
       const defaultSeconds = defaultMinutes * 60
 
       if (!participationTimerEnabled) {
@@ -416,10 +428,16 @@ export default function AsambleaAccesoPage() {
       return () => window.clearInterval(intervalId)
     }
     return
-  }, [participationTimerEnabled, asamblea?.participacion_timer_end_at, asamblea?.participacion_timer_default_minutes])
+  }, [
+    participationTimerEnabled,
+    asamblea?.participacion_timer_end_at,
+    asamblea?.participacion_timer_default_minutes,
+  ])
 
   useEffect(() => {
-    const dm = Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) || TIMER_DEFAULT_MINUTES_FALLBACK
+    const dm =
+      Number(asamblea?.participacion_timer_default_minutes ?? TIMER_DEFAULT_MINUTES_FALLBACK) ||
+      TIMER_DEFAULT_MINUTES_FALLBACK
     setTimerStartDraftMinutes(dm)
   }, [asamblea?.participacion_timer_default_minutes])
 
@@ -440,7 +458,9 @@ export default function AsambleaAccesoPage() {
 
       // Actualización inmediata: el polling de `loadAsamblea` refresca en segundos.
       if (data.participacion_timer_end_at) {
-        setAsamblea((prev) => (prev ? { ...prev, participacion_timer_end_at: data.participacion_timer_end_at } : prev))
+        setAsamblea((prev) =>
+          prev ? { ...prev, participacion_timer_end_at: data.participacion_timer_end_at } : prev
+        )
       }
     } catch (e: any) {
       toast.error(e?.message || 'Error al iniciar cronómetro')
@@ -458,10 +478,12 @@ export default function AsambleaAccesoPage() {
       const baseQuery = () =>
         supabase
           .from('quorum_asamblea')
-          .select(`
+          .select(
+            `
             id, email_propietario, hora_llegada,
             unidades ( torre, numero, coeficiente, nombre_propietario )
-          `)
+          `
+          )
           .eq('asamblea_id', params.id)
           .eq('presente_virtual', true)
           .order('hora_llegada', { ascending: false })
@@ -478,7 +500,7 @@ export default function AsambleaAccesoPage() {
         hora_llegada: item.hora_llegada,
         torre: item.unidades?.torre || 'S/T',
         numero: item.unidades?.numero || 'S/N',
-        coeficiente: item.unidades?.coeficiente || 0
+        coeficiente: item.unidades?.coeficiente || 0,
       }))
       setAsistentes(formatted)
     } catch (error) {
@@ -502,7 +524,7 @@ export default function AsambleaAccesoPage() {
       if (!orgId) return
 
       const { data: rpcData, error: rpcError } = await supabase.rpc('calcular_quorum_asamblea', {
-        p_asamblea_id: params.id
+        p_asamblea_id: params.id,
       })
 
       // No borrar el quórum si el RPC falla o viene vacío en un poll (evita parpadeo cada 10 s).
@@ -514,7 +536,7 @@ export default function AsambleaAccesoPage() {
           unidades_pendientes: q.unidades_pendientes ?? 0,
           porcentaje_participacion_nominal: q.porcentaje_participacion_nominal ?? 0,
           porcentaje_participacion_coeficiente: q.porcentaje_participacion_coeficiente ?? 0,
-          quorum_alcanzado: q.quorum_alcanzado ?? false
+          quorum_alcanzado: q.quorum_alcanzado ?? false,
         })
       }
 
@@ -532,12 +554,13 @@ export default function AsambleaAccesoPage() {
 
       for (const p of preguntasData || []) {
         const { data: statsData } = await supabase.rpc('calcular_estadisticas_pregunta', {
-          p_pregunta_id: p.id
+          p_pregunta_id: p.id,
         })
         const s = statsData?.[0] as any
         const tipoVotRpc = (s?.tipo_votacion ?? 'coeficiente') as string
         const totalCoef = Number(s?.total_coeficiente) || 0
-        const coefConjunto = s?.coeficiente_total_conjunto != null ? Number(s.coeficiente_total_conjunto) : undefined
+        const coefConjunto =
+          s?.coeficiente_total_conjunto != null ? Number(s.coeficiente_total_conjunto) : undefined
         const ppRaw = Number(s?.porcentaje_participacion)
         const porcentajeParticipacion = Number.isFinite(ppRaw)
           ? ppRaw
@@ -552,7 +575,7 @@ export default function AsambleaAccesoPage() {
           coeficiente_total_conjunto: coefConjunto,
           porcentaje_participacion: porcentajeParticipacion,
           tipo_votacion: tipoVotRpc,
-          umbral_aprobacion: p.umbral_aprobacion ?? null
+          umbral_aprobacion: p.umbral_aprobacion ?? null,
         })
 
         let resultados: ResultadoOpcion[] = []
@@ -565,7 +588,7 @@ export default function AsambleaAccesoPage() {
             votos_cantidad: Number(r.votos_cantidad) || 0,
             votos_coeficiente: Number(r.votos_coeficiente) || 0,
             porcentaje_coeficiente_total: Number(r.porcentaje_coeficiente_total) || 0,
-            porcentaje_nominal_total: Number(r.porcentaje_nominal_total ?? 0) || 0
+            porcentaje_nominal_total: Number(r.porcentaje_nominal_total ?? 0) || 0,
           }))
         }
         const tipoVot = tipoVotRpc || (p as { tipo_votacion?: string }).tipo_votacion || 'coeficiente'
@@ -575,7 +598,7 @@ export default function AsambleaAccesoPage() {
           tipo_votacion: tipoVot,
           umbral_aprobacion: p.umbral_aprobacion ?? null,
           resultados,
-          estado: (p as { estado?: string }).estado
+          estado: (p as { estado?: string }).estado,
         })
       }
       setPreguntasAvance(avances)
@@ -615,7 +638,12 @@ export default function AsambleaAccesoPage() {
               quorum_alcanzado: !!s.quorum_alcanzado,
             })
           } else {
-            setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+            setStatsVerificacion({
+              total_verificados: 0,
+              coeficiente_verificado: 0,
+              porcentaje_verificado: 0,
+              quorum_alcanzado: false,
+            })
           }
         }
       } else {
@@ -636,7 +664,12 @@ export default function AsambleaAccesoPage() {
             quorum_alcanzado: !!s.quorum_alcanzado,
           })
         } else {
-          setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+          setStatsVerificacion({
+            total_verificados: 0,
+            coeficiente_verificado: 0,
+            porcentaje_verificado: 0,
+            quorum_alcanzado: false,
+          })
         }
       }
 
@@ -672,9 +705,14 @@ export default function AsambleaAccesoPage() {
       const { data: votosData } = await supabase
         .from('votos')
         .select('unidad_id, es_poder')
-        .in('pregunta_id', (preguntasData || []).map((x) => x.id))
+        .in(
+          'pregunta_id',
+          (preguntasData || []).map((x) => x.id)
+        )
 
-      const unidadIdsVotaron = Array.from(new Set((votosData || []).map((v: any) => v.unidad_id).filter(Boolean)))
+      const unidadIdsVotaron = Array.from(
+        new Set((votosData || []).map((v: any) => v.unidad_id).filter(Boolean))
+      )
       const esPoderPorUnidadVoto = new Map<string, boolean>()
       ;(votosData || []).forEach((v: any) => {
         if (v.unidad_id && v.es_poder === true) esPoderPorUnidadVoto.set(v.unidad_id, true)
@@ -685,58 +723,71 @@ export default function AsambleaAccesoPage() {
           .from('unidades')
           .select('id, torre, numero, nombre_propietario, email_propietario, coeficiente')
           .in('id', unidadIdsVotaron)
-        setYaVotaron((unidadesVotaron || []).map((u: any) => ({
+        setYaVotaron(
+          (unidadesVotaron || []).map((u: any) => ({
+            id: u.id,
+            torre: u.torre || 'S/T',
+            numero: u.numero || 'S/N',
+            nombre_propietario: u.nombre_propietario || 'S/N',
+            email_propietario: u.email_propietario || '',
+            coeficiente: Number(u.coeficiente) || 0,
+            es_poder: esPoderPorUnidadVoto.get(u.id) ?? false,
+          }))
+        )
+      } else setYaVotaron([])
+
+      const soloUnidadesDemo =
+        asambleaFresh?.is_demo === true && !(asambleaFresh?.sandbox_usar_unidades_reales === true)
+      let queryUnidades = supabase
+        .from('unidades')
+        .select('id, torre, numero, nombre_propietario, email_propietario, coeficiente')
+        .eq('organization_id', orgId)
+      queryUnidades = soloUnidadesDemo
+        ? queryUnidades.eq('is_demo', true)
+        : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
+      const { data: todasUnidades } = await queryUnidades
+
+      const idsVotaronSet = new Set(unidadIdsVotaron)
+      const faltantesList = (todasUnidades || [])
+        .filter((u: any) => !idsVotaronSet.has(u.id))
+        .map((u: any) => ({
           id: u.id,
           torre: u.torre || 'S/T',
           numero: u.numero || 'S/N',
           nombre_propietario: u.nombre_propietario || 'S/N',
           email_propietario: u.email_propietario || '',
           coeficiente: Number(u.coeficiente) || 0,
-          es_poder: esPoderPorUnidadVoto.get(u.id) ?? false,
-        })))
-      } else setYaVotaron([])
-
-      const soloUnidadesDemo = asambleaFresh?.is_demo === true && !(asambleaFresh?.sandbox_usar_unidades_reales === true)
-      let queryUnidades = supabase
-        .from('unidades')
-        .select('id, torre, numero, nombre_propietario, email_propietario, coeficiente')
-        .eq('organization_id', orgId)
-      queryUnidades = soloUnidadesDemo ? queryUnidades.eq('is_demo', true) : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
-      const { data: todasUnidades } = await queryUnidades
-
-      const idsVotaronSet = new Set(unidadIdsVotaron)
-      const faltantesList = (todasUnidades || []).filter((u: any) => !idsVotaronSet.has(u.id)).map((u: any) => ({
-        id: u.id,
-        torre: u.torre || 'S/T',
-        numero: u.numero || 'S/N',
-        nombre_propietario: u.nombre_propietario || 'S/N',
-        email_propietario: u.email_propietario || '',
-        coeficiente: Number(u.coeficiente) || 0
-      }))
+        }))
       setFaltantes(faltantesList)
 
       // Si la verificación de quórum está activa, cargar paneles "Ya verificaron" / "Faltan por verificar" (solo sesión actual, con es_poder)
       if (asambleaFresh?.verificacion_asistencia_activa && orgId) {
         const esPoderVerificados = new Map<string, boolean>()
-        const { data: idsSesion, error: rpcError } = await supabase.rpc('unidad_ids_verificados_sesion_actual', {
-          p_asamblea_id: params.id,
-          p_pregunta_id: null,
-        })
+        const { data: idsSesion, error: rpcError } = await supabase.rpc(
+          'unidad_ids_verificados_sesion_actual',
+          {
+            p_asamblea_id: params.id,
+            p_pregunta_id: null,
+          }
+        )
         const idsVerificados = new Set<string>()
         if (!rpcError && idsSesion?.length !== undefined) {
-          (idsSesion as { unidad_id: string; es_poder?: boolean }[]).forEach((r) => {
+          ;(idsSesion as { unidad_id: string; es_poder?: boolean }[]).forEach((r) => {
             if (r.unidad_id) {
               idsVerificados.add(r.unidad_id)
               if (r.es_poder === true) esPoderVerificados.set(r.unidad_id, true)
             }
           })
         }
-        const soloDemo = asambleaFresh?.is_demo === true && !(asambleaFresh?.sandbox_usar_unidades_reales === true)
+        const soloDemo =
+          asambleaFresh?.is_demo === true && !(asambleaFresh?.sandbox_usar_unidades_reales === true)
         let qUnidades = supabase
           .from('unidades')
           .select('id, torre, numero, nombre_propietario, email_propietario, coeficiente')
           .eq('organization_id', orgId)
-        qUnidades = soloDemo ? qUnidades.eq('is_demo', true) : qUnidades.or('is_demo.eq.false,is_demo.is.null')
+        qUnidades = soloDemo
+          ? qUnidades.eq('is_demo', true)
+          : qUnidades.or('is_demo.eq.false,is_demo.is.null')
         const { data: todasUnidadesVerif } = await qUnidades
         const lista = (todasUnidadesVerif || []).map((u: any) => ({
           id: u.id,
@@ -811,7 +862,12 @@ export default function AsambleaAccesoPage() {
             quorum_alcanzado: !!v.quorum_alcanzado,
           })
         } else {
-          setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+          setStatsVerificacion({
+            total_verificados: 0,
+            coeficiente_verificado: 0,
+            porcentaje_verificado: 0,
+            quorum_alcanzado: false,
+          })
         }
       } else {
         const { data: sesionesData } = await supabase
@@ -831,7 +887,12 @@ export default function AsambleaAccesoPage() {
             quorum_alcanzado: !!s.quorum_alcanzado,
           })
         } else {
-          setStatsVerificacion({ total_verificados: 0, coeficiente_verificado: 0, porcentaje_verificado: 0, quorum_alcanzado: false })
+          setStatsVerificacion({
+            total_verificados: 0,
+            coeficiente_verificado: 0,
+            porcentaje_verificado: 0,
+            quorum_alcanzado: false,
+          })
         }
       }
       if (!nuevoValor) {
@@ -847,7 +908,10 @@ export default function AsambleaAccesoPage() {
       toggleVerificacion()
       return
     }
-    if (typeof window !== 'undefined' && window.localStorage.getItem(AVISO_REABRIR_QUORUM_OMITIR_KEY) === '1') {
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem(AVISO_REABRIR_QUORUM_OMITIR_KEY) === '1'
+    ) {
       toggleVerificacion()
       return
     }
@@ -970,7 +1034,9 @@ export default function AsambleaAccesoPage() {
                 <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Control de Acceso y Votaciones</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                  Control de Acceso y Votaciones
+                </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{asamblea?.nombre}</p>
               </div>
             </div>
@@ -1002,27 +1068,53 @@ export default function AsambleaAccesoPage() {
 
           {saldoInsuficiente && (
             <div className="mb-4 rounded-3xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 flex items-center gap-3">
-              <span className="text-amber-800 dark:text-amber-400 font-semibold">Saldo insuficiente para procesar esta asamblea.</span>
-              <span className="text-slate-700 dark:text-slate-300 text-sm">Billetera: {tokensDisponibles} tokens (créditos) · Se requieren {totalUnidadesConjunto} para esta operación.</span>
+              <span className="text-amber-800 dark:text-amber-400 font-semibold">
+                Saldo insuficiente para procesar esta asamblea.
+              </span>
+              <span className="text-slate-700 dark:text-slate-300 text-sm">
+                Billetera: {tokensDisponibles} tokens (créditos) · Se requieren {totalUnidadesConjunto} para
+                esta operación.
+              </span>
             </div>
           )}
 
           {/* 1. Enlace de votación — collapsable (abierto por defecto) */}
           <div className="w-full mb-3 rounded-3xl border border-slate-200 dark:border-white/10 overflow-hidden bg-white/95 dark:bg-slate-900/60">
-            <button type="button" onClick={() => setOpenEnlace((v) => !v)}
-              className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-white/5 transition-colors">
+            <button
+              type="button"
+              onClick={() => setOpenEnlace((v) => !v)}
+              className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-white/5 transition-colors"
+            >
               <div className="flex items-center gap-2 min-w-0">
                 <Link2 className="w-4 h-4 shrink-0 text-slate-400" />
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Enlace de votación</span>
-                <span className="text-xs text-slate-500 truncate max-w-48 sm:max-w-xs" title={urlPublica}>{urlPublica.replace(/^https?:\/\//, '').split('/')[0]}/…</span>
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  Enlace de votación
+                </span>
+                <span className="text-xs text-slate-500 truncate max-w-48 sm:max-w-xs" title={urlPublica}>
+                  {urlPublica.replace(/^https?:\/\//, '').split('/')[0]}/…
+                </span>
               </div>
-              {openEnlace ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
+              {openEnlace ? (
+                <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+              )}
             </button>
             {openEnlace && (
               <div className="px-4 pb-4 pt-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-t border-white/10">
                 <label className="sr-only">Enlace de votación</label>
-                <input type="text" readOnly value={urlPublica} className="flex-1 min-w-0 px-4 py-3 text-base bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-2xl text-slate-900 dark:text-slate-200 truncate font-sans" aria-label="URL de votación" />
-                <Button onClick={copiarEnlace} className="shrink-0 rounded-2xl font-semibold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center justify-center gap-2 py-2.5 px-4" title="Copiar enlace al portapapeles">
+                <input
+                  type="text"
+                  readOnly
+                  value={urlPublica}
+                  className="flex-1 min-w-0 px-4 py-3 text-base bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-2xl text-slate-900 dark:text-slate-200 truncate font-sans"
+                  aria-label="URL de votación"
+                />
+                <Button
+                  onClick={copiarEnlace}
+                  className="shrink-0 rounded-2xl font-semibold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center justify-center gap-2 py-2.5 px-4"
+                  title="Copiar enlace al portapapeles"
+                >
                   <Copy className="w-4 h-4" /> {copiado ? '¡Copiado!' : 'Copiar Enlace'}
                 </Button>
               </div>
@@ -1035,7 +1127,7 @@ export default function AsambleaAccesoPage() {
               'w-full mb-3 rounded-3xl border overflow-hidden',
               verificacionActiva
                 ? 'border-emerald-400/50 bg-emerald-50 dark:bg-emerald-950/30'
-                : 'border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60',
+                : 'border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60'
             )}
           >
             <button
@@ -1044,15 +1136,27 @@ export default function AsambleaAccesoPage() {
               className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-white/5 transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <UserCheck className="w-4 h-4 shrink-0" style={{ color: verificacionActiva ? '#4ade80' : '#94a3b8' }} />
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Verificación manual de respaldo</span>
+                <UserCheck
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: verificacionActiva ? '#4ade80' : '#94a3b8' }}
+                />
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  Verificación manual de respaldo
+                </span>
                 {statsVerificacion && (
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statsVerificacion.quorum_alcanzado ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'}`}>
-                    {statsVerificacion.porcentaje_verificado.toFixed(1)}% · {statsVerificacion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
+                  <span
+                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${statsVerificacion.quorum_alcanzado ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'}`}
+                  >
+                    {statsVerificacion.porcentaje_verificado.toFixed(1)}% ·{' '}
+                    {statsVerificacion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
                   </span>
                 )}
               </div>
-              {openVerificacion ? <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
+              {openVerificacion ? (
+                <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+              )}
             </button>
             {openVerificacion && (
               <div className="px-4 pb-4 pt-0 space-y-2 border-t border-white/10">
@@ -1062,9 +1166,17 @@ export default function AsambleaAccesoPage() {
                     : 'Inactiva — El quórum sigue funcionando automáticamente por presencia activa y coeficiente representado.'}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2 items-stretch">
-                  <Button type="button" onClick={onActivarVerificacionClick} disabled={toggling}
-                    className={`rounded-2xl font-semibold text-sm py-2 px-4 w-full sm:w-auto justify-center ${verificacionActiva ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white`}>
-                    {toggling ? <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent inline-block" /> : <UserCheck className="w-4 h-4" />}
+                  <Button
+                    type="button"
+                    onClick={onActivarVerificacionClick}
+                    disabled={toggling}
+                    className={`rounded-2xl font-semibold text-sm py-2 px-4 w-full sm:w-auto justify-center ${verificacionActiva ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white`}
+                  >
+                    {toggling ? (
+                      <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent inline-block" />
+                    ) : (
+                      <UserCheck className="w-4 h-4" />
+                    )}
                     <span className="ml-1.5">{verificacionActiva ? 'Desactivar' : 'Activar'}</span>
                   </Button>
                   <Button
@@ -1078,10 +1190,15 @@ export default function AsambleaAccesoPage() {
                 {statsVerificacion && (
                   <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
                     <span className="text-slate-400">Presencia confirmada (general):</span>
-                    <span className={`font-bold ${statsVerificacion.quorum_alcanzado ? 'text-green-400' : statsVerificacion.porcentaje_verificado >= 30 ? 'text-amber-400' : 'text-red-400'}`}>
+                    <span
+                      className={`font-bold ${statsVerificacion.quorum_alcanzado ? 'text-green-400' : statsVerificacion.porcentaje_verificado >= 30 ? 'text-amber-400' : 'text-red-400'}`}
+                    >
                       {statsVerificacion.porcentaje_verificado.toFixed(1)}%
                     </span>
-                    <span className="text-slate-400">({statsVerificacion.total_verificados} un. · coef. {statsVerificacion.coeficiente_verificado.toFixed(4)}%)</span>
+                    <span className="text-slate-400">
+                      ({statsVerificacion.total_verificados} un. · coef.{' '}
+                      {statsVerificacion.coeficiente_verificado.toFixed(4)}%)
+                    </span>
                   </div>
                 )}
               </div>
@@ -1091,59 +1208,66 @@ export default function AsambleaAccesoPage() {
           {/* Cronómetro de intervención (indicador global) */}
           {mostrarCronometroConfig && participationTimerEnabled && (
             <div
-            className={cn(
-              'w-full mb-3 rounded-3xl border overflow-hidden',
-              asamblea?.participacion_timer_end_at && Date.parse(asamblea.participacion_timer_end_at) > Date.now()
-                ? 'border-indigo-300/50 bg-indigo-50 dark:border-indigo-500/30 dark:bg-indigo-950/40'
-                : 'border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60',
-            )}
-          >
-            <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <Clock className="w-5 h-5 text-indigo-300" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Cronómetro de intervención</p>
-                  <p className="text-xs text-slate-400">
-                    {asamblea?.participacion_timer_end_at && Date.parse(asamblea.participacion_timer_end_at) > Date.now()
-                      ? 'Activo (cuenta regresivo)'
-                      : 'Inactivo (muestra default, sin contar)'}
+              className={cn(
+                'w-full mb-3 rounded-3xl border overflow-hidden',
+                asamblea?.participacion_timer_end_at &&
+                  Date.parse(asamblea.participacion_timer_end_at) > Date.now()
+                  ? 'border-indigo-300/50 bg-indigo-50 dark:border-indigo-500/30 dark:bg-indigo-950/40'
+                  : 'border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/60'
+              )}
+            >
+              <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Clock className="w-5 h-5 text-indigo-300" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      Cronómetro de intervención
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      {asamblea?.participacion_timer_end_at &&
+                      Date.parse(asamblea.participacion_timer_end_at) > Date.now()
+                        ? 'Activo (cuenta regresivo)'
+                        : 'Inactivo (muestra default, sin contar)'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <p className="font-mono text-xl sm:text-2xl font-bold text-indigo-200 tabular-nums">
+                    {formatMMSS(timerSecondsLeft)}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <p className="font-mono text-xl sm:text-2xl font-bold text-indigo-200 tabular-nums">
-                  {formatMMSS(timerSecondsLeft)}
+
+              <div className="px-4 pb-4 space-y-3">
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-3 max-w-md">
+                  <label className="text-xs text-slate-700 dark:text-slate-300 block mb-2">
+                    Iniciar (esta vez)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      max={180}
+                      value={timerStartDraftMinutes}
+                      onChange={(e) => setTimerStartDraftMinutes(Number(e.target.value))}
+                      className="w-20 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-slate-900/30 text-slate-900 dark:text-slate-200 px-2 py-2"
+                    />
+                    <Button
+                      type="button"
+                      onClick={iniciarCronometroAdmin}
+                      disabled={timerStarting}
+                      className="rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-semibold"
+                    >
+                      {timerStarting ? 'Iniciando…' : 'Activar'}
+                    </Button>
+                  </div>
+                </div>
+
+                <p className="text-xs text-slate-400">
+                  No cierra preguntas ni afecta la votación. Solo sincroniza un indicador de tiempo para
+                  intervenciones.
                 </p>
               </div>
-            </div>
-
-            <div className="px-4 pb-4 space-y-3">
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-3 max-w-md">
-                <label className="text-xs text-slate-700 dark:text-slate-300 block mb-2">Iniciar (esta vez)</label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={1}
-                    max={180}
-                    value={timerStartDraftMinutes}
-                    onChange={(e) => setTimerStartDraftMinutes(Number(e.target.value))}
-                    className="w-20 rounded-xl border border-slate-300 dark:border-white/20 bg-white dark:bg-slate-900/30 text-slate-900 dark:text-slate-200 px-2 py-2"
-                  />
-                  <Button
-                    type="button"
-                    onClick={iniciarCronometroAdmin}
-                    disabled={timerStarting}
-                    className="rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-semibold"
-                  >
-                    {timerStarting ? 'Iniciando…' : 'Activar'}
-                  </Button>
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-400">
-                No cierra preguntas ni afecta la votación. Solo sincroniza un indicador de tiempo para intervenciones.
-              </p>
-            </div>
             </div>
           )}
 
@@ -1180,10 +1304,12 @@ export default function AsambleaAccesoPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6 flex flex-col items-center">
-                <div className="bg-white p-4 rounded-3xl shadow-inner border border-gray-100 mb-4" role="img" aria-label="Código QR de acceso a la votación">
-                  {urlPublica && (
-                    <QRCodeSVG value={urlPublica} size={180} level="H" includeMargin />
-                  )}
+                <div
+                  className="bg-white p-4 rounded-3xl shadow-inner border border-gray-100 mb-4"
+                  role="img"
+                  aria-label="Código QR de acceso a la votación"
+                >
+                  {urlPublica && <QRCodeSVG value={urlPublica} size={180} level="H" includeMargin />}
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 text-center mb-4">
                   Los asambleístas deben escanear este código para ingresar a la votación.
@@ -1193,8 +1319,7 @@ export default function AsambleaAccesoPage() {
                 </p>
               </CardContent>
             </Card>
-
-            </div>
+          </div>
 
           {/* Paneles: con verificación de quórum activa → 2 paneles; si no → Pendientes, Ya votaron y Sesión activa (ocultable) */}
           <div className="lg:col-span-2">
@@ -1211,8 +1336,10 @@ export default function AsambleaAccesoPage() {
                     {statsDesglose && (
                       <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1 font-medium">
                         Quórum {statsDesglose.porcentaje_total.toFixed(1)}%
-                        {statsDesglose.porcentaje_directo > 0 && ` · ${statsDesglose.porcentaje_directo.toFixed(1)}% directos`}
-                        {statsDesglose.porcentaje_poder > 0 && ` · ${statsDesglose.porcentaje_poder.toFixed(1)}% por poder`}
+                        {statsDesglose.porcentaje_directo > 0 &&
+                          ` · ${statsDesglose.porcentaje_directo.toFixed(1)}% directos`}
+                        {statsDesglose.porcentaje_poder > 0 &&
+                          ` · ${statsDesglose.porcentaje_poder.toFixed(1)}% por poder`}
                         {statsDesglose.quorum_alcanzado && ' · ✓ Ley 675'}
                       </p>
                     )}
@@ -1220,7 +1347,10 @@ export default function AsambleaAccesoPage() {
                       Unidades con presencia confirmada en la sesión actual
                     </p>
                     <div className="relative mt-2">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                      <Search
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
                       <input
                         type="search"
                         placeholder="Buscar..."
@@ -1234,15 +1364,27 @@ export default function AsambleaAccesoPage() {
                   <CardContent className="p-0 flex-1 min-h-0 flex flex-col">
                     <div className="flex-1 overflow-y-auto overscroll-contain">
                       {verificadosFiltrados.length === 0 ? (
-                        <div className="p-4 text-center text-sm text-gray-500">Aún no hay confirmaciones de presencia en esta sesión.</div>
+                        <div className="p-4 text-center text-sm text-gray-500">
+                          Aún no hay confirmaciones de presencia en esta sesión.
+                        </div>
                       ) : (
                         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                           {verificadosFiltrados.map((u) => (
-                            <li key={u.id} className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                              <div className="font-medium text-gray-900 dark:text-white">{u.es_poder ? 'Poder · ' : ''}{u.torre} - {u.numero}</div>
-                              <div className="text-gray-600 dark:text-gray-400 truncate">{u.nombre_propietario}</div>
+                            <li
+                              key={u.id}
+                              className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                            >
+                              <div className="font-medium text-gray-900 dark:text-white">
+                                {u.es_poder ? 'Poder · ' : ''}
+                                {u.torre} - {u.numero}
+                              </div>
+                              <div className="text-gray-600 dark:text-gray-400 truncate">
+                                {u.nombre_propietario}
+                              </div>
                               <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
-                              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{u.coeficiente.toFixed(2)}%</div>
+                              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                {u.coeficiente.toFixed(2)}%
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1263,7 +1405,10 @@ export default function AsambleaAccesoPage() {
                       Unidades pendientes de confirmación de presencia en esta sesión
                     </p>
                     <div className="relative mt-2">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                      <Search
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
                       <input
                         type="search"
                         placeholder="Buscar..."
@@ -1279,16 +1424,27 @@ export default function AsambleaAccesoPage() {
                       {faltanVerificarFiltrados.length === 0 ? (
                         <div className="p-4 text-center text-sm text-gray-500 flex items-center gap-2 justify-center">
                           <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                          {faltanVerificar.length === 0 ? 'Todas las unidades ya verificaron.' : 'Ninguna unidad coincide con la búsqueda.'}
+                          {faltanVerificar.length === 0
+                            ? 'Todas las unidades ya verificaron.'
+                            : 'Ninguna unidad coincide con la búsqueda.'}
                         </div>
                       ) : (
                         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                           {faltanVerificarFiltrados.map((u) => (
-                            <li key={u.id} className="px-4 py-2 text-sm hover:bg-amber-50/50 dark:hover:bg-amber-900/10">
-                              <div className="font-medium text-gray-900 dark:text-white">{u.torre} - {u.numero}</div>
-                              <div className="text-gray-600 dark:text-gray-400 truncate">{u.nombre_propietario}</div>
+                            <li
+                              key={u.id}
+                              className="px-4 py-2 text-sm hover:bg-amber-50/50 dark:hover:bg-amber-900/10"
+                            >
+                              <div className="font-medium text-gray-900 dark:text-white">
+                                {u.torre} - {u.numero}
+                              </div>
+                              <div className="text-gray-600 dark:text-gray-400 truncate">
+                                {u.nombre_propietario}
+                              </div>
                               <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
-                              <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">{u.coeficiente.toFixed(2)}%</div>
+                              <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">
+                                {u.coeficiente.toFixed(2)}%
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1311,7 +1467,10 @@ export default function AsambleaAccesoPage() {
                       Unidades que aún no han votado — para localizar y alcanzar quórum
                     </p>
                     <div className="relative mt-2">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                      <Search
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
                       <input
                         type="search"
                         placeholder="Buscar..."
@@ -1327,16 +1486,27 @@ export default function AsambleaAccesoPage() {
                       {faltantesFiltrados.length === 0 ? (
                         <div className="p-4 text-center text-sm text-gray-500 flex items-center gap-2 justify-center">
                           <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                          {faltantes.length === 0 ? 'Todas las unidades ya votaron.' : 'Ninguna unidad coincide con la búsqueda.'}
+                          {faltantes.length === 0
+                            ? 'Todas las unidades ya votaron.'
+                            : 'Ninguna unidad coincide con la búsqueda.'}
                         </div>
                       ) : (
                         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                           {faltantesFiltrados.map((u) => (
-                            <li key={u.id} className="px-4 py-2 text-sm hover:bg-amber-50/50 dark:hover:bg-amber-900/10">
-                              <div className="font-medium text-gray-900 dark:text-white">{u.torre} - {u.numero}</div>
-                              <div className="text-gray-600 dark:text-gray-400 truncate">{u.nombre_propietario}</div>
+                            <li
+                              key={u.id}
+                              className="px-4 py-2 text-sm hover:bg-amber-50/50 dark:hover:bg-amber-900/10"
+                            >
+                              <div className="font-medium text-gray-900 dark:text-white">
+                                {u.torre} - {u.numero}
+                              </div>
+                              <div className="text-gray-600 dark:text-gray-400 truncate">
+                                {u.nombre_propietario}
+                              </div>
                               <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
-                              <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">{u.coeficiente.toFixed(2)}%</div>
+                              <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">
+                                {u.coeficiente.toFixed(2)}%
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1353,11 +1523,12 @@ export default function AsambleaAccesoPage() {
                       Ya Votaron
                       <span className="font-bold tabular-nums">({yaVotaron.length})</span>
                     </CardTitle>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Tienen registro en votos
-                    </p>
+                    <p className="text-xs text-slate-400 mt-1">Tienen registro en votos</p>
                     <div className="relative mt-2">
-                      <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                      <Search
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                        aria-hidden="true"
+                      />
                       <input
                         type="search"
                         placeholder="Buscar..."
@@ -1371,15 +1542,27 @@ export default function AsambleaAccesoPage() {
                   <CardContent className="p-0 flex-1 min-h-0 flex flex-col">
                     <div className="flex-1 overflow-y-auto overscroll-contain max-h-[28vh]">
                       {yaVotaronFiltrados.length === 0 ? (
-                        <div className="p-4 text-center text-sm text-gray-500">Ninguna unidad ha votado aún.</div>
+                        <div className="p-4 text-center text-sm text-gray-500">
+                          Ninguna unidad ha votado aún.
+                        </div>
                       ) : (
                         <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                           {yaVotaronFiltrados.map((u) => (
-                            <li key={u.id} className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                              <div className="font-medium text-gray-900 dark:text-white">{u.es_poder ? 'Poder · ' : ''}{u.torre} - {u.numero}</div>
-                              <div className="text-gray-600 dark:text-gray-400 truncate">{u.nombre_propietario}</div>
+                            <li
+                              key={u.id}
+                              className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                            >
+                              <div className="font-medium text-gray-900 dark:text-white">
+                                {u.es_poder ? 'Poder · ' : ''}
+                                {u.torre} - {u.numero}
+                              </div>
+                              <div className="text-gray-600 dark:text-gray-400 truncate">
+                                {u.nombre_propietario}
+                              </div>
                               <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
-                              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{u.coeficiente.toFixed(2)}%</div>
+                              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                {u.coeficiente.toFixed(2)}%
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1418,7 +1601,10 @@ export default function AsambleaAccesoPage() {
                     </p>
                     {showSesionActivaPanel && (
                       <div className="relative mt-2">
-                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
+                        <Search
+                          className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                          aria-hidden="true"
+                        />
                         <input
                           type="search"
                           placeholder="Buscar..."
@@ -1441,11 +1627,20 @@ export default function AsambleaAccesoPage() {
                         ) : (
                           <ul className="divide-y divide-gray-100 dark:divide-gray-800">
                             {asistentesFiltrados.map((a) => (
-                              <li key={a.id} className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                                <div className="font-medium text-gray-900 dark:text-white">{a.torre} - {a.numero}</div>
-                                <div className="text-gray-600 dark:text-gray-400 truncate">{a.nombre_propietario}</div>
+                              <li
+                                key={a.id}
+                                className="px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                              >
+                                <div className="font-medium text-gray-900 dark:text-white">
+                                  {a.torre} - {a.numero}
+                                </div>
+                                <div className="text-gray-600 dark:text-gray-400 truncate">
+                                  {a.nombre_propietario}
+                                </div>
                                 <div className="text-xs text-gray-500 truncate">{a.email_propietario}</div>
-                                <div className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">{a.coeficiente.toFixed(2)}%</div>
+                                <div className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">
+                                  {a.coeficiente.toFixed(2)}%
+                                </div>
                               </li>
                             ))}
                           </ul>
@@ -1462,101 +1657,109 @@ export default function AsambleaAccesoPage() {
           {preguntasConResultados.length > 0 && (
             <div className="w-full lg:col-span-3 mt-6">
               <Card className="w-full rounded-3xl border border-slate-200 dark:border-white/10 overflow-hidden bg-white/95 dark:bg-slate-900/60">
-              <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-[rgba(255,255,255,0.1)] py-4 px-6">
-                <div>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Vote className="w-5 h-5 text-emerald-500" />
-                    Avance de votaciones
-                  </CardTitle>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    Línea vertical = mayoría necesaria (umbral de cada pregunta). Los totales bajo cada pregunta son solo de esa
-                    pregunta (unidades del conjunto: {quorum?.total_unidades ?? '—'}). Actualización cada 10 s.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setGraficaMaximizada(true)}
-                  className="shrink-0 rounded-3xl border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                  title="Ver gráfica en grande (pop-up)"
-                >
-                  <Maximize2 className="w-4 h-4 mr-1" />
-                  Ver grande
-                </Button>
-              </CardHeader>
-              <CardContent className="p-6 space-y-8">
-                {preguntasConResultados.map((preg) => {
-                  const av = preguntasAvance.find((a) => a.id === preg.id)
-                  const pctRelevante = (r: ResultadoOpcion) =>
-                    preg.tipo_votacion === 'nominal' ? (r.porcentaje_nominal_total ?? 0) : r.porcentaje_coeficiente_total
-                  const maxLabelLen = esMobile ? 14 : 22
-                  const data: BarChartData[] = preg.resultados.map((r) => {
-                    const pct = pctRelevante(r)
-                    const texto = r.opcion_texto || ''
-                    return {
-                      name: texto.length > maxLabelLen + 2 ? texto.slice(0, maxLabelLen) + '…' : texto,
-                      fullName: texto,
-                      porcentaje: Math.round(pct * 100) / 100,
-                      votosCantidad: Number(r.votos_cantidad) || 0,
-                      coeficienteSum: Number(r.votos_coeficiente) || 0,
-                      color: r.color,
-                      aprueba: preg.umbral_aprobacion != null && pct >= preg.umbral_aprobacion
-                    }
-                  })
-                  const umbral = preg.umbral_aprobacion ?? 51
-                  const tipoV = (preg.tipo_votacion ?? av?.tipo_votacion ?? 'coeficiente') === 'nominal' ? 'nominal' : 'coeficiente'
-                  return (
-                    <div key={preg.id} className="space-y-3 min-w-0">
-                      <p className="text-base font-semibold text-slate-900 dark:text-slate-200 line-clamp-2">
-                        {preg.texto_pregunta}
-                      </p>
-                      {av && (
-                        <ResumenLineaAvanceGrafica
-                          av={av}
-                          totalUnidadesConjunto={quorum?.total_unidades}
-                          tipoV={tipoV}
-                          size="sm"
-                        />
-                      )}
-                      <div className="w-full pt-2">
-                        <div className="w-full">
-                          <VotacionBarChart
-                            data={data}
-                            umbral={umbral}
-                            tipoVotacion={preg.tipo_votacion ?? 'coeficiente'}
-                            variant="panel"
+                <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-[rgba(255,255,255,0.1)] py-4 px-6">
+                  <div>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Vote className="w-5 h-5 text-emerald-500" />
+                      Avance de votaciones
+                    </CardTitle>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Línea vertical = mayoría necesaria (umbral de cada pregunta). Los totales bajo cada
+                      pregunta son solo de esa pregunta (unidades del conjunto:{' '}
+                      {quorum?.total_unidades ?? '—'}). Actualización cada 10 s.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setGraficaMaximizada(true)}
+                    className="shrink-0 rounded-3xl border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                    title="Ver gráfica en grande (pop-up)"
+                  >
+                    <Maximize2 className="w-4 h-4 mr-1" />
+                    Ver grande
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-6 space-y-8">
+                  {preguntasConResultados.map((preg) => {
+                    const av = preguntasAvance.find((a) => a.id === preg.id)
+                    const pctRelevante = (r: ResultadoOpcion) =>
+                      preg.tipo_votacion === 'nominal'
+                        ? (r.porcentaje_nominal_total ?? 0)
+                        : r.porcentaje_coeficiente_total
+                    const maxLabelLen = esMobile ? 14 : 22
+                    const data: BarChartData[] = preg.resultados.map((r) => {
+                      const pct = pctRelevante(r)
+                      const texto = r.opcion_texto || ''
+                      return {
+                        name: texto.length > maxLabelLen + 2 ? texto.slice(0, maxLabelLen) + '…' : texto,
+                        fullName: texto,
+                        porcentaje: Math.round(pct * 100) / 100,
+                        votosCantidad: Number(r.votos_cantidad) || 0,
+                        coeficienteSum: Number(r.votos_coeficiente) || 0,
+                        color: r.color,
+                        aprueba: preg.umbral_aprobacion != null && pct >= preg.umbral_aprobacion,
+                      }
+                    })
+                    const umbral = preg.umbral_aprobacion ?? 51
+                    const tipoV =
+                      (preg.tipo_votacion ?? av?.tipo_votacion ?? 'coeficiente') === 'nominal'
+                        ? 'nominal'
+                        : 'coeficiente'
+                    return (
+                      <div key={preg.id} className="space-y-3 min-w-0">
+                        <p className="text-base font-semibold text-slate-900 dark:text-slate-200 line-clamp-2">
+                          {preg.texto_pregunta}
+                        </p>
+                        {av && (
+                          <ResumenLineaAvanceGrafica
+                            av={av}
+                            totalUnidadesConjunto={quorum?.total_unidades}
+                            tipoV={tipoV}
+                            size="sm"
                           />
+                        )}
+                        <div className="w-full pt-2">
+                          <div className="w-full">
+                            <VotacionBarChart
+                              data={data}
+                              umbral={umbral}
+                              tipoVotacion={preg.tipo_votacion ?? 'coeficiente'}
+                              variant="panel"
+                            />
+                          </div>
                         </div>
+                        {data.some((d) => d.aprueba) && (
+                          <div className="flex flex-wrap gap-2">
+                            {data
+                              .filter((d) => d.aprueba)
+                              .map((d, i) => (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center px-3 py-1.5 rounded-3xl text-sm font-bold text-emerald-200 bg-emerald-900/40 border border-emerald-600"
+                                  style={{ boxShadow: '0 0 12px rgba(16, 185, 129, 0.4)' }}
+                                >
+                                  MAYORÍA ALCANZADA — {d.name}:{' '}
+                                  {preg.tipo_votacion === 'nominal' ? (
+                                    <>
+                                      {d.porcentaje}% · {d.votosCantidad}{' '}
+                                      {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                    </>
+                                  ) : (
+                                    <>
+                                      {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
+                                      {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                    </>
+                                  )}
+                                </span>
+                              ))}
+                          </div>
+                        )}
                       </div>
-                      {data.some((d) => d.aprueba) && (
-                        <div className="flex flex-wrap gap-2">
-                          {data.filter((d) => d.aprueba).map((d, i) => (
-                            <span
-                              key={i}
-                              className="inline-flex items-center px-3 py-1.5 rounded-3xl text-sm font-bold text-emerald-200 bg-emerald-900/40 border border-emerald-600"
-                              style={{ boxShadow: '0 0 12px rgba(16, 185, 129, 0.4)' }}
-                            >
-                              MAYORÍA ALCANZADA — {d.name}:{' '}
-                              {preg.tipo_votacion === 'nominal' ? (
-                                <>
-                                  {d.porcentaje}% · {d.votosCantidad}{' '}
-                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                                </>
-                              ) : (
-                                <>
-                                  {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
-                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                                </>
-                              )}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </CardContent>
+                    )
+                  })}
+                </CardContent>
               </Card>
             </div>
           )}
@@ -1566,18 +1769,24 @@ export default function AsambleaAccesoPage() {
       {/* Modal: gráfica de avance en grande (pop-up) */}
       {/* Modal: Aviso al reabrir quórum (activar verificación) */}
       <Dialog open={showModalAvisoReabrirQuorum} onOpenChange={setShowModalAvisoReabrirQuorum}>
-        <DialogContent className="max-w-lg rounded-3xl border border-[rgba(255,255,255,0.15)]" style={{ backgroundColor: '#0B0E14' }} showCloseButton={false}>
+        <DialogContent
+          className="max-w-lg rounded-3xl border border-[rgba(255,255,255,0.15)]"
+          style={{ backgroundColor: '#0B0E14' }}
+          showCloseButton={false}
+        >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-indigo-300">
               <UserCheck className="w-5 h-5" />
               Al reabrir la verificación manual de respaldo
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Se abre una nueva sesión de respaldo manual. El quórum principal sigue recalculándose automáticamente por presencia activa.
+              Se abre una nueva sesión de respaldo manual. El quórum principal sigue recalculándose
+              automáticamente por presencia activa.
             </DialogDescription>
             <div className="space-y-2 text-left text-sm text-slate-400 mt-2">
               <p>
-                Al cerrar la verificación, el resultado quedará registrado en el acta como asistencia general de la asamblea (no se asocia a preguntas concretas).
+                Al cerrar la verificación, el resultado quedará registrado en el acta como asistencia general
+                de la asamblea (no se asocia a preguntas concretas).
               </p>
               <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-400 mt-3">
                 <input
@@ -1591,10 +1800,17 @@ export default function AsambleaAccesoPage() {
             </div>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">
-            <Button variant="outline" onClick={() => setShowModalAvisoReabrirQuorum(false)} className="w-full sm:flex-1 border-slate-600 text-slate-300">
+            <Button
+              variant="outline"
+              onClick={() => setShowModalAvisoReabrirQuorum(false)}
+              className="w-full sm:flex-1 border-slate-600 text-slate-300"
+            >
               Cancelar
             </Button>
-            <Button onClick={confirmarAvisoReabrirQuorum} className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button
+              onClick={confirmarAvisoReabrirQuorum}
+              className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700 text-white"
+            >
               Entendido, activar respaldo manual
             </Button>
           </div>
@@ -1602,7 +1818,11 @@ export default function AsambleaAccesoPage() {
       </Dialog>
 
       <Dialog open={graficaMaximizada} onOpenChange={setGraficaMaximizada}>
-        <DialogContent showCloseButton={false} className="max-w-6xl w-[95vw] max-h-[95vh] overflow-y-auto p-8 rounded-3xl border border-[rgba(255,255,255,0.1)]" style={{ backgroundColor: '#0B0E14' }}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-6xl w-[95vw] max-h-[95vh] overflow-y-auto p-8 rounded-3xl border border-[rgba(255,255,255,0.1)]"
+          style={{ backgroundColor: '#0B0E14' }}
+        >
           <DialogHeader className="flex flex-row items-center justify-between gap-4 pr-10">
             <DialogTitle className="flex items-center gap-2 text-xl text-slate-100">
               <Vote className="w-6 h-6 text-emerald-500" />
@@ -1624,7 +1844,9 @@ export default function AsambleaAccesoPage() {
               {preguntasConResultados.map((preg) => {
                 const av = preguntasAvance.find((a) => a.id === preg.id)
                 const pctRelevante = (r: ResultadoOpcion) =>
-                  preg.tipo_votacion === 'nominal' ? (r.porcentaje_nominal_total ?? 0) : r.porcentaje_coeficiente_total
+                  preg.tipo_votacion === 'nominal'
+                    ? (r.porcentaje_nominal_total ?? 0)
+                    : r.porcentaje_coeficiente_total
                 const data: BarChartData[] = preg.resultados.map((r) => {
                   const pct = pctRelevante(r)
                   return {
@@ -1634,11 +1856,14 @@ export default function AsambleaAccesoPage() {
                     votosCantidad: Number(r.votos_cantidad) || 0,
                     coeficienteSum: Number(r.votos_coeficiente) || 0,
                     color: r.color,
-                    aprueba: preg.umbral_aprobacion != null && pct >= preg.umbral_aprobacion
+                    aprueba: preg.umbral_aprobacion != null && pct >= preg.umbral_aprobacion,
                   }
                 })
                 const umbral = preg.umbral_aprobacion ?? 51
-                const tipoVModal = (preg.tipo_votacion ?? av?.tipo_votacion ?? 'coeficiente') === 'nominal' ? 'nominal' : 'coeficiente'
+                const tipoVModal =
+                  (preg.tipo_votacion ?? av?.tipo_votacion ?? 'coeficiente') === 'nominal'
+                    ? 'nominal'
+                    : 'coeficiente'
                 return (
                   <div key={preg.id} className="space-y-4">
                     <p className="text-xl sm:text-2xl font-bold text-slate-100 leading-snug">
@@ -1663,26 +1888,28 @@ export default function AsambleaAccesoPage() {
                     </div>
                     {data.some((d) => d.aprueba) && (
                       <div className="flex flex-wrap gap-2 mt-3">
-                        {data.filter((d) => d.aprueba).map((d, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center px-4 py-2 rounded-3xl text-base font-bold text-emerald-200 bg-emerald-900/40 border border-emerald-600"
-                            style={{ boxShadow: '0 0 16px rgba(16, 185, 129, 0.5)' }}
-                          >
-                            MAYORÍA ALCANZADA — {d.fullName}:{' '}
-                            {preg.tipo_votacion === 'nominal' ? (
-                              <>
-                                {d.porcentaje}% · {d.votosCantidad}{' '}
-                                {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                              </>
-                            ) : (
-                              <>
-                                {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
-                                {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                              </>
-                            )}
-                          </span>
-                        ))}
+                        {data
+                          .filter((d) => d.aprueba)
+                          .map((d, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center px-4 py-2 rounded-3xl text-base font-bold text-emerald-200 bg-emerald-900/40 border border-emerald-600"
+                              style={{ boxShadow: '0 0 16px rgba(16, 185, 129, 0.5)' }}
+                            >
+                              MAYORÍA ALCANZADA — {d.fullName}:{' '}
+                              {preg.tipo_votacion === 'nominal' ? (
+                                <>
+                                  {d.porcentaje}% · {d.votosCantidad}{' '}
+                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                </>
+                              ) : (
+                                <>
+                                  {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
+                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                </>
+                              )}
+                            </span>
+                          ))}
                       </div>
                     )}
                   </div>
@@ -1703,7 +1930,10 @@ export default function AsambleaAccesoPage() {
                   Unidades que aún no han votado en esta asamblea
                 </p>
                 <div className="relative mt-2">
-                  <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
+                  <Search
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+                    aria-hidden="true"
+                  />
                   <input
                     type="search"
                     placeholder="Buscar..."
@@ -1718,7 +1948,9 @@ export default function AsambleaAccesoPage() {
                 {faltantesFiltrados.length === 0 ? (
                   <div className="p-4 text-center text-sm text-slate-300 flex items-center gap-2 justify-center">
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                    {faltantes.length === 0 ? 'Todas las unidades ya votaron.' : 'Ninguna unidad coincide con la búsqueda.'}
+                    {faltantes.length === 0
+                      ? 'Todas las unidades ya votaron.'
+                      : 'Ninguna unidad coincide con la búsqueda.'}
                   </div>
                 ) : (
                   <ul className="divide-y divide-slate-700/80">
@@ -1727,9 +1959,13 @@ export default function AsambleaAccesoPage() {
                         <div className="font-medium text-slate-100">
                           {u.torre} - {u.numero}
                         </div>
-                        <div className="text-slate-300 truncate text-xs sm:text-sm">{u.nombre_propietario}</div>
+                        <div className="text-slate-300 truncate text-xs sm:text-sm">
+                          {u.nombre_propietario}
+                        </div>
                         <div className="text-xs text-slate-400 truncate">{u.email_propietario}</div>
-                        <div className="text-xs font-mono text-amber-300/90 mt-0.5">{u.coeficiente.toFixed(2)}%</div>
+                        <div className="text-xs font-mono text-amber-300/90 mt-0.5">
+                          {u.coeficiente.toFixed(2)}%
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -1746,7 +1982,6 @@ export default function AsambleaAccesoPage() {
         asambleaId={params.id}
         onGuardado={loadAvanceVotaciones}
       />
-
     </div>
   )
 }

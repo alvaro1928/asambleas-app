@@ -23,7 +23,9 @@ export default function DashboardLegalPage() {
 
   useEffect(() => {
     const run = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.replace('/login?redirect=/dashboard/legal')
         return
@@ -41,10 +43,7 @@ export default function DashboardLegalPage() {
     run()
   }, [activa, router])
 
-  const docByKey = useMemo(
-    () => new Map(documentos.map((d) => [d.key, d])),
-    [documentos]
-  )
+  const docByKey = useMemo(() => new Map(documentos.map((d) => [d.key, d])), [documentos])
 
   const docActiva = docByKey.get(activa) ?? documentos[0]
 
@@ -64,18 +63,25 @@ export default function DashboardLegalPage() {
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <Link href="/dashboard" className="-m-2 p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+            <Link
+              href="/dashboard"
+              className="-m-2 p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-gray-900 dark:text-white truncate">Legal</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 truncate">Términos, EULA y políticas vigentes del servicio</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                Términos, EULA y políticas vigentes del servicio
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <AdminThemeToggle />
             <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">
-              {docActiva?.ultima_actualizacion ? `Actualizado: ${docActiva.ultima_actualizacion}` : 'Actualizado recientemente'}
+              {docActiva?.ultima_actualizacion
+                ? `Actualizado: ${docActiva.ultima_actualizacion}`
+                : 'Actualizado recientemente'}
             </span>
           </div>
         </div>
@@ -111,7 +117,9 @@ export default function DashboardLegalPage() {
 
           <section className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-7">
             {!docActiva ? (
-              <div className="text-sm text-gray-500 dark:text-gray-400">No hay contenido legal disponible.</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                No hay contenido legal disponible.
+              </div>
             ) : (
               <>
                 <div className="flex items-start gap-3 mb-4">
@@ -136,4 +144,3 @@ export default function DashboardLegalPage() {
     </div>
   )
 }
-

@@ -27,9 +27,7 @@ type VotoEstadoDelegado = {
   registrado_por_delegado: boolean
 }
 
-function parsearResultadosStats(
-  statsData: Record<string, unknown>[] | null
-): ResultadoOpcionGrafica[] {
+function parsearResultadosStats(statsData: Record<string, unknown>[] | null): ResultadoOpcionGrafica[] {
   const rows = statsData ?? []
   const s = rows[0] as { resultados?: unknown } | undefined
   if (s?.resultados) {
@@ -155,10 +153,7 @@ export async function POST(request: NextRequest) {
     const mapVotoRow = (v: Record<string, unknown>): VotoEstadoDelegado => ({
       unidad_id: v.unidad_id as string,
       pregunta_id: v.pregunta_id as string,
-      opcion_id:
-        esRegistradoPorDelegado(v)
-          ? (v.opcion_id as string)
-          : null,
+      opcion_id: esRegistradoPorDelegado(v) ? (v.opcion_id as string) : null,
       es_poder: !!v.es_poder,
       registrado_por_delegado: esRegistradoPorDelegado(v),
     })

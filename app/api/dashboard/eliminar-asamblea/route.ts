@@ -30,10 +30,7 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (fetchError || !asamblea) {
-      return NextResponse.json(
-        { error: 'Asamblea no encontrada' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
 
     const esDemo = (asamblea as { is_demo?: boolean }).is_demo === true
@@ -60,46 +57,29 @@ export async function POST(request: NextRequest) {
         .eq('organization_id', orgId)
         .maybeSingle()
       if (!byId) {
-        return NextResponse.json(
-          { error: 'No tienes acceso a esta asamblea' },
-          { status: 403 }
-        )
+        return NextResponse.json({ error: 'No tienes acceso a esta asamblea' }, { status: 403 })
       }
     }
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'Configuración del servidor incompleta' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
-    const { error: deleteError } = await admin
-      .from('asambleas')
-      .delete()
-      .eq('id', asamblea_id)
+    const { error: deleteError } = await admin.from('asambleas').delete().eq('id', asamblea_id)
 
     if (deleteError) {
       console.error('eliminar-asamblea:', deleteError)
-      return NextResponse.json(
-        { error: deleteError.message },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: deleteError.message }, { status: 500 })
     }
 
     return NextResponse.json({ success: true })
   } catch (e) {
     console.error('eliminar-asamblea:', e)
-    return NextResponse.json(
-      { error: 'Error al eliminar la asamblea' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al eliminar la asamblea' }, { status: 500 })
   }
 }

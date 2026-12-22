@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Preferencias de cuenta y organización.',
 }
 
-export default function ConfiguracionSectionLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function ConfiguracionSectionLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

@@ -5,20 +5,28 @@ import { cookies } from 'next/headers'
 /** Cliente con la sesión del navegador (respeta RLS). Solo lectura de cookies: renovarlas es trabajo de `proxy.ts`. */
 export async function createSessionClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies()
-  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
-  })
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
+    }
+  )
 }
 
 /** Igual, pero puede escribir cookies: solo para iniciar o cerrar sesión. */
 export async function createSessionWriteClient(): Promise<SupabaseClient> {
   const cookieStore = await cookies()
-  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    cookies: {
-      getAll: () => cookieStore.getAll(),
-      setAll: (list) => list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
-    },
-  })
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll: (list) => list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
+      },
+    }
+  )
 }
 
 export interface VerifiedSession {

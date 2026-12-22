@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Importación masiva de unidades.',
 }
 
-export default function ImportarUnidadesLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function ImportarUnidadesLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

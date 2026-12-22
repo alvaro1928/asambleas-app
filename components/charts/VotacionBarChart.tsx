@@ -19,16 +19,10 @@ interface VotacionBarChartProps {
   variant: 'panel' | 'proyector'
 }
 
-const formatoPorcentaje = (valor: number) =>
-  `${valor.toLocaleString('es-CO', { maximumFractionDigits: 2 })}%`
+const formatoPorcentaje = (valor: number) => `${valor.toLocaleString('es-CO', { maximumFractionDigits: 2 })}%`
 
 /** Barras de resultados en HTML: se leen igual en cualquier navegador, celular o proyector. */
-export default function VotacionBarChart({
-  data,
-  umbral,
-  tipoVotacion,
-  variant,
-}: VotacionBarChartProps) {
+export default function VotacionBarChart({ data, umbral, tipoVotacion, variant }: VotacionBarChartProps) {
   const proyector = variant === 'proyector'
   const base = tipoVotacion === 'nominal' ? 'unidades del conjunto' : 'coeficiente total del conjunto'
   const posicionUmbral = Math.min(100, Math.max(0, umbral))
@@ -86,14 +80,14 @@ export default function VotacionBarChart({
             <p
               className={cn(
                 'mt-1',
-                proyector ? 'text-base text-slate-300 sm:text-lg' : 'text-xs text-gray-600 dark:text-slate-400'
+                proyector
+                  ? 'text-base text-slate-300 sm:text-lg'
+                  : 'text-xs text-gray-600 dark:text-slate-400'
               )}
             >
               {opcion.votosCantidad} {opcion.votosCantidad === 1 ? 'unidad' : 'unidades'}
               {opcion.aprueba && (
-                <strong
-                  className={proyector ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}
-                >
+                <strong className={proyector ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}>
                   {' · '}Mayoría alcanzada
                 </strong>
               )}

@@ -56,20 +56,22 @@ export async function POST(request: NextRequest) {
     )
 
     // Ruta pública: sin correos ni nombres de terceros.
-    const poderes = await Promise.all(filtrados.map(async (r) => {
-          const x = r as Record<string, unknown>
-          return {
-            id: x.id,
-            unidad_otorgante_id: x.unidad_otorgante_id,
-            unidad_otorgante_numero: x.unidad_otorgante_numero,
-            unidad_otorgante_torre: x.unidad_otorgante_torre,
-            estado: x.estado,
-            archivo_poder: await enlaceTemporalDocumento(admin, x.archivo_poder as string | null),
-            observaciones: x.observaciones,
-            created_at: x.created_at,
-            coeficiente_delegado: x.coeficiente_delegado,
-          }
-        }))
+    const poderes = await Promise.all(
+      filtrados.map(async (r) => {
+        const x = r as Record<string, unknown>
+        return {
+          id: x.id,
+          unidad_otorgante_id: x.unidad_otorgante_id,
+          unidad_otorgante_numero: x.unidad_otorgante_numero,
+          unidad_otorgante_torre: x.unidad_otorgante_torre,
+          estado: x.estado,
+          archivo_poder: await enlaceTemporalDocumento(admin, x.archivo_poder as string | null),
+          observaciones: x.observaciones,
+          created_at: x.created_at,
+          coeficiente_delegado: x.coeficiente_delegado,
+        }
+      })
+    )
 
     return NextResponse.json({ poderes })
   } catch (e) {

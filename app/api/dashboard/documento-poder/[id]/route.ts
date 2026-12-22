@@ -14,9 +14,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
   const { data: poder } = await supabase.from('poderes').select('archivo_poder').eq('id', id).maybeSingle()
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!poder || !serviceRoleKey) return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
+  if (!poder || !serviceRoleKey)
+    return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
 
-  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, { auth: { persistSession: false } })
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+    auth: { persistSession: false },
+  })
   const enlace = await enlaceTemporalDocumento(admin, poder.archivo_poder, 60)
   if (!enlace) return NextResponse.json({ error: 'Documento no encontrado' }, { status: 404 })
   return NextResponse.redirect(enlace, { headers: { 'Cache-Control': 'private, no-store' } })

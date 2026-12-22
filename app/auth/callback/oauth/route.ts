@@ -26,7 +26,8 @@ export async function GET(request: NextRequest) {
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
-        setAll: (list) => list.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
+        setAll: (list) =>
+          list.forEach(({ name, value, options }) => response.cookies.set(name, value, options)),
       },
     }
   )

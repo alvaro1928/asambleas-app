@@ -21,7 +21,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Falta codigo' }, { status: 400 })
     }
     const admin = getSupabaseAdminClient()
-    const { data: acceso, error: accesoErr } = await admin.rpc('validar_codigo_acceso', { p_codigo: codigo.trim() })
+    const { data: acceso, error: accesoErr } = await admin.rpc('validar_codigo_acceso', {
+      p_codigo: codigo.trim(),
+    })
     if (accesoErr) throw accesoErr
     if (!acceso?.[0]?.acceso_valido) return NextResponse.json({ preguntas: [] }, { headers: noStore })
 

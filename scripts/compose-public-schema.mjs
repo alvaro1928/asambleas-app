@@ -63,7 +63,10 @@ function repairGeneratedColumns(sql) {
 
 /** Las FK exigen que ya exista la PK/UNIQUE de la tabla referenciada: van siempre al final. */
 function foreignKeysLast(sql) {
-  const statements = sql.split(/;\s*\n/).map((s) => s.trim().replace(/;$/, '')).filter(Boolean)
+  const statements = sql
+    .split(/;\s*\n/)
+    .map((s) => s.trim().replace(/;$/, ''))
+    .filter(Boolean)
   const isFk = (s) => /ADD CONSTRAINT[\s\S]*FOREIGN KEY/.test(s)
   return [...statements.filter((s) => !isFk(s)), ...statements.filter(isFk)].map((s) => `${s};`).join('\n')
 }

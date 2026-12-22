@@ -41,7 +41,9 @@ export default function ConjuntosPage() {
 
   const loadConjuntos = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -58,11 +60,15 @@ export default function ConjuntosPage() {
       if (profiles && profiles.length > 0) {
         const conjuntosData = await Promise.all(
           profiles
-            .filter(p => p.organizations && Array.isArray(p.organizations) ? p.organizations.length > 0 : !!p.organizations)
+            .filter((p) =>
+              p.organizations && Array.isArray(p.organizations)
+                ? p.organizations.length > 0
+                : !!p.organizations
+            )
             .map(async (p) => {
               // Supabase puede devolver organizations como array o como objeto
               const org = Array.isArray(p.organizations) ? p.organizations[0] : p.organizations
-              
+
               if (!org) return null
 
               // Contar unidades de cada conjunto
@@ -94,7 +100,7 @@ export default function ConjuntosPage() {
         )
 
         // Filtrar nulls
-        setConjuntos(conjuntosData.filter(c => c !== null))
+        setConjuntos(conjuntosData.filter((c) => c !== null))
       }
     } catch (error) {
       console.error('Error loading conjuntos:', error)
@@ -171,9 +177,7 @@ export default function ConjuntosPage() {
                 <span className="sr-only">Volver</span>
               </Link>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                  Mis Conjuntos
-                </h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Mis Conjuntos</h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Administra todos tus conjuntos residenciales
                 </p>
@@ -274,16 +278,16 @@ export default function ConjuntosPage() {
                         </p>
                       </div>
                     </div>
-
                   </div>
 
                   {/* Divider */}
                   <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                      Registrado el {new Date(conjunto.created_at).toLocaleDateString('es-CO', {
+                      Registrado el{' '}
+                      {new Date(conjunto.created_at).toLocaleDateString('es-CO', {
                         year: 'numeric',
                         month: 'long',
-                        day: 'numeric'
+                        day: 'numeric',
                       })}
                     </p>
                   </div>
@@ -306,7 +310,11 @@ export default function ConjuntosPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      className={conjunto.puede_eliminar ? 'text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 shrink-0' : 'text-gray-400 cursor-not-allowed dark:text-gray-500 shrink-0'}
+                      className={
+                        conjunto.puede_eliminar
+                          ? 'text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 shrink-0'
+                          : 'text-gray-400 cursor-not-allowed dark:text-gray-500 shrink-0'
+                      }
                       disabled={!conjunto.puede_eliminar}
                       onClick={(e) => {
                         e.preventDefault()
@@ -315,7 +323,11 @@ export default function ConjuntosPage() {
                         setConfirmStep(1)
                         setConfirmInput('')
                       }}
-                      title={conjunto.puede_eliminar ? 'Eliminar conjunto' : 'Solo se puede eliminar si no tiene asambleas activas o finalizadas'}
+                      title={
+                        conjunto.puede_eliminar
+                          ? 'Eliminar conjunto'
+                          : 'Solo se puede eliminar si no tiene asambleas activas o finalizadas'
+                      }
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -326,74 +338,83 @@ export default function ConjuntosPage() {
           </div>
         )}
 
-      {/* Modal: confirmación eliminar conjunto */}
-      <Dialog open={conjuntoToDelete !== null} onOpenChange={(open) => !open && closeDeleteModal()}>
-        <DialogContent className="rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>
-              {confirmStep === 1 ? '¿Eliminar este conjunto?' : 'Confirmar eliminación'}
-            </DialogTitle>
-            <DialogDescription>
-              {conjuntoToDelete && confirmStep === 1 && (
-                <span>
-                  El conjunto <strong>«{conjuntoToDelete.name}»</strong> se eliminará de forma permanente, junto con todas sus asambleas, actas, preguntas, votos, poderes, unidades y datos asociados. Esta acción no se puede deshacer. Solo puede eliminarse porque no tiene asambleas activas ni finalizadas.
-                </span>
-              )}
-              {conjuntoToDelete && confirmStep === 2 && (
-                <span>
-                  Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del conjunto exactamente como aparece:
-                </span>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          {confirmStep === 2 && conjuntoToDelete && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Nombre a escribir: <strong className="text-gray-900 dark:text-white">«{conjuntoToDelete.name}»</strong>
-              </p>
-              <Input
-                type="text"
-                value={confirmInput}
-                onChange={(e) => setConfirmInput(e.target.value)}
-                placeholder="Escribe el nombre aquí"
-                className="rounded-xl"
-                autoFocus
-              />
+        {/* Modal: confirmación eliminar conjunto */}
+        <Dialog open={conjuntoToDelete !== null} onOpenChange={(open) => !open && closeDeleteModal()}>
+          <DialogContent className="rounded-3xl">
+            <DialogHeader>
+              <DialogTitle>
+                {confirmStep === 1 ? '¿Eliminar este conjunto?' : 'Confirmar eliminación'}
+              </DialogTitle>
+              <DialogDescription>
+                {conjuntoToDelete && confirmStep === 1 && (
+                  <span>
+                    El conjunto <strong>«{conjuntoToDelete.name}»</strong> se eliminará de forma permanente,
+                    junto con todas sus asambleas, actas, preguntas, votos, poderes, unidades y datos
+                    asociados. Esta acción no se puede deshacer. Solo puede eliminarse porque no tiene
+                    asambleas activas ni finalizadas.
+                  </span>
+                )}
+                {conjuntoToDelete && confirmStep === 2 && (
+                  <span>
+                    Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del
+                    conjunto exactamente como aparece:
+                  </span>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            {confirmStep === 2 && conjuntoToDelete && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Nombre a escribir:{' '}
+                  <strong className="text-gray-900 dark:text-white">«{conjuntoToDelete.name}»</strong>
+                </p>
+                <Input
+                  type="text"
+                  value={confirmInput}
+                  onChange={(e) => setConfirmInput(e.target.value)}
+                  placeholder="Escribe el nombre aquí"
+                  className="rounded-xl"
+                  autoFocus
+                />
+              </div>
+            )}
+            {confirmStep === 1 && (
+              <Alert variant="destructive" className="my-4">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Advertencia</AlertTitle>
+                <AlertDescription>
+                  Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y
+                  registros asociados. Esta acción es permanente e irreversible. Asegúrese de estar consciente
+                  antes de continuar.
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex gap-3 pt-4">
+              <Button variant="outline" onClick={closeDeleteModal} disabled={deleting} className="flex-1">
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={handleConfirmDeleteConjunto}
+                disabled={
+                  deleting || (confirmStep === 2 && confirmInput.trim() !== conjuntoToDelete?.name.trim())
+                }
+                className="flex-1"
+              >
+                {deleting ? (
+                  <>
+                    <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block mr-2" />
+                    Eliminando...
+                  </>
+                ) : confirmStep === 1 ? (
+                  'Continuar'
+                ) : (
+                  'Confirmar eliminación'
+                )}
+              </Button>
             </div>
-          )}
-          {confirmStep === 1 && (
-            <Alert variant="destructive" className="my-4">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Advertencia</AlertTitle>
-              <AlertDescription>
-                Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y registros asociados. Esta acción es permanente e irreversible. Asegúrese de estar consciente antes de continuar.
-              </AlertDescription>
-            </Alert>
-          )}
-          <div className="flex gap-3 pt-4">
-            <Button variant="outline" onClick={closeDeleteModal} disabled={deleting} className="flex-1">
-              Cancelar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmDeleteConjunto}
-              disabled={deleting || (confirmStep === 2 && confirmInput.trim() !== conjuntoToDelete?.name.trim())}
-              className="flex-1"
-            >
-              {deleting ? (
-                <>
-                  <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent inline-block mr-2" />
-                  Eliminando...
-                </>
-              ) : confirmStep === 1 ? (
-                'Continuar'
-              ) : (
-                'Confirmar eliminación'
-              )}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   )

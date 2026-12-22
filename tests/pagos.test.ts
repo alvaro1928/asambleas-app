@@ -64,7 +64,10 @@ const TABLAS: Record<string, unknown> = {
 function consulta(data: unknown) {
   const chain: Record<string, unknown> = {}
   for (const m of ['select', 'eq', 'or', 'not', 'limit']) chain[m] = () => chain
-  chain.maybeSingle = async () => ({ data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null), error: null })
+  chain.maybeSingle = async () => ({
+    data: Array.isArray(data) ? (data[0] ?? null) : (data ?? null),
+    error: null,
+  })
   chain.then = (resolve: (v: unknown) => void) => resolve({ data, error: null })
   return chain
 }

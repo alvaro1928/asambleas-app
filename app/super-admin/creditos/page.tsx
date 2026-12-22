@@ -12,7 +12,12 @@ interface EstadoSistema {
   tokens_vendidos: number
   tokens_regalados_estimado: number
   total_gestores: number
-  ranking_gestores: Array<{ user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }>
+  ranking_gestores: Array<{
+    user_id: string
+    email: string | null
+    full_name: string | null
+    tokens_disponibles: number
+  }>
 }
 
 interface GestorRow {
@@ -38,7 +43,9 @@ export default function SuperAdminCreditosPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
         if (!session?.user?.email) {
           router.replace('/login?redirect=/super-admin/creditos')
           return
@@ -114,7 +121,9 @@ export default function SuperAdminCreditosPage() {
         toast.error(err.error || 'Error al agregar')
         return
       }
-      setGestores((prev) => prev.map((x) => (x.user_id === userId ? { ...x, tokens_disponibles: nuevoTotal } : x)))
+      setGestores((prev) =>
+        prev.map((x) => (x.user_id === userId ? { ...x, tokens_disponibles: nuevoTotal } : x))
+      )
       setAgregarTokensGestor((prev) => ({ ...prev, [userId]: '' }))
       toast.success(`Se agregaron ${sumar}. Nuevo saldo: ${nuevoTotal}`)
       const estadoRes = await fetch('/api/super-admin/estado-sistema', { credentials: 'include' })
@@ -145,7 +154,10 @@ export default function SuperAdminCreditosPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-8">
       <div>
-        <Link href="/super-admin" className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+        <Link
+          href="/super-admin"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+        >
           <ArrowLeft className="w-4 h-4" />
           Volver al inicio
         </Link>
@@ -175,7 +187,9 @@ export default function SuperAdminCreditosPage() {
                     <td className="px-4 py-3 text-gray-900 dark:text-white truncate">
                       {g.email ?? g.full_name?.trim() ?? 'Usuario (sin email)'}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white">{g.tokens_disponibles}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-gray-900 dark:text-white">
+                      {g.tokens_disponibles}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -228,7 +242,9 @@ export default function SuperAdminCreditosPage() {
                         <>
                           <p>No hay gestores en la lista.</p>
                           {gestoresHint && (
-                            <p className="text-sm p-2 rounded-sm bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200">{gestoresHint}</p>
+                            <p className="text-sm p-2 rounded-sm bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200">
+                              {gestoresHint}
+                            </p>
                           )}
                         </>
                       ) : (
@@ -251,13 +267,17 @@ export default function SuperAdminCreditosPage() {
                     <td className="px-4 sm:px-6 py-3">
                       <div className="flex flex-col gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">Saldo: {g.tokens_disponibles ?? 0}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            Saldo: {g.tokens_disponibles ?? 0}
+                          </span>
                           <input
                             type="number"
                             min={0}
                             placeholder="Ej: 80"
                             value={tokensGestor[g.user_id] ?? ''}
-                            onChange={(e) => setTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))}
+                            onChange={(e) =>
+                              setTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))
+                            }
                             className="w-24 sm:w-36 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
                           />
                           <Button
@@ -266,7 +286,11 @@ export default function SuperAdminCreditosPage() {
                             disabled={updatingTokensGestorId === g.user_id}
                             onClick={() => handleAplicarTokensGestor(g.user_id)}
                           >
-                            {updatingTokensGestorId === g.user_id ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Establecer'}
+                            {updatingTokensGestorId === g.user_id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              'Establecer'
+                            )}
                           </Button>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -275,13 +299,18 @@ export default function SuperAdminCreditosPage() {
                             min={0}
                             placeholder="+ Sumar"
                             value={agregarTokensGestor[g.user_id] ?? ''}
-                            onChange={(e) => setAgregarTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))}
+                            onChange={(e) =>
+                              setAgregarTokensGestor((prev) => ({ ...prev, [g.user_id]: e.target.value }))
+                            }
                             className="w-20 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm text-gray-900 dark:text-white"
                           />
                           <Button
                             variant="outline"
                             size="sm"
-                            disabled={updatingTokensGestorId === g.user_id || !(Number(agregarTokensGestor[g.user_id]) > 0)}
+                            disabled={
+                              updatingTokensGestorId === g.user_id ||
+                              !(Number(agregarTokensGestor[g.user_id]) > 0)
+                            }
                             onClick={() => handleAgregarTokensGestor(g.user_id)}
                           >
                             Sumar
@@ -289,7 +318,9 @@ export default function SuperAdminCreditosPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 sm:px-6 py-3 text-right text-gray-500 dark:text-gray-400 text-xs">Gestor</td>
+                    <td className="px-4 sm:px-6 py-3 text-right text-gray-500 dark:text-gray-400 text-xs">
+                      Gestor
+                    </td>
                   </tr>
                 ))
               )}

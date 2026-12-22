@@ -29,7 +29,9 @@ export async function GET() {
 
     const { data, error } = await admin
       .from('asambleas')
-      .select('id, nombre, descripcion, fecha, estado, created_at, is_demo, is_archived, organization_id, organizations(name)')
+      .select(
+        'id, nombre, descripcion, fecha, estado, created_at, is_demo, is_archived, organization_id, organizations(name)'
+      )
       .order('fecha', { ascending: false })
       .limit(400)
 

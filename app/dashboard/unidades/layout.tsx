@@ -5,10 +5,6 @@ export const metadata: Metadata = {
   description: 'Censo de unidades y coeficientes.',
 }
 
-export default function UnidadesSectionLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function UnidadesSectionLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

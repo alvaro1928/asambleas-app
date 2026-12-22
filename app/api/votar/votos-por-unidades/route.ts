@@ -42,7 +42,10 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!url || !serviceRoleKey) {
-      return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500, headers: noStoreHeaders })
+      return NextResponse.json(
+        { error: 'Configuración del servidor incompleta' },
+        { status: 500, headers: noStoreHeaders }
+      )
     }
 
     const admin = createClient(url, serviceRoleKey, {
@@ -52,12 +55,7 @@ export async function POST(request: NextRequest) {
     const { data: codigoData, error: codigoError } = await admin.rpc('validar_codigo_acceso', {
       p_codigo: codigo,
     })
-    if (
-      codigoError ||
-      !codigoData ||
-      codigoData.length === 0 ||
-      !codigoData[0]?.acceso_valido
-    ) {
+    if (codigoError || !codigoData || codigoData.length === 0 || !codigoData[0]?.acceso_valido) {
       return NextResponse.json({ votos: [] }, { status: 200, headers: noStoreHeaders })
     }
 
@@ -66,7 +64,10 @@ export async function POST(request: NextRequest) {
     if (body.token) {
       const delegado = await verifyDelegadoToken(codigo, body.token)
       if (!delegado.ok) {
-        return NextResponse.json({ error: delegado.error }, { status: delegado.status, headers: noStoreHeaders })
+        return NextResponse.json(
+          { error: delegado.error },
+          { status: delegado.status, headers: noStoreHeaders }
+        )
       }
     } else {
       const identificador = typeof body.identificador === 'string' ? body.identificador.trim() : ''
@@ -74,7 +75,8 @@ export async function POST(request: NextRequest) {
         identificador ? (await resolverVotante(admin, asambleaId, identificador)).map((u) => u.unidad_id) : []
       )
       unidadIds = unidadIds.filter((id) => propias.has(id))
-      if (unidadIds.length === 0) return NextResponse.json({ votos: [] }, { status: 200, headers: noStoreHeaders })
+      if (unidadIds.length === 0)
+        return NextResponse.json({ votos: [] }, { status: 200, headers: noStoreHeaders })
     }
 
     const { data: preguntasValidas, error: preguntasErr } = await admin
@@ -109,8 +111,7 @@ export async function POST(request: NextRequest) {
       pregunta_id: String(v.pregunta_id || ''),
       unidad_id: String(v.unidad_id || ''),
       opcion_id: String(v.opcion_id || ''),
-      opcion_texto:
-        (v.opciones_pregunta as { texto_opcion?: string } | null | undefined)?.texto_opcion || '',
+      opcion_texto: (v.opciones_pregunta as { texto_opcion?: string } | null | undefined)?.texto_opcion || '',
     }))
 
     return NextResponse.json({ votos }, { status: 200, headers: noStoreHeaders })

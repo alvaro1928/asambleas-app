@@ -73,7 +73,14 @@ export function FirmaCanvas({ onCambio }: FirmaCanvasProps) {
           onPointerCancel={terminar}
         >
           <line x1="40" y1="175" x2="560" y2="175" stroke="#cbd5e1" strokeWidth="2" />
-          <path d={trazo} fill="none" stroke="#0f172a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={trazo}
+            fill="none"
+            stroke="#0f172a"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         {!trazo && (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-500">

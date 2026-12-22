@@ -24,20 +24,20 @@ export async function GET() {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // 1) Listar gestores desde profiles. Soporta esquemas con id (auth user) o user_id.
-    let gestores: Array<{ user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }> = []
+    let gestores: Array<{
+      user_id: string
+      email: string | null
+      full_name: string | null
+      tokens_disponibles: number
+    }> = []
 
     const trySelect = async (select: string, orderBy?: string) => {
       let q = admin.from('profiles').select(select)
@@ -46,8 +46,17 @@ export async function GET() {
       return { data, error }
     }
 
-    const buildFromRows = (rows: unknown[], getId: (r: unknown) => string | undefined, getEmail: (r: unknown) => string | null, getFullName: (r: unknown) => string | null, getTokens: (r: unknown) => number) => {
-      const byUserId = new Map<string, { user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }>()
+    const buildFromRows = (
+      rows: unknown[],
+      getId: (r: unknown) => string | undefined,
+      getEmail: (r: unknown) => string | null,
+      getFullName: (r: unknown) => string | null,
+      getTokens: (r: unknown) => number
+    ) => {
+      const byUserId = new Map<
+        string,
+        { user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }
+      >()
       for (const row of rows) {
         const uid = getId(row)
         if (!uid) continue
@@ -63,7 +72,10 @@ export async function GET() {
     }
 
     // Intentar primero con id (estándar Supabase: profiles.id = auth.users.id)
-    const { data: rowsId, error: eId } = await trySelect('id, email, full_name, tokens_disponibles', 'tokens_disponibles')
+    const { data: rowsId, error: eId } = await trySelect(
+      'id, email, full_name, tokens_disponibles',
+      'tokens_disponibles'
+    )
     if (!eId && rowsId && rowsId.length > 0) {
       gestores = buildFromRows(
         rowsId,
@@ -75,7 +87,10 @@ export async function GET() {
     }
 
     if (gestores.length === 0) {
-      const { data: rows1, error: e1 } = await trySelect('user_id, id, email, full_name, tokens_disponibles', 'tokens_disponibles')
+      const { data: rows1, error: e1 } = await trySelect(
+        'user_id, id, email, full_name, tokens_disponibles',
+        'tokens_disponibles'
+      )
       if (!e1 && rows1 && rows1.length > 0) {
         gestores = buildFromRows(
           rows1,
@@ -106,7 +121,9 @@ export async function GET() {
         const { data: usersData } = await admin.auth.admin.listUsers({ perPage: 1000 })
         const users = usersData?.users ?? []
         const tokensByUserId: Record<string, number> = {}
-        const { data: profileById, error: errProf } = await admin.from('profiles').select('id, tokens_disponibles')
+        const { data: profileById, error: errProf } = await admin
+          .from('profiles')
+          .select('id, tokens_disponibles')
         if (!errProf && profileById && profileById.length > 0) {
           for (const p of profileById) {
             const row = p as { id?: string; tokens_disponibles?: number }
@@ -209,7 +226,10 @@ export async function GET() {
         if (selectError) {
           console.error('super-admin gestores select(*) error:', selectError)
         } else if (rawRows && rawRows.length > 0) {
-          const byUid = new Map<string, { user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }>()
+          const byUid = new Map<
+            string,
+            { user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number }
+          >()
           for (const row of rawRows) {
             const r = row as Record<string, unknown>
             const uid = (r.user_id as string) ?? (r.id as string)
@@ -249,14 +269,25 @@ export async function GET() {
     }
 
     // Unificar por email: misma persona (Google + magic link) = una sola fila, un solo saldo
-    const byEmail = new Map<string, { user_id: string; email: string | null; full_name: string | null; tokens_disponibles: number; user_ids: string[] }>()
+    const byEmail = new Map<
+      string,
+      {
+        user_id: string
+        email: string | null
+        full_name: string | null
+        tokens_disponibles: number
+        user_ids: string[]
+      }
+    >()
     for (const g of gestores) {
       const key = (g.email ?? '').trim().toLowerCase()
       const canonicalId = key ? key : g.user_id
       if (byEmail.has(canonicalId)) {
         const existing = byEmail.get(canonicalId)!
         const tokensMax = Math.max(existing.tokens_disponibles, g.tokens_disponibles)
-        const userIds = existing.user_ids.includes(g.user_id) ? existing.user_ids : [...existing.user_ids, g.user_id]
+        const userIds = existing.user_ids.includes(g.user_id)
+          ? existing.user_ids
+          : [...existing.user_ids, g.user_id]
         byEmail.set(canonicalId, {
           user_id: existing.user_id,
           email: existing.email ?? g.email,
@@ -280,8 +311,14 @@ export async function GET() {
     let hint: string | undefined
     if (gestores.length === 0) {
       try {
-        const { count, error: countError } = await admin.from('profiles').select('*', { count: 'exact', head: true })
-        const { data: oneRow, error: rowError } = await admin.from('profiles').select('*').limit(1).maybeSingle()
+        const { count, error: countError } = await admin
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+        const { data: oneRow, error: rowError } = await admin
+          .from('profiles')
+          .select('*')
+          .limit(1)
+          .maybeSingle()
         const errMsg = countError?.message ?? rowError?.message
         if (errMsg) {
           hint = `Supabase devolvió: ${errMsg}. Comprueba que NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY sean del mismo proyecto donde tienes la tabla profiles.`
@@ -289,7 +326,8 @@ export async function GET() {
           const keys = oneRow && typeof oneRow === 'object' ? Object.keys(oneRow as object) : []
           hint = `Hay ${count} fila(s) en profiles. Columnas: ${keys.join(', ') || 'ninguna'}. Si no ves gestores, puede ser un problema de mapeo.`
         } else {
-          hint = 'No se pudo leer la tabla profiles. Revisa que SUPABASE_SERVICE_ROLE_KEY sea del mismo proyecto que NEXT_PUBLIC_SUPABASE_URL (donde ejecutaste SELECT * FROM profiles).'
+          hint =
+            'No se pudo leer la tabla profiles. Revisa que SUPABASE_SERVICE_ROLE_KEY sea del mismo proyecto que NEXT_PUBLIC_SUPABASE_URL (donde ejecutaste SELECT * FROM profiles).'
         }
       } catch {
         hint = 'Error al diagnosticar la tabla profiles.'
@@ -334,21 +372,21 @@ export async function PATCH(request: NextRequest) {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Obtener email de este user_id (profiles o auth) para unificar: misma persona = una sola billetera
     let emailToMatch: string | null = null
-    const { data: profRow } = await admin.from('profiles').select('email').or(`user_id.eq.${user_id},id.eq.${user_id}`).limit(1).maybeSingle()
+    const { data: profRow } = await admin
+      .from('profiles')
+      .select('email')
+      .or(`user_id.eq.${user_id},id.eq.${user_id}`)
+      .limit(1)
+      .maybeSingle()
     const prof = profRow as { email?: string | null } | null
     if (prof?.email && String(prof.email).trim()) emailToMatch = String(prof.email).trim().toLowerCase()
     if (!emailToMatch) {
@@ -363,7 +401,11 @@ export async function PATCH(request: NextRequest) {
     const userIdsToUpdate: string[] = [user_id]
     if (emailToMatch) {
       const { data: profilesWithEmail } = await admin.from('profiles').select('user_id, id, email')
-      const withEmail = (profilesWithEmail ?? []) as Array<{ user_id?: string | null; id?: string | null; email?: string | null }>
+      const withEmail = (profilesWithEmail ?? []) as Array<{
+        user_id?: string | null
+        id?: string | null
+        email?: string | null
+      }>
       for (const r of withEmail) {
         const e = (r.email ?? '').trim().toLowerCase()
         if (e === emailToMatch) {
@@ -389,8 +431,14 @@ export async function PATCH(request: NextRequest) {
     // Actualizar todas las filas de profiles para este user_id y para cualquier otro user_id con el mismo email
     let lastError: Error | null = null
     for (const uid of userIdsToUpdate) {
-      const { error: errUser } = await admin.from('profiles').update({ tokens_disponibles: value }).eq('user_id', uid)
-      const { error: errId } = await admin.from('profiles').update({ tokens_disponibles: value }).eq('id', uid)
+      const { error: errUser } = await admin
+        .from('profiles')
+        .update({ tokens_disponibles: value })
+        .eq('user_id', uid)
+      const { error: errId } = await admin
+        .from('profiles')
+        .update({ tokens_disponibles: value })
+        .eq('id', uid)
       if (errUser) lastError = errUser
       if (errId) lastError = errId
     }

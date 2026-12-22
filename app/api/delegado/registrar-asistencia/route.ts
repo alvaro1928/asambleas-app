@@ -18,8 +18,12 @@ export async function POST(request: NextRequest) {
 
     const validUUID = /^[0-9a-f-]{36}$/i
     if (
-      !asamblea_id || !token || !Array.isArray(unidad_ids) || unidad_ids.length === 0 ||
-      !validUUID.test(asamblea_id.trim()) || !validUUID.test(token.trim()) ||
+      !asamblea_id ||
+      !token ||
+      !Array.isArray(unidad_ids) ||
+      unidad_ids.length === 0 ||
+      !validUUID.test(asamblea_id.trim()) ||
+      !validUUID.test(token.trim()) ||
       unidad_ids.length > 500 ||
       unidad_ids.some((id) => typeof id !== 'string' || !validUUID.test(id))
     ) {
@@ -29,11 +33,9 @@ export async function POST(request: NextRequest) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) return NextResponse.json({ error: 'Config interna incompleta' }, { status: 500 })
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     // Validar token y obtener contexto de verificación (pregunta_id para sesión actual)
     const { data: asamblea } = await admin
@@ -86,7 +88,10 @@ export async function POST(request: NextRequest) {
         .from('quorum_asamblea')
         .update({ verifico_asistencia: true, hora_verificacion: now })
         .eq('asamblea_id', asamblea_id.trim())
-        .in('unidad_id', unidadesValidas.map((u: any) => u.id))
+        .in(
+          'unidad_id',
+          unidadesValidas.map((u: any) => u.id)
+        )
       if (updateErr) {
         console.error('delegado/registrar-asistencia fallback:', updateErr)
         return NextResponse.json({ error: 'Error al guardar asistencia' }, { status: 500 })

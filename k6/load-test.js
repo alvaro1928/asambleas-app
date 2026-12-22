@@ -16,15 +16,15 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000'
 // Escenario: subir usuarios virtuales hasta 100, mantener 1 min, bajar
 export const options = {
   stages: [
-    { duration: '30s', target: 20 },   // subir a 20 usuarios en 30 s
-    { duration: '1m', target: 50 },    // subir a 50 en 1 min
-    { duration: '1m', target: 100 },   // subir a 100 en 1 min
-    { duration: '2m', target: 100 },   // mantener 100 usuarios durante 2 min
-    { duration: '30s', target: 0 },    // bajar a 0
+    { duration: '30s', target: 20 }, // subir a 20 usuarios en 30 s
+    { duration: '1m', target: 50 }, // subir a 50 en 1 min
+    { duration: '1m', target: 100 }, // subir a 100 en 1 min
+    { duration: '2m', target: 100 }, // mantener 100 usuarios durante 2 min
+    { duration: '30s', target: 0 }, // bajar a 0
   ],
   thresholds: {
-    http_req_duration: ['p(95)<5000'],  // 95% de peticiones < 5 s
-    http_req_failed: ['rate<0.05'],      // menos del 5% de error
+    http_req_duration: ['p(95)<5000'], // 95% de peticiones < 5 s
+    http_req_failed: ['rate<0.05'], // menos del 5% de error
   },
 }
 

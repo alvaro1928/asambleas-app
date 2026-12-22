@@ -19,10 +19,7 @@ function loadEnvFromRoot(fileName) {
     if (eq <= 0) continue
     const key = s.slice(0, eq).trim()
     let val = s.slice(eq + 1).trim()
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
       val = val.slice(1, -1)
     }
     if (process.env[key] === undefined) process.env[key] = val
@@ -32,8 +29,7 @@ function loadEnvFromRoot(fileName) {
 loadEnvFromRoot('.env.local')
 loadEnvFromRoot('.env.pilot.local')
 
-const PREGUNTA_ID =
-  process.env.PREGUNTA_ID?.trim() || '4ce21e5e-9c1f-45ca-87fa-29b4c1b11ebb'
+const PREGUNTA_ID = process.env.PREGUNTA_ID?.trim() || '4ce21e5e-9c1f-45ca-87fa-29b4c1b11ebb'
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -95,6 +91,6 @@ console.log('\nÚltimas 5 filas (más recientes):')
   .slice(0, 5)
   .forEach((r) => {
     console.log(
-      `  ${r.created_at?.slice?.(0, 19) ?? r.created_at} | ${r.votante_email} | unidad ${r.unidad_id?.slice(0, 8)}…`,
+      `  ${r.created_at?.slice?.(0, 19) ?? r.created_at} | ${r.votante_email} | unidad ${r.unidad_id?.slice(0, 8)}…`
     )
   })

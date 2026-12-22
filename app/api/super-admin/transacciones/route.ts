@@ -26,10 +26,7 @@ export async function GET(request: NextRequest) {
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) {
-      return NextResponse.json(
-        { error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
     const { searchParams } = new URL(request.url)
@@ -39,11 +36,9 @@ export async function GET(request: NextRequest) {
     const conjuntoId = searchParams.get('conjunto_id')?.trim()
     const busqueda = searchParams.get('busqueda')?.trim()
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     let query = admin
       .from('pagos_log')
@@ -73,12 +68,11 @@ export async function GET(request: NextRequest) {
     }
 
     const orgNames: Record<string, string> = {}
-    const allOrgIds = Array.from(new Set((logs || []).map((r) => (r as { organization_id: string }).organization_id).filter(Boolean)))
+    const allOrgIds = Array.from(
+      new Set((logs || []).map((r) => (r as { organization_id: string }).organization_id).filter(Boolean))
+    )
     if (allOrgIds.length > 0) {
-      const { data: orgs } = await admin
-        .from('organizations')
-        .select('id, name')
-        .in('id', allOrgIds)
+      const { data: orgs } = await admin.from('organizations').select('id, name').in('id', allOrgIds)
       for (const o of orgs || []) {
         const row = o as { id: string; name: string }
         orgNames[row.id] = row.name ?? '—'
@@ -86,7 +80,14 @@ export async function GET(request: NextRequest) {
     }
 
     let transaccionesList = (logs || []).map((r) => {
-      const row = r as { id: string; organization_id: string; monto: number; wompi_transaction_id: string | null; estado: string; created_at: string }
+      const row = r as {
+        id: string
+        organization_id: string
+        monto: number
+        wompi_transaction_id: string | null
+        estado: string
+        created_at: string
+      }
       return {
         id: row.id,
         organization_id: row.organization_id,
@@ -107,10 +108,7 @@ export async function GET(request: NextRequest) {
       transaccionesList = transaccionesList.filter((t) => idsBusqueda.has(t.organization_id))
     }
 
-    const { data: organizacionesList } = await admin
-      .from('organizations')
-      .select('id, name')
-      .order('name')
+    const { data: organizacionesList } = await admin.from('organizations').select('id, name').order('name')
 
     const organizaciones = (organizacionesList || []).map((o) => ({
       id: (o as { id: string }).id,

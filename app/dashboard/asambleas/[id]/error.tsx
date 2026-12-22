@@ -20,9 +20,7 @@ export default function AsambleaDetalleError({
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Error al cargar la asamblea
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Error al cargar la asamblea</h1>
           <p className="text-gray-500 dark:text-gray-400">
             No se pudo cargar la información de esta asamblea. Intenta nuevamente o vuelve a la lista.
           </p>

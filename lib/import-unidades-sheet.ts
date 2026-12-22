@@ -47,9 +47,7 @@ export function cellFlexible(row: Record<string, unknown>, ...keys: string[]): s
     const s = cellString(v)
     if (s !== '') return s
   }
-  const wanted = new Set(
-    keys.map((k) => normalizeHeaderKey(cleanHeaderKey(k))).filter((x) => x.length > 0)
-  )
+  const wanted = new Set(keys.map((k) => normalizeHeaderKey(cleanHeaderKey(k))).filter((x) => x.length > 0))
   if (wanted.size === 0) return ''
   for (const [rawKey, v] of Object.entries(row)) {
     if (rawKey.startsWith('__')) continue
@@ -206,7 +204,8 @@ function isExcludedNumeroColumn(nk: string): boolean {
 
 function scoreNumeroColumn(nk: string): number {
   if (isExcludedNumeroColumn(nk)) return 0
-  if (nk.includes('unidad') && (nk.includes('apto') || nk.includes('casa') || nk.includes('inmueble'))) return 12
+  if (nk.includes('unidad') && (nk.includes('apto') || nk.includes('casa') || nk.includes('inmueble')))
+    return 12
   if (nk === 'unidad' || nk.startsWith('unidad ')) return 11
   if (nk.includes('apartamento') || nk === 'apto' || nk.startsWith('apto ')) return 10
   if (nk === 'numero' || nk === 'nro' || nk === 'no' || nk.startsWith('numero ')) return 9
@@ -225,7 +224,8 @@ function isExcludedTorreColumn(nk: string): boolean {
   if (/correo|email|mail|telefono|celular|movil/.test(nk)) return true
   if (/coeficiente|participacion|prorrateo|fraccion/.test(nk)) return true
   if (/propietario|nombre|titular/.test(nk)) return true
-  if (isExcludedNumeroColumn(nk) && !/torre|bloque|edificio|fase|etapa|sector|manzana|grupo/.test(nk)) return true
+  if (isExcludedNumeroColumn(nk) && !/torre|bloque|edificio|fase|etapa|sector|manzana|grupo/.test(nk))
+    return true
   return false
 }
 
@@ -238,7 +238,10 @@ function scoreTorreColumn(nk: string): number {
 function isExcludedCoefColumn(nk: string): boolean {
   if (!nk) return true
   if (/telefono|correo|email|nombre|propietario|titular|direccion/.test(nk)) return true
-  if (/unidad|apto|apartamento|numero|interno|vivienda|inmueble|casa/.test(nk) && !/coeficiente|participacion|prorrateo|porcentaje|ppm|fraccion/.test(nk)) {
+  if (
+    /unidad|apto|apartamento|numero|interno|vivienda|inmueble|casa/.test(nk) &&
+    !/coeficiente|participacion|prorrateo|porcentaje|ppm|fraccion/.test(nk)
+  ) {
     return true
   }
   return false
@@ -254,10 +257,7 @@ function scoreCoefColumn(nk: string): number {
   return 0
 }
 
-function pickByScore(
-  row: Record<string, unknown>,
-  scoreFn: (nk: string) => number
-): string {
+function pickByScore(row: Record<string, unknown>, scoreFn: (nk: string) => number): string {
   let bestVal = ''
   let bestScore = 0
   for (const [rawKey, val] of Object.entries(row)) {
@@ -321,7 +321,11 @@ export function extractUnidadImportRow(row: Record<string, unknown>): ExtractedU
   let nombre_propietario = cellFlexible(rowClean, ...NOMBRE_EXACT)
   if (!nombre_propietario) {
     nombre_propietario = pickByScore(rowClean, (nk) => {
-      if (/nombre|propietario|titular|copropietario|residente/.test(nk) && !/unidad|numero|coeficiente/.test(nk)) return 8
+      if (
+        /nombre|propietario|titular|copropietario|residente/.test(nk) &&
+        !/unidad|numero|coeficiente/.test(nk)
+      )
+        return 8
       return 0
     })
   }

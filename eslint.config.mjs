@@ -1,7 +1,17 @@
 import next from 'eslint-config-next/core-web-vitals'
 
 const config = [
-  { ignores: ['.next/**', 'node_modules/**', 'templates/**', 'scripts/**', 'k6/**', 'public/**', 'next-env.d.ts'] },
+  {
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      'templates/**',
+      'scripts/**',
+      'k6/**',
+      'public/**',
+      'next-env.d.ts',
+    ],
+  },
   ...next,
   {
     rules: {

@@ -5,24 +5,14 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { sumaCoeficientesValida, rangoCoeficientesAceptado } from '@/lib/coeficientes'
-import {
-  extractUnidadImportRow,
-  filaSinDatosImport,
-} from '@/lib/import-unidades-sheet'
+import { extractUnidadImportRow, filaSinDatosImport } from '@/lib/import-unidades-sheet'
 import ConjuntoSelector from '@/components/ConjuntoSelector'
 import Papa from 'papaparse'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   Upload,
   FileSpreadsheet,
@@ -57,7 +47,7 @@ export default function ImportarUnidadesPage() {
   const [unidadesExistentes, setUnidadesExistentes] = useState(0)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  
+
   // Estadísticas (Ley 675: suma 100% con tolerancia por redondeo)
   const totalCoeficientes = unidades.reduce((sum, u) => sum + u.coeficiente, 0)
   const coeficientesCorrecto = sumaCoeficientesValida(totalCoeficientes)
@@ -73,7 +63,9 @@ export default function ImportarUnidadesPage() {
 
   /** Obtiene el organization_id del conjunto donde importar: el seleccionado en el header o el primero del usuario. */
   const getOrganizationIdForImport = async (): Promise<string | null> => {
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return null
     const selectedId = typeof window !== 'undefined' ? localStorage.getItem('selectedConjuntoId') : null
     if (selectedId) {
@@ -99,7 +91,9 @@ export default function ImportarUnidadesPage() {
   // Cargar cantidad de unidades existentes del conjunto seleccionado (y al cambiar de conjunto)
   useEffect(() => {
     checkExistingUnits()
-    const onStorage = () => { checkExistingUnits() }
+    const onStorage = () => {
+      checkExistingUnits()
+    }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on mount and storage only; checkExistingUnits uses getOrganizationIdForImport
@@ -147,10 +141,9 @@ export default function ImportarUnidadesPage() {
       // Actualizar contador
       setUnidadesExistentes(0)
       setShowDeleteConfirm(false)
-      
+
       // Mostrar mensaje de éxito
       toast.success('Todas las unidades han sido eliminadas. Ahora puedes importar nuevamente.')
-
     } catch (error: any) {
       console.error('Error:', error)
       setError(error.message || 'Error al eliminar las unidades')
@@ -210,7 +203,10 @@ export default function ImportarUnidadesPage() {
       }
 
       // Tipo: normalizar a minúsculas para evitar violar check en BD (Apartamento -> apartamento, Apto -> apto, etc.)
-      const tipo = String(tipoRaw || 'apartamento').trim().toLowerCase() || 'apartamento'
+      const tipo =
+        String(tipoRaw || 'apartamento')
+          .trim()
+          .toLowerCase() || 'apartamento'
 
       unidadesProcesadas.push({
         torre: torre || undefined,
@@ -236,7 +232,7 @@ export default function ImportarUnidadesPage() {
     setError('')
     setUnidades([])
     setShowPreview(false)
-    
+
     // Resetear el input para permitir seleccionar el mismo archivo de nuevo
     e.target.value = ''
 
@@ -280,7 +276,6 @@ export default function ImportarUnidadesPage() {
 
       setUnidades(unidadesProcesadas)
       setShowPreview(true)
-
     } catch (error: any) {
       console.error('Error reading file:', error)
       setError(`Error al leer el archivo: ${error.message}`)
@@ -303,30 +298,24 @@ export default function ImportarUnidadesPage() {
         .select('torre, numero')
         .eq('organization_id', orgId)
 
-      const existingKeys = new Set(
-        existingUnits?.map(u => `${u.torre || ''}|${u.numero}`) || []
-      )
-      
-      const duplicados = unidades.filter(u => 
-        existingKeys.has(`${u.torre || ''}|${u.numero}`)
-      )
+      const existingKeys = new Set(existingUnits?.map((u) => `${u.torre || ''}|${u.numero}`) || [])
+
+      const duplicados = unidades.filter((u) => existingKeys.has(`${u.torre || ''}|${u.numero}`))
 
       if (duplicados.length > 0) {
-        const duplicadosList = duplicados.map(u => 
-          u.torre ? `Torre ${u.torre} - ${u.numero}` : u.numero
-        ).join(', ')
+        const duplicadosList = duplicados
+          .map((u) => (u.torre ? `Torre ${u.torre} - ${u.numero}` : u.numero))
+          .join(', ')
         throw new Error(`Las siguientes unidades ya existen en este conjunto: ${duplicadosList}`)
       }
 
       // Insertar unidades en el conjunto seleccionado
-      const unidadesConOrg = unidades.map(u => ({
+      const unidadesConOrg = unidades.map((u) => ({
         ...u,
         organization_id: orgId,
       }))
 
-      const { error: insertError } = await supabase
-        .from('unidades')
-        .insert(unidadesConOrg)
+      const { error: insertError } = await supabase.from('unidades').insert(unidadesConOrg)
 
       if (insertError) {
         console.error('Error inserting units:', insertError)
@@ -336,7 +325,6 @@ export default function ImportarUnidadesPage() {
       // Actualizar contador de unidades existentes
       setUnidadesExistentes(unidadesExistentes + unidades.length)
       router.push('/dashboard?success=unidades-importadas')
-
     } catch (error: any) {
       console.error('Error:', error)
       setError(error.message || 'Error al importar las unidades')
@@ -350,20 +338,20 @@ export default function ImportarUnidadesPage() {
       {
         'Torre/Bloque': 'A',
         'Unidad (Apto/Casa)': '101',
-        'Coeficiente': '0.5234',
-        'Tipo': 'Apartamento',
+        Coeficiente: '0.5234',
+        Tipo: 'Apartamento',
         'Nombre Propietario': 'Juan Pérez',
-        'Email': 'juan@email.com',
-        'Teléfono': '3001234567',
+        Email: 'juan@email.com',
+        Teléfono: '3001234567',
       },
       {
         'Torre/Bloque': 'A',
         'Unidad (Apto/Casa)': '102',
-        'Coeficiente': '0.4766',
-        'Tipo': 'Apartamento',
+        Coeficiente: '0.4766',
+        Tipo: 'Apartamento',
         'Nombre Propietario': 'María López',
-        'Email': 'maria@email.com',
-        'Teléfono': '3007654321',
+        Email: 'maria@email.com',
+        Teléfono: '3007654321',
       },
     ]
 
@@ -396,7 +384,7 @@ export default function ImportarUnidadesPage() {
                 </p>
               </div>
             </div>
-            
+
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <AdminThemeToggle />
               <ConjuntoSelector onConjuntoChange={checkExistingUnits} />
@@ -406,9 +394,9 @@ export default function ImportarUnidadesPage() {
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       {unidadesExistentes} unidades cargadas
                     </span>
-                    <Button 
-                      variant="destructive" 
-                      size="sm" 
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={() => setShowDeleteConfirm(true)}
                       disabled={deleting}
                     >
@@ -441,17 +429,15 @@ export default function ImportarUnidadesPage() {
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                     ¿Eliminar todas las unidades?
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Esta acción no se puede deshacer
-                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Esta acción no se puede deshacer</p>
                 </div>
               </div>
 
               <Alert variant="warning" className="mb-4">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription>
-                  Se eliminarán <strong>{unidadesExistentes} unidades</strong> de forma permanente.
-                  Tendrás que importarlas nuevamente desde cero.
+                  Se eliminarán <strong>{unidadesExistentes} unidades</strong> de forma permanente. Tendrás
+                  que importarlas nuevamente desde cero.
                 </AlertDescription>
               </Alert>
 
@@ -496,7 +482,8 @@ export default function ImportarUnidadesPage() {
                 <Info className="h-4 w-4" />
                 <AlertTitle>Formatos Soportados</AlertTitle>
                 <AlertDescription>
-                  Puedes cargar archivos Excel (.xlsx, .xls) o CSV (.csv). Descarga la plantilla para ver el formato correcto.
+                  Puedes cargar archivos Excel (.xlsx, .xls) o CSV (.csv). Descarga la plantilla para ver el
+                  formato correcto.
                 </AlertDescription>
               </Alert>
 
@@ -560,7 +547,8 @@ export default function ImportarUnidadesPage() {
                     </div>
                   </div>
                   <p className="text-xs mt-2 text-gray-600 dark:text-gray-400">
-                    * Campos requeridos: <strong>numero</strong> y <strong>coeficiente</strong>. El correo puede ir en columna <strong>email</strong> o <strong>Correo</strong>.
+                    * Campos requeridos: <strong>numero</strong> y <strong>coeficiente</strong>. El correo
+                    puede ir en columna <strong>email</strong> o <strong>Correo</strong>.
                   </p>
                 </AlertDescription>
               </Alert>
@@ -570,19 +558,14 @@ export default function ImportarUnidadesPage() {
                 <Alert variant="destructive">
                   <XCircle className="h-4 w-4" />
                   <AlertTitle>Error al procesar el archivo</AlertTitle>
-                  <AlertDescription className="whitespace-pre-line mt-2">
-                    {error}
-                  </AlertDescription>
+                  <AlertDescription className="whitespace-pre-line mt-2">{error}</AlertDescription>
                 </Alert>
               )}
 
               {/* Botón para intentar de nuevo si hay error */}
               {error && (
                 <div className="flex justify-center">
-                  <Button
-                    variant="outline"
-                    onClick={handleCancelPreview}
-                  >
+                  <Button variant="outline" onClick={handleCancelPreview}>
                     <Upload className="w-4 h-4 mr-2" />
                     Cargar Otro Archivo
                   </Button>
@@ -613,25 +596,31 @@ export default function ImportarUnidadesPage() {
                   </div>
                 </div>
 
-                <div className={`rounded-xl p-6 border ${
-                  coeficientesCorrecto
-                    ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
-                    : 'bg-linear-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800'
-                }`}>
+                <div
+                  className={`rounded-xl p-6 border ${
+                    coeficientesCorrecto
+                      ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
+                      : 'bg-linear-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800'
+                  }`}
+                >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`text-sm font-medium ${
-                        coeficientesCorrecto
-                          ? 'text-green-600 dark:text-green-400'
-                          : 'text-red-600 dark:text-red-400'
-                      }`}>
+                      <p
+                        className={`text-sm font-medium ${
+                          coeficientesCorrecto
+                            ? 'text-green-600 dark:text-green-400'
+                            : 'text-red-600 dark:text-red-400'
+                        }`}
+                      >
                         Suma Coeficientes
                       </p>
-                      <p className={`text-4xl font-bold mt-2 ${
-                        coeficientesCorrecto
-                          ? 'text-green-900 dark:text-green-300'
-                          : 'text-red-900 dark:text-red-300'
-                      }`}>
+                      <p
+                        className={`text-4xl font-bold mt-2 ${
+                          coeficientesCorrecto
+                            ? 'text-green-900 dark:text-green-300'
+                            : 'text-red-900 dark:text-red-300'
+                        }`}
+                      >
                         {totalCoeficientes.toFixed(2)}%
                       </p>
                     </div>
@@ -643,25 +632,31 @@ export default function ImportarUnidadesPage() {
                   </div>
                 </div>
 
-                <div className={`rounded-xl p-6 border ${
-                  coeficientesCorrecto
-                    ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
-                    : 'bg-linear-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200 dark:border-yellow-800'
-                }`}>
+                <div
+                  className={`rounded-xl p-6 border ${
+                    coeficientesCorrecto
+                      ? 'bg-linear-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800'
+                      : 'bg-linear-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 border-yellow-200 dark:border-yellow-800'
+                  }`}
+                >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`text-sm font-medium ${
-                        coeficientesCorrecto
-                          ? 'text-green-600 dark:text-green-400'
-                          : 'text-yellow-600 dark:text-yellow-400'
-                      }`}>
+                      <p
+                        className={`text-sm font-medium ${
+                          coeficientesCorrecto
+                            ? 'text-green-600 dark:text-green-400'
+                            : 'text-yellow-600 dark:text-yellow-400'
+                        }`}
+                      >
                         Validación Ley 675
                       </p>
-                      <p className={`text-2xl font-bold mt-2 ${
-                        coeficientesCorrecto
-                          ? 'text-green-900 dark:text-green-300'
-                          : 'text-yellow-900 dark:text-yellow-300'
-                      }`}>
+                      <p
+                        className={`text-2xl font-bold mt-2 ${
+                          coeficientesCorrecto
+                            ? 'text-green-900 dark:text-green-300'
+                            : 'text-yellow-900 dark:text-yellow-300'
+                        }`}
+                      >
                         {coeficientesCorrecto ? '✓ Aprobado' : '⚠ Pendiente'}
                       </p>
                     </div>
@@ -681,11 +676,19 @@ export default function ImportarUnidadesPage() {
                   <AlertTitle>Validación de Coeficientes (Ley 675 de 2001)</AlertTitle>
                   <AlertDescription>
                     <div className="mt-2 space-y-1">
-                      <p>La suma total de coeficientes debe estar <strong>{rangoCoeficientesAceptado()}</strong> (Ley 675; se acepta un pequeño margen por redondeo).</p>
-                      <p>Suma actual: <strong>{totalCoeficientes.toFixed(6)}%</strong></p>
+                      <p>
+                        La suma total de coeficientes debe estar{' '}
+                        <strong>{rangoCoeficientesAceptado()}</strong> (Ley 675; se acepta un pequeño margen
+                        por redondeo).
+                      </p>
+                      <p>
+                        Suma actual: <strong>{totalCoeficientes.toFixed(6)}%</strong>
+                      </p>
                       <p className="text-lg font-semibold">
-                        Diferencia: <span className={diferencia > 0 ? 'text-red-600' : 'text-blue-600'}>
-                          {diferencia > 0 ? '+' : ''}{diferencia.toFixed(6)}%
+                        Diferencia:{' '}
+                        <span className={diferencia > 0 ? 'text-red-600' : 'text-blue-600'}>
+                          {diferencia > 0 ? '+' : ''}
+                          {diferencia.toFixed(6)}%
                         </span>
                       </p>
                       <p className="text-xs mt-2">
@@ -715,9 +718,7 @@ export default function ImportarUnidadesPage() {
                         <TableCell className="font-medium">{unidad.torre || '-'}</TableCell>
                         <TableCell className="font-semibold">{unidad.numero}</TableCell>
                         <TableCell>
-                          <span className="font-mono text-sm">
-                            {unidad.coeficiente.toFixed(6)}%
-                          </span>
+                          <span className="font-mono text-sm">{unidad.coeficiente.toFixed(6)}%</span>
                         </TableCell>
                         <TableCell>
                           <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs">
@@ -725,9 +726,7 @@ export default function ImportarUnidadesPage() {
                           </span>
                         </TableCell>
                         <TableCell>{unidad.nombre_propietario || '-'}</TableCell>
-                        <TableCell className="text-sm text-gray-500">
-                          {unidad.email || '-'}
-                        </TableCell>
+                        <TableCell className="text-sm text-gray-500">{unidad.email || '-'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -751,31 +750,24 @@ export default function ImportarUnidadesPage() {
                   <Upload className="w-4 h-4 mr-2" />
                   Cargar Otro Archivo
                 </Button>
-                
+
                 <div className="flex space-x-4 order-1 sm:order-2">
-                  <Button
-                    variant="outline"
-                    onClick={handleCancelPreview}
-                    disabled={loading}
-                  >
+                  <Button variant="outline" onClick={handleCancelPreview} disabled={loading}>
                     Cancelar
                   </Button>
-                <Button
-                  onClick={handleImport}
-                  disabled={loading || !coeficientesCorrecto}
-                >
-                  {loading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                      Importando...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                      Confirmar e Importar {unidades.length} Unidades
-                    </>
-                  )}
-                </Button>
+                  <Button onClick={handleImport} disabled={loading || !coeficientesCorrecto}>
+                    {loading ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                        Importando...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 mr-2" />
+                        Confirmar e Importar {unidades.length} Unidades
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
             </div>

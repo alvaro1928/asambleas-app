@@ -4,7 +4,18 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import dynamic from 'next/dynamic'
-import { CheckCircle2, UserCheck, Vote, Search, RefreshCw, AlertTriangle, Users, HelpCircle, Settings2, ExternalLink } from 'lucide-react'
+import {
+  CheckCircle2,
+  UserCheck,
+  Vote,
+  Search,
+  RefreshCw,
+  AlertTriangle,
+  Users,
+  HelpCircle,
+  Settings2,
+  ExternalLink,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import type { BarChartData } from '@/components/charts/VotacionBarChart'
@@ -12,10 +23,12 @@ import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
 import { matchesUnidadBusquedaCompleta } from '@/lib/matchUnidadSearch'
 import type { OrdenDiaPublico } from '@/lib/agenda'
 
-const VotacionBarChart = dynamic(
-  () => import('@/components/charts/VotacionBarChart'),
-  { ssr: false, loading: () => <div className="w-full h-[200px] bg-gray-100 dark:bg-gray-700/50 animate-pulse rounded-2xl" /> }
-)
+const VotacionBarChart = dynamic(() => import('@/components/charts/VotacionBarChart'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[200px] bg-gray-100 dark:bg-gray-700/50 animate-pulse rounded-2xl" />
+  ),
+})
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -94,9 +107,14 @@ interface PreguntaConResultados {
 function formatFecha(fecha: string) {
   try {
     return new Date(fecha + 'T00:00:00').toLocaleDateString('es-CO', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     })
-  } catch { return fecha }
+  } catch {
+    return fecha
+  }
 }
 
 /** Evita re-renders cuando el polling devuelve los mismos datos (misma forma que el servidor). */
@@ -153,7 +171,8 @@ function ordenDiaFromApiPayload(raw: unknown): OrdenDiaPublico | null {
 
 function mapPreguntasAbiertasApiToPreguntas(raw: Record<string, unknown>[]): Pregunta[] {
   return raw.map((p) => {
-    const opcionesRaw = (p.opciones as Array<{ id: string; texto?: string; texto_opcion?: string; color?: string }>) || []
+    const opcionesRaw =
+      (p.opciones as Array<{ id: string; texto?: string; texto_opcion?: string; color?: string }>) || []
     return {
       id: p.id as string,
       texto_pregunta: String(p.texto_pregunta ?? ''),
@@ -224,29 +243,38 @@ export default function AsistirPage() {
   const unidadesRef = useRef<Unidad[]>([])
 
   // Revalidar estado de la asamblea (verificación activa, pregunta_id) para actualizar pestañas sin recargar
-  const revalidar = useCallback(async (opts?: { silent?: boolean }) => {
-    const silent = !!opts?.silent
-    if (!codigo || !token) return
-    try {
-      if (!silent) setRevalidando(true)
-      const r = await fetch('/api/delegado/validar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codigo_asamblea: codigo, token }),
-        cache: 'no-store',
-      })
-      const data = await r.json()
-      if (data.ok) {
-        const { ok: _o, participacion_timer_end_at: _te, participacion_timer_default_minutes: _td, participacion_timer_enabled: _ten, ...resto } = data
-        const next = resto as AsambleaInfo
-        setAsamblea((prev) => (prev && datosEquivalentes(prev, next) ? prev : next))
+  const revalidar = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      const silent = !!opts?.silent
+      if (!codigo || !token) return
+      try {
+        if (!silent) setRevalidando(true)
+        const r = await fetch('/api/delegado/validar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo_asamblea: codigo, token }),
+          cache: 'no-store',
+        })
+        const data = await r.json()
+        if (data.ok) {
+          const {
+            ok: _o,
+            participacion_timer_end_at: _te,
+            participacion_timer_default_minutes: _td,
+            participacion_timer_enabled: _ten,
+            ...resto
+          } = data
+          const next = resto as AsambleaInfo
+          setAsamblea((prev) => (prev && datosEquivalentes(prev, next) ? prev : next))
+        }
+      } catch {
+        // No cambiar step para no expulsar al delegado; solo no actualizar
+      } finally {
+        if (!silent) setRevalidando(false)
       }
-    } catch {
-      // No cambiar step para no expulsar al delegado; solo no actualizar
-    } finally {
-      if (!silent) setRevalidando(false)
-    }
-  }, [codigo, token])
+    },
+    [codigo, token]
+  )
 
   // ── Validar token al montar ──────────────────────────────────────────────
   useEffect(() => {
@@ -264,7 +292,13 @@ export default function AsistirPage() {
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
-          const { ok: _o, participacion_timer_end_at: _te, participacion_timer_default_minutes: _td, participacion_timer_enabled: _ten, ...resto } = data
+          const {
+            ok: _o,
+            participacion_timer_end_at: _te,
+            participacion_timer_default_minutes: _td,
+            participacion_timer_enabled: _ten,
+            ...resto
+          } = data
           setAsamblea(resto as AsambleaInfo)
           setStep('ok')
         } else {
@@ -283,206 +317,222 @@ export default function AsistirPage() {
   }, [unidades])
 
   // ── Cargar unidades (ya_verifico según sesión actual; es_poder para etiqueta). Sandbox: demo o reales según sandbox_usar_unidades_reales; misma UI y ayuda para real y sandbox. ──
-  const cargarUnidades = useCallback(async (silent = false): Promise<Unidad[] | undefined> => {
-    if (!asamblea || !codigo || !token) return undefined
-    if (!silent) setCargandoUnidades(true)
-    try {
-      const res = await fetch('/api/delegado/unidades-y-verificacion', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codigo_asamblea: codigo, token }),
-        cache: 'no-store',
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data?.ok || !Array.isArray(data.unidades)) {
-        console.error('[asistir] unidades-y-verificacion:', data?.error || res.status)
-        return undefined
-      }
-      const nuevas = data.unidades as Unidad[]
-      setUnidades((prev) => (datosEquivalentes(prev, nuevas) ? prev : nuevas))
-      unidadesRef.current = nuevas
-      if (data.resumen_asistencia) {
-        const resumen = data.resumen_asistencia as Partial<ResumenAsistenciaDelegado>
-        setResumenAsistencia({
-          con_asistencia: Number(resumen.con_asistencia ?? 0),
-          pendientes_verificar: Number(resumen.pendientes_verificar ?? 0),
+  const cargarUnidades = useCallback(
+    async (silent = false): Promise<Unidad[] | undefined> => {
+      if (!asamblea || !codigo || !token) return undefined
+      if (!silent) setCargandoUnidades(true)
+      try {
+        const res = await fetch('/api/delegado/unidades-y-verificacion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo_asamblea: codigo, token }),
+          cache: 'no-store',
         })
-      } else {
-        setResumenAsistencia(null)
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data?.ok || !Array.isArray(data.unidades)) {
+          console.error('[asistir] unidades-y-verificacion:', data?.error || res.status)
+          return undefined
+        }
+        const nuevas = data.unidades as Unidad[]
+        setUnidades((prev) => (datosEquivalentes(prev, nuevas) ? prev : nuevas))
+        unidadesRef.current = nuevas
+        if (data.resumen_asistencia) {
+          const resumen = data.resumen_asistencia as Partial<ResumenAsistenciaDelegado>
+          setResumenAsistencia({
+            con_asistencia: Number(resumen.con_asistencia ?? 0),
+            pendientes_verificar: Number(resumen.pendientes_verificar ?? 0),
+          })
+        } else {
+          setResumenAsistencia(null)
+        }
+        return nuevas
+      } finally {
+        if (!silent) setCargandoUnidades(false)
       }
-      return nuevas
-    } finally {
-      if (!silent) setCargandoUnidades(false)
-    }
-  }, [asamblea, codigo, token])
+    },
+    [asamblea, codigo, token]
+  )
 
   // ── Cargar preguntas ─────────────────────────────────────────────────────
-  const cargarPreguntas = useCallback(async (silent = false, unidadesParaVotos?: Unidad[]) => {
-    if (!asamblea || !codigo || !token) return
-    if (cargarPreguntasInFlightRef.current) {
-      cargarPreguntasPendienteRef.current = true
-      cargarPreguntasPendienteSilentRef.current = cargarPreguntasPendienteSilentRef.current && silent
-      return
-    }
-    cargarPreguntasInFlightRef.current = true
-
-    if (!silent) setCargandoPreguntas(true)
-    try {
-      const res = await fetch('/api/delegado/estado-votacion', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ codigo_asamblea: codigo, token }),
-        cache: 'no-store',
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data?.ok) {
-        console.error('[asistir] estado-votacion:', data?.error || res.status)
-        try {
-          const resFb = await fetch('/api/votar/preguntas-abiertas', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ codigo }),
-            cache: 'no-store',
-          })
-          const dataFb = await resFb.json().catch(() => ({}))
-          const arr = Array.isArray(dataFb.preguntas) ? (dataFb.preguntas as Record<string, unknown>[]) : []
-          if (resFb.ok) {
-            const od = ordenDiaFromApiPayload((dataFb as { orden_dia?: unknown }).orden_dia)
-            if (od) setOrdenDiaDelegado(od)
-          }
-          if (resFb.ok && arr.length > 0) {
-            const nuevasPreguntas = mapPreguntasAbiertasApiToPreguntas(arr)
-            setPreguntas(nuevasPreguntas)
-            setPreguntaActiva(nuevasPreguntas[0]?.id ?? '')
-            // No vaciar votos: el siguiente poll a estado-votacion los traerá; vaciar causaba "pendiente" falso.
-            setAvanceVotaciones([])
-            console.warn('[asistir] Preguntas cargadas vía respaldo preguntas-abiertas (estado-votacion falló).')
-          }
-        } catch {
-          // ignorar
-        }
+  const cargarPreguntas = useCallback(
+    async (silent = false, unidadesParaVotos?: Unidad[]) => {
+      if (!asamblea || !codigo || !token) return
+      if (cargarPreguntasInFlightRef.current) {
+        cargarPreguntasPendienteRef.current = true
+        cargarPreguntasPendienteSilentRef.current = cargarPreguntasPendienteSilentRef.current && silent
         return
       }
+      cargarPreguntasInFlightRef.current = true
 
-      let nuevasPreguntas: Pregunta[] = (data.preguntas || []).map((p: Record<string, unknown>) => ({
-        id: p.id as string,
-        texto_pregunta: p.texto_pregunta as string,
-        estado: (p.estado as string) || 'abierta',
-        tipo_votacion: p.tipo_votacion as string,
-        umbral_aprobacion: (p.umbral_aprobacion as number | null) ?? null,
-        opciones: ((p.opciones as Opcion[]) || []).map((o) => ({
-          id: o.id,
-          texto_opcion: o.texto_opcion,
-          color: o.color,
-          orden: typeof o.orden === 'number' ? o.orden : 0,
-        })),
-      }))
-
-      const odPrincipal = ordenDiaFromApiPayload((data as { orden_dia?: unknown }).orden_dia)
-      if (odPrincipal) setOrdenDiaDelegado(odPrincipal)
-
-      if (nuevasPreguntas.length === 0) {
-        try {
-          const resFb = await fetch('/api/votar/preguntas-abiertas', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ codigo }),
-            cache: 'no-store',
-          })
-          const dataFb = await resFb.json().catch(() => ({}))
-          const arr = Array.isArray(dataFb.preguntas) ? (dataFb.preguntas as Record<string, unknown>[]) : []
-          if (resFb.ok) {
-            const odFb = ordenDiaFromApiPayload((dataFb as { orden_dia?: unknown }).orden_dia)
-            if (odFb) setOrdenDiaDelegado(odFb)
-          }
-          if (resFb.ok && arr.length > 0) {
-            nuevasPreguntas = mapPreguntasAbiertasApiToPreguntas(arr)
-            console.warn('[asistir] Preguntas cargadas vía respaldo preguntas-abiertas (estado-votacion devolvió 0).')
-          }
-        } catch {
-          // ignorar
-        }
-      }
-
-      const nuevosVotos: VotoRegistrado[] = (data.votosRegistrados || []).map((v: Record<string, unknown>) => ({
-        unidad_id: v.unidad_id as string,
-        pregunta_id: v.pregunta_id as string,
-        opcion_id: typeof v.opcion_id === 'string' ? (v.opcion_id as string) : null,
-        es_poder: !!v.es_poder,
-        registrado_por_delegado: !!v.registrado_por_delegado,
-      }))
-
-      /** Refuerzo: misma fuente que /votar (validar_codigo + tabla votos). Si delegado devuelve [] en prod, aquí igual aparecen los votos públicos/delegado. */
-      let mergedVotos = nuevosVotos
-      const listaUnidades = (unidadesParaVotos?.length ? unidadesParaVotos : unidadesRef.current) ?? []
-      if (nuevasPreguntas.length > 0 && listaUnidades.length > 0 && codigo) {
-        try {
-          const resV = await fetch('/api/votar/votos-por-unidades', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              codigo,
-              token,
-              preguntaIds: nuevasPreguntas.map((p) => p.id),
-              unidadIds: listaUnidades.map((u) => u.id),
-            }),
-            cache: 'no-store',
-          })
-          const dataV = await resV.json().catch(() => ({}))
-          const arrV = Array.isArray(dataV.votos) ? (dataV.votos as Record<string, unknown>[]) : []
-          const publicRows = arrV.map((v) => ({
-            unidad_id: String(v.unidad_id ?? ''),
-            pregunta_id: String(v.pregunta_id ?? ''),
-            opcion_id: String(v.opcion_id ?? ''),
-          }))
-          mergedVotos = mergeVotosDelegadoYPublico(nuevosVotos, publicRows)
-          if (nuevosVotos.length === 0 && publicRows.length > 0) {
-            console.warn('[asistir] votos rellenados vía /api/votar/votos-por-unidades (estado-votacion devolvió 0 filas)')
-          }
-        } catch {
-          mergedVotos = nuevosVotos
-        }
-      }
-
-      const nuevoAvance = (data.avanceVotaciones || []) as PreguntaConResultados[]
-
-      let preguntasCambiaron = false
-      setPreguntas((prev) => {
-        if (datosEquivalentes(prev, nuevasPreguntas)) return prev
-        preguntasCambiaron = true
-        return nuevasPreguntas
-      })
-      if (preguntasCambiaron) {
-        setPreguntaActiva((prev) => {
-          if (nuevasPreguntas.length === 0) return ''
-          if (prev && nuevasPreguntas.some((p) => p.id === prev)) return prev
-          return nuevasPreguntas[0].id
+      if (!silent) setCargandoPreguntas(true)
+      try {
+        const res = await fetch('/api/delegado/estado-votacion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo_asamblea: codigo, token }),
+          cache: 'no-store',
         })
-      }
-
-      setVotosRegistrados((prev) => {
-        if (datosEquivalentes(prev, mergedVotos)) return prev
-        // Evitar que un poll con lista vacía borre votos ya mostrados (solo si el refuerzo también falló).
-        if (nuevasPreguntas.length > 0 && mergedVotos.length === 0 && prev.length > 0) {
-          console.warn('[asistir] Conservando votosRegistrados en cliente: servidor devolvió 0 votos con preguntas abiertas')
-          return prev
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data?.ok) {
+          console.error('[asistir] estado-votacion:', data?.error || res.status)
+          try {
+            const resFb = await fetch('/api/votar/preguntas-abiertas', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ codigo }),
+              cache: 'no-store',
+            })
+            const dataFb = await resFb.json().catch(() => ({}))
+            const arr = Array.isArray(dataFb.preguntas) ? (dataFb.preguntas as Record<string, unknown>[]) : []
+            if (resFb.ok) {
+              const od = ordenDiaFromApiPayload((dataFb as { orden_dia?: unknown }).orden_dia)
+              if (od) setOrdenDiaDelegado(od)
+            }
+            if (resFb.ok && arr.length > 0) {
+              const nuevasPreguntas = mapPreguntasAbiertasApiToPreguntas(arr)
+              setPreguntas(nuevasPreguntas)
+              setPreguntaActiva(nuevasPreguntas[0]?.id ?? '')
+              // No vaciar votos: el siguiente poll a estado-votacion los traerá; vaciar causaba "pendiente" falso.
+              setAvanceVotaciones([])
+              console.warn(
+                '[asistir] Preguntas cargadas vía respaldo preguntas-abiertas (estado-votacion falló).'
+              )
+            }
+          } catch {
+            // ignorar
+          }
+          return
         }
-        return mergedVotos
-      })
-      setAvanceVotaciones((prev) => (datosEquivalentes(prev, nuevoAvance) ? prev : nuevoAvance))
-    } finally {
-      if (!silent) setCargandoPreguntas(false)
-      cargarPreguntasInFlightRef.current = false
-      if (cargarPreguntasPendienteRef.current) {
-        cargarPreguntasPendienteRef.current = false
-        const rerunSilent = cargarPreguntasPendienteSilentRef.current
-        cargarPreguntasPendienteSilentRef.current = true
-        queueMicrotask(() => {
-          void cargarPreguntas(rerunSilent, unidadesRef.current)
+
+        let nuevasPreguntas: Pregunta[] = (data.preguntas || []).map((p: Record<string, unknown>) => ({
+          id: p.id as string,
+          texto_pregunta: p.texto_pregunta as string,
+          estado: (p.estado as string) || 'abierta',
+          tipo_votacion: p.tipo_votacion as string,
+          umbral_aprobacion: (p.umbral_aprobacion as number | null) ?? null,
+          opciones: ((p.opciones as Opcion[]) || []).map((o) => ({
+            id: o.id,
+            texto_opcion: o.texto_opcion,
+            color: o.color,
+            orden: typeof o.orden === 'number' ? o.orden : 0,
+          })),
+        }))
+
+        const odPrincipal = ordenDiaFromApiPayload((data as { orden_dia?: unknown }).orden_dia)
+        if (odPrincipal) setOrdenDiaDelegado(odPrincipal)
+
+        if (nuevasPreguntas.length === 0) {
+          try {
+            const resFb = await fetch('/api/votar/preguntas-abiertas', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ codigo }),
+              cache: 'no-store',
+            })
+            const dataFb = await resFb.json().catch(() => ({}))
+            const arr = Array.isArray(dataFb.preguntas) ? (dataFb.preguntas as Record<string, unknown>[]) : []
+            if (resFb.ok) {
+              const odFb = ordenDiaFromApiPayload((dataFb as { orden_dia?: unknown }).orden_dia)
+              if (odFb) setOrdenDiaDelegado(odFb)
+            }
+            if (resFb.ok && arr.length > 0) {
+              nuevasPreguntas = mapPreguntasAbiertasApiToPreguntas(arr)
+              console.warn(
+                '[asistir] Preguntas cargadas vía respaldo preguntas-abiertas (estado-votacion devolvió 0).'
+              )
+            }
+          } catch {
+            // ignorar
+          }
+        }
+
+        const nuevosVotos: VotoRegistrado[] = (data.votosRegistrados || []).map(
+          (v: Record<string, unknown>) => ({
+            unidad_id: v.unidad_id as string,
+            pregunta_id: v.pregunta_id as string,
+            opcion_id: typeof v.opcion_id === 'string' ? (v.opcion_id as string) : null,
+            es_poder: !!v.es_poder,
+            registrado_por_delegado: !!v.registrado_por_delegado,
+          })
+        )
+
+        /** Refuerzo: misma fuente que /votar (validar_codigo + tabla votos). Si delegado devuelve [] en prod, aquí igual aparecen los votos públicos/delegado. */
+        let mergedVotos = nuevosVotos
+        const listaUnidades = (unidadesParaVotos?.length ? unidadesParaVotos : unidadesRef.current) ?? []
+        if (nuevasPreguntas.length > 0 && listaUnidades.length > 0 && codigo) {
+          try {
+            const resV = await fetch('/api/votar/votos-por-unidades', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                codigo,
+                token,
+                preguntaIds: nuevasPreguntas.map((p) => p.id),
+                unidadIds: listaUnidades.map((u) => u.id),
+              }),
+              cache: 'no-store',
+            })
+            const dataV = await resV.json().catch(() => ({}))
+            const arrV = Array.isArray(dataV.votos) ? (dataV.votos as Record<string, unknown>[]) : []
+            const publicRows = arrV.map((v) => ({
+              unidad_id: String(v.unidad_id ?? ''),
+              pregunta_id: String(v.pregunta_id ?? ''),
+              opcion_id: String(v.opcion_id ?? ''),
+            }))
+            mergedVotos = mergeVotosDelegadoYPublico(nuevosVotos, publicRows)
+            if (nuevosVotos.length === 0 && publicRows.length > 0) {
+              console.warn(
+                '[asistir] votos rellenados vía /api/votar/votos-por-unidades (estado-votacion devolvió 0 filas)'
+              )
+            }
+          } catch {
+            mergedVotos = nuevosVotos
+          }
+        }
+
+        const nuevoAvance = (data.avanceVotaciones || []) as PreguntaConResultados[]
+
+        let preguntasCambiaron = false
+        setPreguntas((prev) => {
+          if (datosEquivalentes(prev, nuevasPreguntas)) return prev
+          preguntasCambiaron = true
+          return nuevasPreguntas
         })
+        if (preguntasCambiaron) {
+          setPreguntaActiva((prev) => {
+            if (nuevasPreguntas.length === 0) return ''
+            if (prev && nuevasPreguntas.some((p) => p.id === prev)) return prev
+            return nuevasPreguntas[0].id
+          })
+        }
+
+        setVotosRegistrados((prev) => {
+          if (datosEquivalentes(prev, mergedVotos)) return prev
+          // Evitar que un poll con lista vacía borre votos ya mostrados (solo si el refuerzo también falló).
+          if (nuevasPreguntas.length > 0 && mergedVotos.length === 0 && prev.length > 0) {
+            console.warn(
+              '[asistir] Conservando votosRegistrados en cliente: servidor devolvió 0 votos con preguntas abiertas'
+            )
+            return prev
+          }
+          return mergedVotos
+        })
+        setAvanceVotaciones((prev) => (datosEquivalentes(prev, nuevoAvance) ? prev : nuevoAvance))
+      } finally {
+        if (!silent) setCargandoPreguntas(false)
+        cargarPreguntasInFlightRef.current = false
+        if (cargarPreguntasPendienteRef.current) {
+          cargarPreguntasPendienteRef.current = false
+          const rerunSilent = cargarPreguntasPendienteSilentRef.current
+          cargarPreguntasPendienteSilentRef.current = true
+          queueMicrotask(() => {
+            void cargarPreguntas(rerunSilent, unidadesRef.current)
+          })
+        }
       }
-    }
-  }, [asamblea, codigo, token])
+    },
+    [asamblea, codigo, token]
+  )
 
   useEffect(() => {
     if (step !== 'ok' || !asamblea) return
@@ -520,9 +570,7 @@ export default function AsistirPage() {
       await revalidar({ silent: true })
       const u = await cargarUnidades()
       await cargarPreguntas(false, u)
-      setUltimoRefrescoManual(
-        new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-      )
+      setUltimoRefrescoManual(new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }))
     } finally {
       setRefrescandoManual(false)
     }
@@ -532,7 +580,9 @@ export default function AsistirPage() {
   const mostrarTabAsistencia = !!asamblea?.verificacion_asistencia_activa
   const mostrarTabVotacion = preguntas.length > 0
   const tabsDisponibles = [
-    ...(mostrarTabAsistencia ? [{ id: 'asistencia' as const, label: 'Registrar asistencia', icon: UserCheck }] : []),
+    ...(mostrarTabAsistencia
+      ? [{ id: 'asistencia' as const, label: 'Registrar asistencia', icon: UserCheck }]
+      : []),
     ...(mostrarTabVotacion ? [{ id: 'votacion' as const, label: 'Registrar votos', icon: Vote }] : []),
   ]
   useEffect(() => {
@@ -550,14 +600,21 @@ export default function AsistirPage() {
       const res = await fetch('/api/delegado/registrar-asistencia', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ asamblea_id: asamblea.asamblea_id, token, unidad_ids: Array.from(selAsistencia) }),
+        body: JSON.stringify({
+          asamblea_id: asamblea.asamblea_id,
+          token,
+          unidad_ids: Array.from(selAsistencia),
+        }),
       })
       const data = await res.json()
       if (data.ok) {
         const n = data.registradas as number
         setUnidades((prev) => prev.map((u) => (selAsistencia.has(u.id) ? { ...u, ya_verifico: true } : u)))
         setSelAsistencia(new Set())
-        setMsgAsistencia({ tipo: 'ok', texto: `✓ Respaldo manual registrado para ${n} unidad${n !== 1 ? 'es' : ''}.` })
+        setMsgAsistencia({
+          tipo: 'ok',
+          texto: `✓ Respaldo manual registrado para ${n} unidad${n !== 1 ? 'es' : ''}.`,
+        })
       } else {
         setMsgAsistencia({ tipo: 'error', texto: data.error || 'No se pudo registrar el respaldo manual.' })
       }
@@ -581,7 +638,10 @@ export default function AsistirPage() {
       const data = await res.json()
       if (data.ok) {
         setUnidades((prev) => prev.map((u) => (u.id === unidadId ? { ...u, ya_verifico: false } : u)))
-        setMsgAsistencia({ tipo: 'ok', texto: 'Respaldo manual retirado. La unidad vuelve al control automático de presencia.' })
+        setMsgAsistencia({
+          tipo: 'ok',
+          texto: 'Respaldo manual retirado. La unidad vuelve al control automático de presencia.',
+        })
       } else {
         setMsgAsistencia({ tipo: 'error', texto: data.error || 'No se pudo retirar el respaldo manual.' })
       }
@@ -639,7 +699,9 @@ export default function AsistirPage() {
         }),
       })
       const data = await res.json().catch(() => ({}))
-      const results = Array.isArray(data.results) ? (data.results as { success?: boolean; unidad_id?: string; pregunta_id?: string }[]) : []
+      const results = Array.isArray(data.results)
+        ? (data.results as { success?: boolean; unidad_id?: string; pregunta_id?: string }[])
+        : []
       const ok = results.filter((r) => r.success && r.unidad_id)
       const nOk = ok.length
       const nFail = Math.max(0, results.length - nOk)
@@ -672,14 +734,20 @@ export default function AsistirPage() {
       setSelVotacion(new Set())
       setOpcionSeleccionada('')
       if (res.ok && data.success) {
-        setMsgVotacion({ tipo: 'ok', texto: `✓ ${nOk} voto${nOk !== 1 ? 's' : ''} registrado${nOk !== 1 ? 's' : ''} correctamente.` })
+        setMsgVotacion({
+          tipo: 'ok',
+          texto: `✓ ${nOk} voto${nOk !== 1 ? 's' : ''} registrado${nOk !== 1 ? 's' : ''} correctamente.`,
+        })
       } else if (res.ok && nOk > 0) {
         setMsgVotacion({
           tipo: 'error',
           texto: `Registro parcial: ${nOk} correcto${nOk !== 1 ? 's' : ''} · ${nFail} fallo${nFail !== 1 ? 's' : ''}.`,
         })
       } else {
-        setMsgVotacion({ tipo: 'error', texto: (data.error as string) || 'No se pudieron registrar los votos.' })
+        setMsgVotacion({
+          tipo: 'error',
+          texto: (data.error as string) || 'No se pudieron registrar los votos.',
+        })
       }
       void cargarPreguntas(true, unidadesRef.current)
     } catch {
@@ -730,27 +798,40 @@ export default function AsistirPage() {
           </DialogHeader>
           <div className="space-y-4 text-sm text-gray-700 dark:text-gray-300">
             <div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-1">¿Qué es el modo asistente delegado?</h4>
+              <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                ¿Qué es el modo asistente delegado?
+              </h4>
               <p className="text-gray-600 dark:text-gray-400">
-                Es un enlace seguro que el administrador te envió para que registres <strong>asistencia</strong> y <strong>votos</strong> en nombre de los propietarios o residentes que no pueden hacerlo por sí mismos. Todas las acciones quedan registradas en el acta como &quot;registrado por asistente delegado&quot;.
+                Es un enlace seguro que el administrador te envió para que registres{' '}
+                <strong>asistencia</strong> y <strong>votos</strong> en nombre de los propietarios o
+                residentes que no pueden hacerlo por sí mismos. Todas las acciones quedan registradas en el
+                acta como &quot;registrado por asistente delegado&quot;.
               </p>
             </div>
             <div>
               <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Registrar asistencia</h4>
               <p className="text-gray-600 dark:text-gray-400">
-                En la pestaña <strong>Registrar asistencia</strong>: busca por torre y apartamento, solo por número (conjuntos sin torre), nombre o correo del propietario; marca las que están presentes y pulsa <strong>Guardar asistencia</strong>. Puedes quitar la asistencia de una unidad con el botón correspondiente. Solo aparece esta pestaña si el administrador activó la verificación de quórum.
+                En la pestaña <strong>Registrar asistencia</strong>: busca por torre y apartamento, solo por
+                número (conjuntos sin torre), nombre o correo del propietario; marca las que están presentes y
+                pulsa <strong>Guardar asistencia</strong>. Puedes quitar la asistencia de una unidad con el
+                botón correspondiente. Solo aparece esta pestaña si el administrador activó la verificación de
+                quórum.
               </p>
             </div>
             <div>
               <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Registrar votos</h4>
               <p className="text-gray-600 dark:text-gray-400">
-                En la pestaña <strong>Registrar votos</strong>: elige la pregunta activa, selecciona la opción de voto, marca las unidades que votan por esa opción y pulsa <strong>Registrar votos</strong>. Debes repetir el proceso por cada pregunta abierta y por cada opción que corresponda a distintas unidades.
+                En la pestaña <strong>Registrar votos</strong>: elige la pregunta activa, selecciona la opción
+                de voto, marca las unidades que votan por esa opción y pulsa <strong>Registrar votos</strong>.
+                Debes repetir el proceso por cada pregunta abierta y por cada opción que corresponda a
+                distintas unidades.
               </p>
             </div>
             <div>
               <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Actualizar</h4>
               <p className="text-gray-600 dark:text-gray-400">
-                Usa el botón de actualizar (ícono de refresco) en la cabecera para recargar la lista de unidades y el estado de preguntas si el administrador abrió o cerró alguna.
+                Usa el botón de actualizar (ícono de refresco) en la cabecera para recargar la lista de
+                unidades y el estado de preguntas si el administrador abrió o cerró alguna.
               </p>
             </div>
           </div>
@@ -782,12 +863,16 @@ export default function AsistirPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => { void refrescarAhora() }}
+                  onClick={() => {
+                    void refrescarAhora()
+                  }}
                   disabled={refrescandoManual}
                   className="rounded-2xl border-gray-300 dark:border-gray-600"
                 >
                   <RefreshCw className={`w-4 h-4 ${refrescandoManual ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">{refrescandoManual ? 'Refrescando...' : 'Refrescar'}</span>
+                  <span className="hidden sm:inline">
+                    {refrescandoManual ? 'Refrescando...' : 'Refrescar'}
+                  </span>
                 </Button>
               </div>
               {ultimoRefrescoManual && (
@@ -824,7 +909,10 @@ export default function AsistirPage() {
         {/* Aviso de modo delegado */}
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl px-4 py-3 text-sm text-amber-800 dark:text-amber-300 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>Los registros quedarán marcados como <strong>registrados por asistente delegado</strong> en el acta y auditoría.</span>
+          <span>
+            Los registros quedarán marcados como <strong>registrados por asistente delegado</strong> en el
+            acta y auditoría.
+          </span>
         </div>
 
         {ordenDiaDelegado && ordenDiaDelegado.puntos.length > 0 && (
@@ -850,7 +938,8 @@ export default function AsistirPage() {
               </p>
             ) : (
               <p className="text-xs text-gray-600 dark:text-gray-400">
-                Orden del día: {ordenDiaDelegado.puntos.length} punto(s) programado(s). La mesa aún no indica el punto en curso.
+                Orden del día: {ordenDiaDelegado.puntos.length} punto(s) programado(s). La mesa aún no indica
+                el punto en curso.
               </p>
             )}
           </div>
@@ -859,8 +948,13 @@ export default function AsistirPage() {
         {/* Acceso rápido al panel: unidades y poderes (para actualizar datos o agregar poderes) */}
         {asamblea?.asamblea_id && asamblea?.organization_id && (
           <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3">
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wide">Gestión en el panel</p>
-            <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">Si necesitas actualizar información de unidades o agregar poderes, abre el panel del administrador:</p>
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wide">
+              Gestión en el panel
+            </p>
+            <p className="text-sm text-slate-700 dark:text-slate-300 mb-3">
+              Si necesitas actualizar información de unidades o agregar poderes, abre el panel del
+              administrador:
+            </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/dashboard/unidades?volver_asamblea=${asamblea.asamblea_id}&conjunto_id=${asamblea.organization_id}`}
@@ -899,9 +993,18 @@ export default function AsistirPage() {
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 text-center">
             <UserCheck className="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Para registrar asistencia o votos, el administrador debe activar la verificación de asistencia o abrir al menos una pregunta de votación.
+              Para registrar asistencia o votos, el administrador debe activar la verificación de asistencia o
+              abrir al menos una pregunta de votación.
             </p>
-            <Button variant="outline" size="sm" className="mt-4 rounded-2xl" onClick={() => { void refrescarAhora() }} disabled={refrescandoManual}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4 rounded-2xl"
+              onClick={() => {
+                void refrescarAhora()
+              }}
+              disabled={refrescandoManual}
+            >
               <RefreshCw className={`w-4 h-4 mr-2 ${refrescandoManual ? 'animate-spin' : ''}`} />
               {refrescandoManual ? 'Refrescando…' : 'Actualizar'}
             </Button>
@@ -914,9 +1017,11 @@ export default function AsistirPage() {
             <div className="bg-indigo-600 px-5 py-4">
               <h2 className="text-white font-bold flex items-center gap-2">
                 <UserCheck className="w-5 h-5" />
-                  Registrar respaldo manual
+                Registrar respaldo manual
               </h2>
-              <p className="text-indigo-100 text-xs mt-0.5">Úsalo solo como respaldo: la presencia principal se registra automáticamente.</p>
+              <p className="text-indigo-100 text-xs mt-0.5">
+                Úsalo solo como respaldo: la presencia principal se registra automáticamente.
+              </p>
             </div>
 
             <div className="p-4 space-y-3">
@@ -942,18 +1047,33 @@ export default function AsistirPage() {
                       const pendientes = unidadesFiltradas(busqAsistencia, true).map((u) => u.id)
                       const todasSel = pendientes.every((id) => selAsistencia.has(id))
                       if (todasSel) {
-                        setSelAsistencia((p) => { const n = new Set(p); pendientes.forEach((id) => n.delete(id)); return n })
+                        setSelAsistencia((p) => {
+                          const n = new Set(p)
+                          pendientes.forEach((id) => n.delete(id))
+                          return n
+                        })
                       } else {
-                        if (pendientes.length > 0 && !window.confirm('¿Está seguro de seleccionar todas las unidades mostradas?')) return
-                        setSelAsistencia((p) => { const n = new Set(p); pendientes.forEach((id) => n.add(id)); return n })
+                        if (
+                          pendientes.length > 0 &&
+                          !window.confirm('¿Está seguro de seleccionar todas las unidades mostradas?')
+                        )
+                          return
+                        setSelAsistencia((p) => {
+                          const n = new Set(p)
+                          pendientes.forEach((id) => n.add(id))
+                          return n
+                        })
                       }
                     }}
                   >
-                    {unidadesFiltradas(busqAsistencia, true).every((u) => selAsistencia.has(u.id)) && unidadesFiltradas(busqAsistencia, true).length > 0
+                    {unidadesFiltradas(busqAsistencia, true).every((u) => selAsistencia.has(u.id)) &&
+                    unidadesFiltradas(busqAsistencia, true).length > 0
                       ? 'Deseleccionar todas'
                       : 'Seleccionar todas'}
                   </button>
-                  <span className="text-gray-500">{selAsistencia.size} seleccionada{selAsistencia.size !== 1 ? 's' : ''}</span>
+                  <span className="text-gray-500">
+                    {selAsistencia.size} seleccionada{selAsistencia.size !== 1 ? 's' : ''}
+                  </span>
                 </div>
               )}
 
@@ -978,22 +1098,32 @@ export default function AsistirPage() {
                             disabled
                               ? 'opacity-50 cursor-default'
                               : checked
-                              ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700'
-                              : 'hover:bg-gray-50 dark:hover:bg-gray-700 border border-transparent'
+                                ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700'
+                                : 'hover:bg-gray-50 dark:hover:bg-gray-700 border border-transparent'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             disabled={disabled}
-                            onChange={() => !disabled && setSelAsistencia((p) => { const n = new Set(p); n.has(u.id) ? n.delete(u.id) : n.add(u.id); return n })}
+                            onChange={() =>
+                              !disabled &&
+                              setSelAsistencia((p) => {
+                                const n = new Set(p)
+                                n.has(u.id) ? n.delete(u.id) : n.add(u.id)
+                                return n
+                              })
+                            }
                             className="w-4 h-4 accent-emerald-600 cursor-pointer"
                           />
                           <div className="flex-1 min-w-0">
                             <span className="text-sm font-medium text-gray-900 dark:text-white">
-                              {u.es_poder ? 'Poder · ' : ''}{u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
+                              {u.es_poder ? 'Poder · ' : ''}
+                              {u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
                             </span>
-                            <span className="text-xs text-gray-500 ml-1.5 truncate">{u.nombre_propietario}</span>
+                            <span className="text-xs text-gray-500 ml-1.5 truncate">
+                              {u.nombre_propietario}
+                            </span>
                           </div>
                           <span className="text-xs text-gray-400 shrink-0">{u.coeficiente.toFixed(3)}%</span>
                           {u.ya_verifico && (
@@ -1018,7 +1148,9 @@ export default function AsistirPage() {
 
               {/* Feedback + Guardar */}
               {msgAsistencia && (
-                <p className={`text-xs px-3 py-2 rounded-xl font-medium ${msgAsistencia.tipo === 'ok' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700' : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'}`}>
+                <p
+                  className={`text-xs px-3 py-2 rounded-xl font-medium ${msgAsistencia.tipo === 'ok' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700' : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'}`}
+                >
                   {msgAsistencia.texto}
                 </p>
               )}
@@ -1027,9 +1159,11 @@ export default function AsistirPage() {
                 disabled={selAsistencia.size === 0 || guardandoAsistencia}
                 className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2"
               >
-                {guardandoAsistencia
-                  ? <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                  : <CheckCircle2 className="w-4 h-4" />}
+                {guardandoAsistencia ? (
+                  <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4" />
+                )}
                 Guardar asistencia {selAsistencia.size > 0 && `(${selAsistencia.size})`}
               </Button>
             </div>
@@ -1044,19 +1178,24 @@ export default function AsistirPage() {
                 <Vote className="w-5 h-5" />
                 Registrar votos
               </h2>
-              <p className="text-indigo-100 text-xs mt-0.5">Selecciona la pregunta, la opción y las unidades a votar.</p>
+              <p className="text-indigo-100 text-xs mt-0.5">
+                Selecciona la pregunta, la opción y las unidades a votar.
+              </p>
             </div>
 
             <div className="p-4 space-y-4">
               {asamblea?.is_demo && !asamblea?.sandbox_usar_unidades_reales && (
                 <div className="rounded-2xl border border-amber-400/80 bg-amber-50 dark:bg-amber-950/35 dark:border-amber-600 px-4 py-3 text-xs text-amber-950 dark:text-amber-100">
-                  <p className="font-semibold mb-1">Asamblea demo: lista de unidades distinta a la votación web</p>
+                  <p className="font-semibold mb-1">
+                    Asamblea demo: lista de unidades distinta a la votación web
+                  </p>
                   <p className="leading-relaxed">
-                    Aquí se muestran <strong>unidades de demostración</strong> (otros IDs en base de datos). Si votaste en la{' '}
-                    <strong>página pública de votación</strong>, el voto se guarda sobre las <strong>unidades reales</strong>{' '}
-                    del conjunto; por eso puede verse <strong>Pendiente</strong> en esta lista aunque el apartamento parezca el
-                    mismo (ej. T1 · 304). Solución: en la asamblea demo activa <strong>usar unidades reales</strong> en sandbox,
-                    o usa una asamblea que no sea demo para pruebas finales.
+                    Aquí se muestran <strong>unidades de demostración</strong> (otros IDs en base de datos).
+                    Si votaste en la <strong>página pública de votación</strong>, el voto se guarda sobre las{' '}
+                    <strong>unidades reales</strong> del conjunto; por eso puede verse{' '}
+                    <strong>Pendiente</strong> en esta lista aunque el apartamento parezca el mismo (ej. T1 ·
+                    304). Solución: en la asamblea demo activa <strong>usar unidades reales</strong> en
+                    sandbox, o usa una asamblea que no sea demo para pruebas finales.
                   </p>
                 </div>
               )}
@@ -1071,7 +1210,9 @@ export default function AsistirPage() {
                   <p className="text-gray-500 text-sm">No hay preguntas abiertas en este momento.</p>
                   <button
                     type="button"
-                    onClick={() => { void refrescarAhora() }}
+                    onClick={() => {
+                      void refrescarAhora()
+                    }}
                     className="mt-2 text-xs text-indigo-600 underline"
                   >
                     Actualizar
@@ -1081,13 +1222,20 @@ export default function AsistirPage() {
                 <>
                   {/* Seleccionar pregunta */}
                   <div>
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Pregunta</label>
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">
+                      Pregunta
+                    </label>
                     <div className="space-y-2">
                       {preguntas.map((p) => (
                         <button
                           key={p.id}
                           type="button"
-                          onClick={() => { setPreguntaActiva(p.id); setOpcionSeleccionada(''); setSelVotacion(new Set()); setMsgVotacion(null) }}
+                          onClick={() => {
+                            setPreguntaActiva(p.id)
+                            setOpcionSeleccionada('')
+                            setSelVotacion(new Set())
+                            setMsgVotacion(null)
+                          }}
                           className={`w-full text-left px-4 py-3 rounded-2xl border text-sm font-medium transition-colors ${
                             preguntaActiva === p.id
                               ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-400 text-indigo-800 dark:text-indigo-200'
@@ -1104,7 +1252,9 @@ export default function AsistirPage() {
                     <>
                       {/* Opciones */}
                       <div>
-                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Opción a votar</label>
+                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">
+                          Opción a votar
+                        </label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {preguntaActualObj.opciones.map((opc) => (
                             <button
@@ -1134,9 +1284,12 @@ export default function AsistirPage() {
                       {/* Unidades para votar/actualizar */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Unidades a votar</label>
+                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                            Unidades a votar
+                          </label>
                           <span className="text-xs text-gray-400">
-                            {unidadesSinVotar.length} pendientes · {unidades.length - unidadesSinVotar.length} con voto
+                            {unidadesSinVotar.length} pendientes · {unidades.length - unidadesSinVotar.length}{' '}
+                            con voto
                           </span>
                         </div>
 
@@ -1163,16 +1316,25 @@ export default function AsistirPage() {
                                 const todasSel = ids.every((id) => selVotacion.has(id))
                                 if (todasSel) setSelVotacion(new Set())
                                 else {
-                                  if (ids.length > 0 && !window.confirm('¿Está seguro de seleccionar todas las unidades para registrar el voto?')) return
+                                  if (
+                                    ids.length > 0 &&
+                                    !window.confirm(
+                                      '¿Está seguro de seleccionar todas las unidades para registrar el voto?'
+                                    )
+                                  )
+                                    return
                                   setSelVotacion(new Set(ids))
                                 }
                               }}
                             >
-                              {unidadesDisponiblesVotacion.every((u) => selVotacion.has(u.id)) && unidadesDisponiblesVotacion.length > 0
+                              {unidadesDisponiblesVotacion.every((u) => selVotacion.has(u.id)) &&
+                              unidadesDisponiblesVotacion.length > 0
                                 ? 'Deseleccionar todas'
                                 : 'Seleccionar todas'}
                             </button>
-                            <span className="text-gray-500">{selVotacion.size} seleccionada{selVotacion.size !== 1 ? 's' : ''}</span>
+                            <span className="text-gray-500">
+                              {selVotacion.size} seleccionada{selVotacion.size !== 1 ? 's' : ''}
+                            </span>
                           </div>
                         )}
 
@@ -1180,48 +1342,60 @@ export default function AsistirPage() {
                           {unidadesDisponiblesVotacion.length === 0 ? (
                             <div className="text-center py-4">
                               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-1" />
-                              <p className="text-sm text-gray-500">Todas las unidades ya votaron en esta pregunta.</p>
+                              <p className="text-sm text-gray-500">
+                                Todas las unidades ya votaron en esta pregunta.
+                              </p>
                             </div>
                           ) : (
                             unidadesDisponiblesVotacion.map((u) => {
                               const votoUnidadPregunta = votosRegistrados.find(
                                 (v) => v.unidad_id === u.id && v.pregunta_id === preguntaActiva
                               )
-                              const textoOpcionUnidad =
-                                votoUnidadPregunta?.opcion_id
-                                  ? (textoOpcionPorId.get(votoUnidadPregunta.opcion_id) || 'Sin opción')
-                                  : 'Sin opción'
+                              const textoOpcionUnidad = votoUnidadPregunta?.opcion_id
+                                ? textoOpcionPorId.get(votoUnidadPregunta.opcion_id) || 'Sin opción'
+                                : 'Sin opción'
                               const votoPropioDelegado = !!votoUnidadPregunta?.registrado_por_delegado
 
                               return (
-                              <label
-                                key={u.id}
-                                className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-colors border ${
-                                  selVotacion.has(u.id)
-                                    ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700'
-                                    : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-700'
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={selVotacion.has(u.id)}
-                                  onChange={() => setSelVotacion((p) => { const n = new Set(p); n.has(u.id) ? n.delete(u.id) : n.add(u.id); return n })}
-                                  className="w-4 h-4 accent-indigo-600 cursor-pointer"
-                                />
-                                <div className="flex-1 min-w-0">
-                                  <span className="text-sm font-medium text-gray-900 dark:text-white">
-                                    {(() => {
-                                      const votoReg = votosRegistrados.find((v) => v.unidad_id === u.id && v.pregunta_id === preguntaActiva)
-                                      return votoReg?.es_poder ? 'Poder · ' : ''
-                                    })()}{u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
-                                  </span>
-                                  <span className="text-xs text-gray-500 ml-1.5 truncate">{u.nombre_propietario}</span>
-                                  {votoPropioDelegado && (
-                                    <span className="block text-xs text-indigo-700 dark:text-indigo-300 truncate">
-                                      Registrado por ti
+                                <label
+                                  key={u.id}
+                                  className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-colors border ${
+                                    selVotacion.has(u.id)
+                                      ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-700'
+                                      : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-700'
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={selVotacion.has(u.id)}
+                                    onChange={() =>
+                                      setSelVotacion((p) => {
+                                        const n = new Set(p)
+                                        n.has(u.id) ? n.delete(u.id) : n.add(u.id)
+                                        return n
+                                      })
+                                    }
+                                    className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                      {(() => {
+                                        const votoReg = votosRegistrados.find(
+                                          (v) => v.unidad_id === u.id && v.pregunta_id === preguntaActiva
+                                        )
+                                        return votoReg?.es_poder ? 'Poder · ' : ''
+                                      })()}
+                                      {u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
                                     </span>
-                                  )}
-                                </div>
+                                    <span className="text-xs text-gray-500 ml-1.5 truncate">
+                                      {u.nombre_propietario}
+                                    </span>
+                                    {votoPropioDelegado && (
+                                      <span className="block text-xs text-indigo-700 dark:text-indigo-300 truncate">
+                                        Registrado por ti
+                                      </span>
+                                    )}
+                                  </div>
                                   <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[min(100%,14rem)]">
                                     {yaVoto(u.id, preguntaActiva) ? (
                                       <>
@@ -1253,7 +1427,7 @@ export default function AsistirPage() {
                                       </button>
                                     )}
                                   </div>
-                              </label>
+                                </label>
                               )
                             })
                           )}
@@ -1262,12 +1436,16 @@ export default function AsistirPage() {
 
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Votos registrados por ti</label>
+                          <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                            Votos registrados por ti
+                          </label>
                           <span className="text-xs text-gray-400">{votosDelegadoPregunta.length}</span>
                         </div>
                         <div className="space-y-1 max-h-52 overflow-y-auto pr-1">
                           {votosDelegadoPregunta.length === 0 ? (
-                            <p className="text-xs text-gray-500 text-center py-3">Aún no has registrado votos en esta pregunta.</p>
+                            <p className="text-xs text-gray-500 text-center py-3">
+                              Aún no has registrado votos en esta pregunta.
+                            </p>
                           ) : (
                             votosDelegadoPregunta.map((v) => {
                               const unidad = unidades.find((u) => u.id === v.unidad_id)
@@ -1279,10 +1457,14 @@ export default function AsistirPage() {
                                 >
                                   <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                                      {unidad.torre !== 'S/T' ? `T${unidad.torre} · ` : ''}Apto {unidad.numero}
+                                      {unidad.torre !== 'S/T' ? `T${unidad.torre} · ` : ''}Apto{' '}
+                                      {unidad.numero}
                                     </p>
                                     <p className="text-xs text-indigo-700 dark:text-indigo-300 truncate">
-                                      Opción: {v.opcion_id ? (textoOpcionPorId.get(v.opcion_id) || 'Sin opción') : 'Sin opción'}
+                                      Opción:{' '}
+                                      {v.opcion_id
+                                        ? textoOpcionPorId.get(v.opcion_id) || 'Sin opción'
+                                        : 'Sin opción'}
                                     </p>
                                   </div>
                                   <Button
@@ -1311,14 +1493,18 @@ export default function AsistirPage() {
 
                       {/* Feedback + Guardar */}
                       {msgVotacion && (
-                        <p className={`text-xs px-3 py-2 rounded-xl font-medium ${msgVotacion.tipo === 'ok' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700' : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'}`}>
+                        <p
+                          className={`text-xs px-3 py-2 rounded-xl font-medium ${msgVotacion.tipo === 'ok' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700' : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700'}`}
+                        >
                           {msgVotacion.texto}
                         </p>
                       )}
 
                       {(!opcionSeleccionada || selVotacion.size === 0) && (
                         <p className="text-xs text-amber-600 dark:text-amber-400 text-center">
-                          {!opcionSeleccionada ? 'Selecciona una opción de voto' : 'Selecciona al menos una unidad'}
+                          {!opcionSeleccionada
+                            ? 'Selecciona una opción de voto'
+                            : 'Selecciona al menos una unidad'}
                         </p>
                       )}
 
@@ -1327,10 +1513,15 @@ export default function AsistirPage() {
                         disabled={selVotacion.size === 0 || !opcionSeleccionada || guardandoVoto}
                         className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2"
                       >
-                        {guardandoVoto
-                          ? <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                          : <Vote className="w-4 h-4" />}
-                        Registrar {selVotacion.size > 0 ? `${selVotacion.size} voto${selVotacion.size !== 1 ? 's' : ''}` : 'votos'}
+                        {guardandoVoto ? (
+                          <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+                        ) : (
+                          <Vote className="w-4 h-4" />
+                        )}
+                        Registrar{' '}
+                        {selVotacion.size > 0
+                          ? `${selVotacion.size} voto${selVotacion.size !== 1 ? 's' : ''}`
+                          : 'votos'}
                       </Button>
                     </>
                   )}
@@ -1370,12 +1561,16 @@ export default function AsistirPage() {
                 <Vote className="w-5 h-5" />
                 Avance de votaciones
               </h2>
-              <p className="text-indigo-100 text-xs mt-0.5">Resultados en tiempo real de las preguntas abiertas.</p>
+              <p className="text-indigo-100 text-xs mt-0.5">
+                Resultados en tiempo real de las preguntas abiertas.
+              </p>
             </div>
             <div className="p-4 space-y-6">
               {avanceVotaciones.map((preg) => {
                 const pctRelevante = (r: ResultadoOpcionGrafica) =>
-                  preg.tipo_votacion === 'nominal' ? (r.porcentaje_nominal_total ?? 0) : r.porcentaje_coeficiente_total
+                  preg.tipo_votacion === 'nominal'
+                    ? (r.porcentaje_nominal_total ?? 0)
+                    : r.porcentaje_coeficiente_total
                 const maxLabelLen = 18
                 const data: BarChartData[] = preg.resultados.map((r) => {
                   const pct = pctRelevante(r)
@@ -1409,25 +1604,27 @@ export default function AsistirPage() {
                     </div>
                     {data.some((d) => d.aprueba) && (
                       <div className="flex flex-wrap gap-2">
-                        {data.filter((d) => d.aprueba).map((d, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center px-2.5 py-1 rounded-2xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700"
-                          >
-                            Mayoría alcanzada — {d.name}:{' '}
-                            {preg.tipo_votacion === 'nominal' ? (
-                              <>
-                                {d.porcentaje}% · {d.votosCantidad}{' '}
-                                {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                              </>
-                            ) : (
-                              <>
-                                {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
-                                {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
-                              </>
-                            )}
-                          </span>
-                        ))}
+                        {data
+                          .filter((d) => d.aprueba)
+                          .map((d, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center px-2.5 py-1 rounded-2xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700"
+                            >
+                              Mayoría alcanzada — {d.name}:{' '}
+                              {preg.tipo_votacion === 'nominal' ? (
+                                <>
+                                  {d.porcentaje}% · {d.votosCantidad}{' '}
+                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                </>
+                              ) : (
+                                <>
+                                  {d.porcentaje}% del conjunto · {d.votosCantidad}{' '}
+                                  {d.votosCantidad !== 1 ? 'unidades' : 'unidad'}
+                                </>
+                              )}
+                            </span>
+                          ))}
                       </div>
                     )}
                   </div>

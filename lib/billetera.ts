@@ -26,7 +26,11 @@ export async function acreditarPago(
 }
 
 /** Suma (delta > 0) o descuenta (delta < 0) tokens. null = saldo insuficiente o sin perfil; no cambia nada. */
-export async function ajustarTokens(admin: SupabaseClient, userId: string, delta: number): Promise<number | null> {
+export async function ajustarTokens(
+  admin: SupabaseClient,
+  userId: string,
+  delta: number
+): Promise<number | null> {
   const { data, error } = await admin.rpc('ajustar_tokens_gestor', { p_user_id: userId, p_delta: delta })
   if (error) throw new Error(`ajustar_tokens_gestor: ${error.message}`)
   return typeof data === 'number' ? data : null

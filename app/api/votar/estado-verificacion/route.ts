@@ -21,11 +21,7 @@ type StatsVerif = {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const {
-      codigo,
-      email,
-      soloFlags,
-    } = body as { codigo?: string; email?: string; soloFlags?: boolean }
+    const { codigo, email, soloFlags } = body as { codigo?: string; email?: string; soloFlags?: boolean }
 
     if (!codigo || typeof codigo !== 'string' || !codigo.trim()) {
       return NextResponse.json({ error: 'Falta codigo' }, { status: 400 })
@@ -45,12 +41,7 @@ export async function POST(request: NextRequest) {
       p_codigo: codigo.trim(),
     })
 
-    if (
-      codigoError ||
-      !codigoData ||
-      codigoData.length === 0 ||
-      !codigoData[0]?.acceso_valido
-    ) {
+    if (codigoError || !codigoData || codigoData.length === 0 || !codigoData[0]?.acceso_valido) {
       return NextResponse.json({ ok: false, error: 'Código inválido o acceso cerrado' }, { status: 403 })
     }
 
@@ -66,7 +57,10 @@ export async function POST(request: NextRequest) {
 
     if (aErr || !aRow) {
       console.error('[estado-verificacion] asambleas:', aErr)
-      return NextResponse.json({ error: 'No se pudo consultar el estado de quórum y presencia de la asamblea' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'No se pudo consultar el estado de quórum y presencia de la asamblea' },
+        { status: 500 }
+      )
     }
 
     /** Solo verificación general (asamblea completa). Se ignora verificacion_pregunta_id en BD para no romper quórum al cambiar de pregunta. */
@@ -76,16 +70,16 @@ export async function POST(request: NextRequest) {
       verificacion_pregunta_id: null as string | null,
       participacion_timer_end_at:
         (aRow as { participacion_timer_end_at?: string | null }).participacion_timer_end_at ?? null,
-      participacion_timer_default_minutes: Number(
-        (aRow as { participacion_timer_default_minutes?: number | null }).participacion_timer_default_minutes ?? 5
-      ) || 5,
+      participacion_timer_default_minutes:
+        Number(
+          (aRow as { participacion_timer_default_minutes?: number | null })
+            .participacion_timer_default_minutes ?? 5
+        ) || 5,
       participacion_timer_enabled: !(
         (aRow as { participacion_timer_enabled?: boolean | null }).participacion_timer_enabled === false
       ),
       session_mode: String((aRow as { session_mode?: string }).session_mode ?? 'inactive') as
-        | 'inactive'
-        | 'verification'
-        | 'voting',
+        'inactive' | 'verification' | 'voting',
       session_seq: Number((aRow as { session_seq?: number }).session_seq ?? 1) || 1,
     }
 
@@ -177,6 +171,9 @@ export async function POST(request: NextRequest) {
     )
   } catch (e) {
     console.error('POST /api/votar/estado-verificacion:', e)
-    return NextResponse.json({ error: 'No fue posible actualizar el estado de verificación en este momento' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'No fue posible actualizar el estado de verificación en este momento' },
+      { status: 500 }
+    )
   }
 }

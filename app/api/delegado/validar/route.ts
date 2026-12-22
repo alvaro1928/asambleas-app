@@ -16,7 +16,8 @@ export async function POST(request: NextRequest) {
     const { codigo_asamblea, token } = body as { codigo_asamblea?: string; token?: string }
 
     if (
-      !codigo_asamblea || !token ||
+      !codigo_asamblea ||
+      !token ||
       typeof codigo_asamblea !== 'string' ||
       typeof token !== 'string' ||
       !/^[0-9a-f-]{36}$/i.test(token.trim())
@@ -27,15 +28,15 @@ export async function POST(request: NextRequest) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!serviceRoleKey) return NextResponse.json({ error: 'Config interna incompleta' }, { status: 500 })
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: asamblea } = await admin
       .from('asambleas')
-      .select('id, nombre, fecha, estado, organization_id, is_demo, sandbox_usar_unidades_reales, token_delegado, codigo_acceso, verificacion_pregunta_id, verificacion_asistencia_activa, participacion_timer_end_at, participacion_timer_default_minutes, participacion_timer_enabled')
+      .select(
+        'id, nombre, fecha, estado, organization_id, is_demo, sandbox_usar_unidades_reales, token_delegado, codigo_acceso, verificacion_pregunta_id, verificacion_asistencia_activa, participacion_timer_end_at, participacion_timer_default_minutes, participacion_timer_enabled'
+      )
       .eq('codigo_acceso', codigo_asamblea.trim().toUpperCase())
       .single()
 
@@ -44,7 +45,10 @@ export async function POST(request: NextRequest) {
     }
 
     if (!asamblea.token_delegado) {
-      return NextResponse.json({ error: 'El acceso de asistente no está activo para esta asamblea' }, { status: 403 })
+      return NextResponse.json(
+        { error: 'El acceso de asistente no está activo para esta asamblea' },
+        { status: 403 }
+      )
     }
 
     if (asamblea.token_delegado !== token.trim()) {
@@ -72,19 +76,23 @@ export async function POST(request: NextRequest) {
       nombre_conjunto: org?.name || '',
       is_demo: !!asamblea.is_demo,
       sandbox_usar_unidades_reales: !!asamblea.sandbox_usar_unidades_reales,
-      verificacion_pregunta_id: (asamblea as { verificacion_pregunta_id?: string | null }).verificacion_pregunta_id ?? null,
-      verificacion_asistencia_activa: !!(asamblea as { verificacion_asistencia_activa?: boolean }).verificacion_asistencia_activa,
-      participacion_timer_end_at: (asamblea as { participacion_timer_end_at?: string | null }).participacion_timer_end_at ?? null,
+      verificacion_pregunta_id:
+        (asamblea as { verificacion_pregunta_id?: string | null }).verificacion_pregunta_id ?? null,
+      verificacion_asistencia_activa: !!(asamblea as { verificacion_asistencia_activa?: boolean })
+        .verificacion_asistencia_activa,
+      participacion_timer_end_at:
+        (asamblea as { participacion_timer_end_at?: string | null }).participacion_timer_end_at ?? null,
       participacion_timer_default_minutes: Number(
-        (asamblea as { participacion_timer_default_minutes?: number | null }).participacion_timer_default_minutes ?? 5
+        (asamblea as { participacion_timer_default_minutes?: number | null })
+          .participacion_timer_default_minutes ?? 5
       ),
-      participacion_timer_enabled: !(asamblea as { participacion_timer_enabled?: boolean | null }).participacion_timer_enabled ? false : true,
+      participacion_timer_enabled: !(asamblea as { participacion_timer_enabled?: boolean | null })
+        .participacion_timer_enabled
+        ? false
+        : true,
     })
   } catch (e) {
     logRouteError('api/delegado/validar', e)
-    return NextResponse.json(
-      { error: publicErrorMessage(e, 'Error al validar acceso') },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: publicErrorMessage(e, 'Error al validar acceso') }, { status: 500 })
   }
 }

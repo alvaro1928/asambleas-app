@@ -28,32 +28,22 @@ export async function POST(request: NextRequest) {
     const email = typeof body.email === 'string' ? body.email.trim() : ''
 
     if (!codigo || !email) {
-      return NextResponse.json(
-        { error: 'Faltan código de acceso o email.' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Faltan código de acceso o email.' }, { status: 400 })
     }
 
     const supabase = getSupabaseAdminClient()
 
-    const { data: codigoData, error: codigoError } = await supabase.rpc(
-      'validar_codigo_acceso',
-      { p_codigo: codigo.toUpperCase() }
-    )
+    const { data: codigoData, error: codigoError } = await supabase.rpc('validar_codigo_acceso', {
+      p_codigo: codigo.toUpperCase(),
+    })
 
     if (codigoError || !codigoData?.length) {
-      return NextResponse.json(
-        { error: 'Código de acceso inválido.' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Código de acceso inválido.' }, { status: 400 })
     }
 
     const asambleaInfo = codigoData[0]
     if (!asambleaInfo.acceso_valido) {
-      return NextResponse.json(
-        { error: asambleaInfo.mensaje ?? 'Acceso denegado.' },
-        { status: 403 }
-      )
+      return NextResponse.json({ error: asambleaInfo.mensaje ?? 'Acceso denegado.' }, { status: 403 })
     }
 
     const asambleaId = asambleaInfo.asamblea_id
@@ -69,13 +59,10 @@ export async function POST(request: NextRequest) {
       : ''
 
     const identificador = email.toLowerCase()
-    const { data: votanteData, error: votanteError } = await supabase.rpc(
-      'validar_votante_asamblea',
-      {
-        p_codigo_asamblea: codigo.toUpperCase(),
-        p_email_votante: identificador,
-      }
-    )
+    const { data: votanteData, error: votanteError } = await supabase.rpc('validar_votante_asamblea', {
+      p_codigo_asamblea: codigo.toUpperCase(),
+      p_email_votante: identificador,
+    })
 
     if (votanteError || !votanteData?.[0]?.puede_votar) {
       return NextResponse.json(
@@ -141,10 +128,7 @@ export async function POST(request: NextRequest) {
       .in('pregunta_id', preguntaIds)
 
     if (votosError) {
-      return NextResponse.json(
-        { error: 'Error al obtener tus votos.' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'Error al obtener tus votos.' }, { status: 500 })
     }
 
     const norm = (x: any) => (Array.isArray(x) ? x[0] : x)
@@ -288,9 +272,5 @@ function buildCertificadoHtml(params: {
 }
 
 function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }

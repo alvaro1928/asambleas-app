@@ -27,7 +27,10 @@ export async function POST(request: NextRequest) {
     const preguntaId = String(body.pregunta_id ?? '').trim() || null
 
     if (!asambleaId) {
-      return NextResponse.json({ error: 'No se recibió la asamblea para calcular quórum de presencia' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'No se recibió la asamblea para calcular quórum de presencia' },
+        { status: 400 }
+      )
     }
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY

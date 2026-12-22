@@ -5,7 +5,16 @@ import JSZip from 'jszip'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { AlertTriangle, ArrowLeft, ClipboardList, Download, FileText, Loader2, Printer, X } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ClipboardList,
+  Download,
+  FileText,
+  Loader2,
+  Printer,
+  X,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useToast } from '@/components/providers/ToastProvider'
@@ -84,7 +93,13 @@ interface Quorum {
 interface QuorumSnapshotRow {
   id: string
   pregunta_id: string | null
-  snapshot_type: 'assembly_opening' | 'voting_opening' | 'voting_closing' | 'quorum_change' | 'assembly_closing' | 'manual_check'
+  snapshot_type:
+    | 'assembly_opening'
+    | 'voting_opening'
+    | 'voting_closing'
+    | 'quorum_change'
+    | 'assembly_closing'
+    | 'manual_check'
   taken_at: string
   active_coefficient_total: number
   delegated_coefficient_total: number
@@ -143,10 +158,7 @@ interface PoderConDocumento {
   numero: string
 }
 
-function totalUnidadesConjuntoFromSnapshots(
-  _snapshots: QuorumSnapshotRow[],
-  fallbackTotal?: number
-): number {
+function totalUnidadesConjuntoFromSnapshots(_snapshots: QuorumSnapshotRow[], fallbackTotal?: number): number {
   return Number(fallbackTotal ?? 0)
 }
 
@@ -161,10 +173,31 @@ export default function ActaPage() {
   const [estadisticas, setEstadisticas] = useState<Record<string, StatsPregunta>>({})
   const [quorum, setQuorum] = useState<Quorum | null>(null)
   const [quorumSnapshots, setQuorumSnapshots] = useState<QuorumSnapshotRow[]>([])
-  interface VerifStatsActa { total_verificados: number; coeficiente_verificado: number; porcentaje_verificado: number; quorum_alcanzado: boolean; hora_verificacion?: string; hora_ultima_verificacion?: string }
-  interface VerifPorPregunta { total_verificados: number; coeficiente_verificado: number; porcentaje_verificado: number; quorum_alcanzado: boolean; corte_timestamp?: string }
+  interface VerifStatsActa {
+    total_verificados: number
+    coeficiente_verificado: number
+    porcentaje_verificado: number
+    quorum_alcanzado: boolean
+    hora_verificacion?: string
+    hora_ultima_verificacion?: string
+  }
+  interface VerifPorPregunta {
+    total_verificados: number
+    coeficiente_verificado: number
+    porcentaje_verificado: number
+    quorum_alcanzado: boolean
+    corte_timestamp?: string
+  }
   /** Sesiones de verificación (cada vez que se abrió/cerró). pregunta_id null = asamblea en general; no null = asociada a esa pregunta. */
-  interface SesionVerificacion { apertura_at: string; cierre_at: string | null; total_verificados: number | null; coeficiente_verificado: number | null; porcentaje_verificado: number | null; quorum_alcanzado: boolean | null; pregunta_id?: string | null }
+  interface SesionVerificacion {
+    apertura_at: string
+    cierre_at: string | null
+    total_verificados: number | null
+    coeficiente_verificado: number | null
+    porcentaje_verificado: number | null
+    quorum_alcanzado: boolean | null
+    pregunta_id?: string | null
+  }
   const [sesionesVerificacion, setSesionesVerificacion] = useState<SesionVerificacion[]>([])
   const [verificacion, setVerificacion] = useState<VerifStatsActa | null>(null)
   const [verificacionPorPregunta, setVerificacionPorPregunta] = useState<Record<string, VerifPorPregunta>>({})
@@ -175,11 +208,15 @@ export default function ActaPage() {
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
   const [costoOperacion, setCostoOperacion] = useState(0)
   /** Por pregunta: unidades que no participaron (no votaron) en esa pregunta */
-  const [unidadesNoParticipationPorPregunta, setUnidadesNoParticipationPorPregunta] = useState<Record<string, UnidadNoParticipo[]>>({})
+  const [unidadesNoParticipationPorPregunta, setUnidadesNoParticipationPorPregunta] = useState<
+    Record<string, UnidadNoParticipo[]>
+  >({})
   /** Resumen al final del acta: por cada sesión de verificación (general o por pregunta), unidades que no validaron asistencia */
   const [resumenNoValidacionPorSesion, setResumenNoValidacionPorSesion] = useState<ResumenNoValidacion[]>([])
   /** Por pregunta: lista de votos finales (una fila por unidad con su opción elegida) para el cuadro de auditoría */
-  const [votacionesFinalesPorPregunta, setVotacionesFinalesPorPregunta] = useState<Record<string, VotoFinalUnidad[]>>({})
+  const [votacionesFinalesPorPregunta, setVotacionesFinalesPorPregunta] = useState<
+    Record<string, VotoFinalUnidad[]>
+  >({})
   /** Poderes con documento cargado (para opción "incluir como anexos" en descarga) */
   const [poderesConDocumento, setPoderesConDocumento] = useState<PoderConDocumento[]>([])
   const [incluirAnexosPoderes, setIncluirAnexosPoderes] = useState(false)
@@ -201,8 +238,7 @@ export default function ActaPage() {
       byPunto.get(pid)!.push(p)
     }
     type Grupo =
-      | { kind: 'punto'; punto: PuntoOrdenDiaActa; preguntas: PQ[] }
-      | { kind: 'sin_punto'; preguntas: PQ[] }
+      { kind: 'punto'; punto: PuntoOrdenDiaActa; preguntas: PQ[] } | { kind: 'sin_punto'; preguntas: PQ[] }
     const grupos: Grupo[] = []
     for (const punto of puntosSorted) {
       const prs = byPunto.get(punto.id) ?? []
@@ -263,9 +299,13 @@ export default function ActaPage() {
         return
       }
       setAsamblea(asambleaData)
-      setActaOtsBase64((asambleaData as { acta_ots_proof_base64?: string | null }).acta_ots_proof_base64 ?? null)
+      setActaOtsBase64(
+        (asambleaData as { acta_ots_proof_base64?: string | null }).acta_ots_proof_base64 ?? null
+      )
       // Unidades a considerar en sandbox: demo o reales según sandbox_usar_unidades_reales (solo aplica si is_demo)
-      const esDemoUnidades = (asambleaData as { is_demo?: boolean }).is_demo === true && !((asambleaData as { sandbox_usar_unidades_reales?: boolean }).sandbox_usar_unidades_reales === true)
+      const esDemoUnidades =
+        (asambleaData as { is_demo?: boolean }).is_demo === true &&
+        !((asambleaData as { sandbox_usar_unidades_reales?: boolean }).sandbox_usar_unidades_reales === true)
       // Acceso gratuito al acta: si ya se pagó al activar, es demo, o la asamblea está activa/finalizada
       const esDemo = (asambleaData as { is_demo?: boolean }).is_demo === true
       const yaPagada = (asambleaData as { pago_realizado?: boolean }).pago_realizado === true
@@ -283,14 +323,9 @@ export default function ActaPage() {
         .single()
       const org = orgData as Record<string, unknown> | null
       if (org && typeof org.name === 'string') {
-        const logoCandidates = [
-          org.logo_url,
-          org.logo,
-          org.imagen_url,
-          org.image_url,
-          org.logo_path,
-        ]
-        const logoUrl = logoCandidates.find((v) => typeof v === 'string' && v.trim().length > 0) as string | undefined
+        const logoCandidates = [org.logo_url, org.logo, org.imagen_url, org.image_url, org.logo_path]
+        const logoUrl = logoCandidates.find((v) => typeof v === 'string' && v.trim().length > 0) as
+          string | undefined
         setConjunto({
           name: org.name,
           logoUrl: logoUrl ?? null,
@@ -301,9 +336,13 @@ export default function ActaPage() {
 
       // Billetera por gestor: acceso si tiene tokens, asamblea ya pagada, o asamblea activa/finalizada (acta gratuita)
       const orgId = asambleaData.organization_id
-      const statusRes = await fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(orgId ?? '')}`)
+      const statusRes = await fetch(
+        `/api/dashboard/organization-status?organization_id=${encodeURIComponent(orgId ?? '')}`
+      )
       const statusData = statusRes.ok ? await statusRes.json() : null
-      setIncluyeActaDetallada(!!statusData?.puede_operar || yaPagada || estado === 'activa' || estado === 'finalizada')
+      setIncluyeActaDetallada(
+        !!statusData?.puede_operar || yaPagada || estado === 'activa' || estado === 'finalizada'
+      )
       setTokensDisponibles(Math.max(0, Number(statusData?.tokens_disponibles ?? 0)))
       setCostoOperacion(Math.max(0, Number(statusData?.costo_operacion ?? 0)))
 
@@ -313,7 +352,9 @@ export default function ActaPage() {
 
       const { data: preguntasData } = await supabase
         .from('preguntas')
-        .select('id, texto_pregunta, descripcion, tipo_votacion, estado, orden, umbral_aprobacion, is_archived, punto_orden_dia_id')
+        .select(
+          'id, texto_pregunta, descripcion, tipo_votacion, estado, orden, umbral_aprobacion, is_archived, punto_orden_dia_id'
+        )
         .eq('asamblea_id', params.id)
         .order('orden', { ascending: true })
 
@@ -450,14 +491,21 @@ export default function ActaPage() {
       })
       const { data: snapshotsData } = await supabase
         .from('quorum_snapshot')
-        .select('id, pregunta_id, snapshot_type, taken_at, active_coefficient_total, delegated_coefficient_total, total_represented_coefficient, total_assembly_coefficient, quorum_percentage, quorum_met')
+        .select(
+          'id, pregunta_id, snapshot_type, taken_at, active_coefficient_total, delegated_coefficient_total, total_represented_coefficient, total_assembly_coefficient, quorum_percentage, quorum_met'
+        )
         .eq('asamblea_id', params.id)
         .order('taken_at', { ascending: true })
       const snapshots = (snapshotsData || []) as QuorumSnapshotRow[]
       setQuorumSnapshots(snapshots)
       const latestAssemblySnapshot = [...snapshots]
         .reverse()
-        .find((s) => s.snapshot_type === 'assembly_closing' || s.snapshot_type === 'assembly_opening' || s.snapshot_type === 'quorum_change')
+        .find(
+          (s) =>
+            s.snapshot_type === 'assembly_closing' ||
+            s.snapshot_type === 'assembly_opening' ||
+            s.snapshot_type === 'quorum_change'
+        )
       if (latestAssemblySnapshot) {
         const totalUnits = totalUnidadesConjuntoFromSnapshots(snapshots, quorumData?.[0]?.total_unidades)
         const unidadesVotantesApprox = Math.max(
@@ -476,16 +524,28 @@ export default function ActaPage() {
       }
 
       // Cargar sesiones de verificación (con pregunta_id: null = general, no null = por pregunta)
-      let sesionesData: Array<{ apertura_at?: string; cierre_at?: string; total_verificados?: number; coeficiente_verificado?: number; porcentaje_verificado?: number; quorum_alcanzado?: boolean; pregunta_id?: string | null }> = []
+      let sesionesData: Array<{
+        apertura_at?: string
+        cierre_at?: string
+        total_verificados?: number
+        coeficiente_verificado?: number
+        porcentaje_verificado?: number
+        quorum_alcanzado?: boolean
+        pregunta_id?: string | null
+      }> = []
       try {
         const { data: sesionesFetch } = await supabase
           .from('verificacion_asamblea_sesiones')
-          .select('apertura_at, cierre_at, total_verificados, coeficiente_verificado, porcentaje_verificado, quorum_alcanzado, pregunta_id')
+          .select(
+            'apertura_at, cierre_at, total_verificados, coeficiente_verificado, porcentaje_verificado, quorum_alcanzado, pregunta_id'
+          )
           .eq('asamblea_id', params.id)
           .not('cierre_at', 'is', null)
           .order('cierre_at', { ascending: false })
         sesionesData = sesionesFetch || []
-        const porApertura = [...sesionesData].sort((a, b) => (a.apertura_at || '').localeCompare(b.apertura_at || ''))
+        const porApertura = [...sesionesData].sort((a, b) =>
+          (a.apertura_at || '').localeCompare(b.apertura_at || '')
+        )
         if (porApertura.length > 0) {
           setSesionesVerificacion(porApertura as SesionVerificacion[])
         } else {
@@ -495,7 +555,9 @@ export default function ActaPage() {
         setSesionesVerificacion([])
       }
 
-      const { data: verPorPregData } = await supabase.rpc('calcular_verificacion_por_preguntas', { p_asamblea_id: params.id })
+      const { data: verPorPregData } = await supabase.rpc('calcular_verificacion_por_preguntas', {
+        p_asamblea_id: params.id,
+      })
       const ultimaGeneral = sesionesData.filter((s) => s.pregunta_id == null)[0]
       if (ultimaGeneral) {
         setVerificacion({
@@ -564,7 +626,9 @@ export default function ActaPage() {
       // Por cada pregunta: unidades que no participaron (no votaron) en esa pregunta
       const { data: todasUnidades } = await supabase
         .from('unidades')
-        .select('id, torre, numero, nombre_propietario, email_propietario, telefono_propietario, email, telefono, coeficiente, is_demo')
+        .select(
+          'id, torre, numero, nombre_propietario, email_propietario, telefono_propietario, email, telefono, coeficiente, is_demo'
+        )
         .eq('organization_id', asambleaData.organization_id)
         .eq('is_demo', esDemoUnidades)
       const filtrarDemoEnNombre = !esDemoUnidades
@@ -589,7 +653,9 @@ export default function ActaPage() {
           .from('votos')
           .select('unidad_id')
           .eq('pregunta_id', pregunta.id)
-        const unidadIdsVotaronPregunta = Array.from(new Set((votosPregunta || []).map((v: any) => v.unidad_id).filter(Boolean)))
+        const unidadIdsVotaronPregunta = Array.from(
+          new Set((votosPregunta || []).map((v: any) => v.unidad_id).filter(Boolean))
+        )
         const setVotaron = new Set(unidadIdsVotaronPregunta)
         noParticiparonPorPregunta[pregunta.id] = unidadesFiltradas
           .filter((u: any) => !setVotaron.has(u.id))
@@ -602,16 +668,23 @@ export default function ActaPage() {
         .from('verificacion_asistencia_registro')
         .select('creado_en, pregunta_id, quorum_asamblea_id, quorum_asamblea(unidad_id)')
         .eq('asamblea_id', params.id)
-      const registrosConUnidad = (registrosVerif || []).map((r: any) => {
-        const qa = r.quorum_asamblea
-        const unidad_id = (qa && (Array.isArray(qa) ? qa[0]?.unidad_id : qa.unidad_id)) ?? null
-        return { creado_en: r.creado_en, pregunta_id: r.pregunta_id ?? null, unidad_id }
-      }).filter((r: { unidad_id: string | null }) => r.unidad_id)
-      const mapaPreguntaTexto = new Map((preguntasConOpciones || []).map((p, i) => [p.id, `P${i + 1}: ${(p.texto_pregunta || '').trim() || 'Pregunta'}`]))
+      const registrosConUnidad = (registrosVerif || [])
+        .map((r: any) => {
+          const qa = r.quorum_asamblea
+          const unidad_id = (qa && (Array.isArray(qa) ? qa[0]?.unidad_id : qa.unidad_id)) ?? null
+          return { creado_en: r.creado_en, pregunta_id: r.pregunta_id ?? null, unidad_id }
+        })
+        .filter((r: { unidad_id: string | null }) => r.unidad_id)
+      const mapaPreguntaTexto = new Map(
+        (preguntasConOpciones || []).map((p, i) => [
+          p.id,
+          `P${i + 1}: ${(p.texto_pregunta || '').trim() || 'Pregunta'}`,
+        ])
+      )
       const resumenNoValidacion: ResumenNoValidacion[] = []
       const sesionesCerradas = [...(sesionesData || [])]
         .filter((s) => s.cierre_at != null)
-        .sort((a, b) => (new Date(a.cierre_at!).getTime() - new Date(b.cierre_at!).getTime()))
+        .sort((a, b) => new Date(a.cierre_at!).getTime() - new Date(b.cierre_at!).getTime())
       for (const sesion of sesionesCerradas) {
         const apertura = sesion.apertura_at ? new Date(sesion.apertura_at).getTime() : 0
         const cierre = sesion.cierre_at ? new Date(sesion.cierre_at).getTime() : 0
@@ -620,7 +693,8 @@ export default function ActaPage() {
           registrosConUnidad
             .filter((r: { creado_en: string; pregunta_id: string | null }) => {
               const t = new Date(r.creado_en).getTime()
-              const matchPregunta = (r.pregunta_id == null && preguntaIdSesion == null) || (r.pregunta_id === preguntaIdSesion)
+              const matchPregunta =
+                (r.pregunta_id == null && preguntaIdSesion == null) || r.pregunta_id === preguntaIdSesion
               return t >= apertura && t <= cierre && matchPregunta
             })
             .map((r: { unidad_id: string }) => r.unidad_id)
@@ -628,9 +702,10 @@ export default function ActaPage() {
         const noValidaron = unidadesFiltradas
           .filter((u: any) => !verificaronEnSesion.has(u.id))
           .map((u: any) => baseUnidad(u))
-        const titulo = preguntaIdSesion == null
-          ? 'Verificación general'
-          : (mapaPreguntaTexto.get(preguntaIdSesion) ?? `Pregunta ${preguntaIdSesion}`)
+        const titulo =
+          preguntaIdSesion == null
+            ? 'Verificación general'
+            : (mapaPreguntaTexto.get(preguntaIdSesion) ?? `Pregunta ${preguntaIdSesion}`)
         const cierreAt = sesion.cierre_at ?? ''
         resumenNoValidacion.push({ titulo, cierreAt, unidades: noValidaron })
       }
@@ -661,7 +736,9 @@ export default function ActaPage() {
   const [certificando, setCertificando] = useState(false)
   const [blockchainCertEnabled, setBlockchainCertEnabled] = useState(false)
   const actaContentRef = useRef<HTMLElement>(null)
-  const handleDescargarPdfRef = useRef<(soporteGeneral?: boolean, incluirAnexos?: boolean) => Promise<void>>(async () => {})
+  const handleDescargarPdfRef = useRef<(soporteGeneral?: boolean, incluirAnexos?: boolean) => Promise<void>>(
+    async () => {}
+  )
   const toast = useToast()
 
   useEffect(() => {
@@ -692,7 +769,10 @@ export default function ActaPage() {
       })
       const data = await res.json().catch(() => ({}))
       if (res.status === 402) {
-        setGenerarError(data.error ?? `Saldo insuficiente: Necesitas ${costoOperacion} tokens (créditos) y tienes ${tokensDisponibles}.`)
+        setGenerarError(
+          data.error ??
+            `Saldo insuficiente: Necesitas ${costoOperacion} tokens (créditos) y tienes ${tokensDisponibles}.`
+        )
         setGenerando(false)
         return
       }
@@ -796,7 +876,11 @@ export default function ActaPage() {
 
     try {
       const html2pdf = (await import('html2pdf.js')).default
-      const nombreSeguro = (asamblea?.nombre ?? 'asamblea').replace(/[^a-zA-Z0-9\u00C0-\u024F\s.-]/g, '').trim().slice(0, 80) || 'acta'
+      const nombreSeguro =
+        (asamblea?.nombre ?? 'asamblea')
+          .replace(/[^a-zA-Z0-9\u00C0-\u024F\s.-]/g, '')
+          .trim()
+          .slice(0, 80) || 'acta'
       const filenamePdf = soporteGeneral
         ? `acta-soporte-${nombreSeguro}-${params.id}.pdf`.replace(/\s+/g, '_')
         : `acta-${nombreSeguro}-${params.id}.pdf`.replace(/\s+/g, '_')
@@ -812,10 +896,15 @@ export default function ActaPage() {
           // Desde un celular, el PDF se arma igual que en computador.
           windowWidth: Math.max(1024, mainEl.scrollWidth + 40),
         },
-        jsPDF: { unit: 'mm' as const, format: 'a4' as const, orientation: 'portrait' as const, compress: true },
+        jsPDF: {
+          unit: 'mm' as const,
+          format: 'a4' as const,
+          orientation: 'portrait' as const,
+          compress: true,
+        },
       }
       // Generar PDF como blob para calcular su hash y que el .ots corresponda al archivo que descarga el usuario
-      const blob = await html2pdf().set(opts).from(mainEl).toPdf().output('blob') as Blob
+      const blob = (await html2pdf().set(opts).from(mainEl).toPdf().output('blob')) as Blob
       const pdfBytes = await blob.arrayBuffer()
       const hashBuffer = await crypto.subtle.digest('SHA-256', pdfBytes)
       const pdfSha256Hex = Array.from(new Uint8Array(hashBuffer))
@@ -833,10 +922,16 @@ export default function ActaPage() {
           for (let i = 0; i < poderesConDocumento.length; i++) {
             const p = poderesConDocumento[i]
             try {
-              const res = await fetch(`${proxyUrl}?poder_id=${encodeURIComponent(p.id)}`, { credentials: 'include' })
+              const res = await fetch(`${proxyUrl}?poder_id=${encodeURIComponent(p.id)}`, {
+                credentials: 'include',
+              })
               if (res.ok) {
                 const anexoBlob = await res.blob()
-                const ext = p.archivo_poder.toLowerCase().includes('.docx') ? '.docx' : p.archivo_poder.toLowerCase().includes('.doc') ? '.doc' : '.pdf'
+                const ext = p.archivo_poder.toLowerCase().includes('.docx')
+                  ? '.docx'
+                  : p.archivo_poder.toLowerCase().includes('.doc')
+                    ? '.doc'
+                    : '.pdf'
                 const nombreAnexo = `poder-T${p.torre}-Apt${p.numero}${ext}`.replace(/\s+/g, '_')
                 anexosDir.file(nombreAnexo, anexoBlob)
               }
@@ -853,7 +948,9 @@ export default function ActaPage() {
         a.download = zipFilename
         a.click()
         URL.revokeObjectURL(zipUrl)
-        toast.success(`Descargado ${zipFilename} con acta y ${poderesConDocumento.length} documento(s) de poder.`)
+        toast.success(
+          `Descargado ${zipFilename} con acta y ${poderesConDocumento.length} documento(s) de poder.`
+        )
       } else {
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
@@ -876,7 +973,9 @@ export default function ActaPage() {
           if (certRes.ok && certData.ots_base64) {
             setActaOtsBase64(certData.ots_base64)
             setAsamblea((prev) => (prev ? { ...prev, acta_ots_proof_base64: certData.ots_base64 } : null))
-            toast.success('Certificado .ots generado para este PDF. Descárgalo y verifica en opentimestamps.org con el mismo archivo.')
+            toast.success(
+              'Certificado .ots generado para este PDF. Descárgalo y verifica en opentimestamps.org con el mismo archivo.'
+            )
           }
         } catch {
           // No bloquear la descarga si falla la certificación
@@ -890,8 +989,12 @@ export default function ActaPage() {
         if (nextSibling) parent.insertBefore(el, nextSibling)
         else parent.appendChild(el)
       })
-      overflowEls.forEach(({ el, prev }) => { el.style.overflow = prev })
-      tableEls.forEach(({ el, prev }) => { el.style.width = prev })
+      overflowEls.forEach(({ el, prev }) => {
+        el.style.overflow = prev
+      })
+      tableEls.forEach(({ el, prev }) => {
+        el.style.width = prev
+      })
       if (hadDarkClass) htmlEl.classList.add('dark')
       htmlEl.style.colorScheme = prevColorScheme
       setDescargandoPdf(false)
@@ -954,11 +1057,12 @@ export default function ActaPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 text-center">
           <FileText className="w-16 h-16 text-amber-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-            Tokens insuficientes
-          </h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Tokens insuficientes</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            Saldo insuficiente para acceder al acta con el detalle completo. Tu plan exige un saldo mínimo en billetera (habitualmente alineado al tamaño del conjunto). Eso no es un cobro extra por la versión con auditoría: no se descuenta un token adicional por descargar el PDF con tabla de auditoría. Recarga o compra más créditos para cumplir el requisito.
+            Saldo insuficiente para acceder al acta con el detalle completo. Tu plan exige un saldo mínimo en
+            billetera (habitualmente alineado al tamaño del conjunto). Eso no es un cobro extra por la versión
+            con auditoría: no se descuenta un token adicional por descargar el PDF con tabla de auditoría.
+            Recarga o compra más créditos para cumplir el requisito.
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             Tu billetera: <strong>{tokensDisponibles} tokens (créditos)</strong>
@@ -981,18 +1085,16 @@ export default function ActaPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-6 print:hidden">
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 text-center">
           <FileText className="w-16 h-16 text-indigo-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-            Generar acta
-          </h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Generar acta</h1>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            El cobro es <strong>solo al activar la asamblea</strong> (una vez). Si ya activaste, puedes generar el acta sin nuevo cobro. Una vez generada, podrás descargar el PDF (con auditoría o versión pública) cuando lo necesites.
+            El cobro es <strong>solo al activar la asamblea</strong> (una vez). Si ya activaste, puedes
+            generar el acta sin nuevo cobro. Una vez generada, podrás descargar el PDF (con auditoría o
+            versión pública) cuando lo necesites.
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
             Tu saldo: <strong>{tokensDisponibles} tokens (créditos)</strong>
           </p>
-          {generarError && (
-            <p className="text-sm text-amber-600 dark:text-amber-400 mb-4">{generarError}</p>
-          )}
+          {generarError && <p className="text-sm text-amber-600 dark:text-amber-400 mb-4">{generarError}</p>}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href={`/dashboard/asambleas/${params.id}`}>
               <Button variant="outline">Cancelar</Button>
@@ -1015,7 +1117,11 @@ export default function ActaPage() {
   const actaDatos = asamblea?.acta_datos ?? {}
   const faltantes = faltantesActa(actaDatos, puntosOrdenDiaActa.length)
   const limitePublicacion = asamblea?.fecha
-    ? sumarDiasHabiles(new Date(asamblea.fecha), 20).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? sumarDiasHabiles(new Date(asamblea.fecha), 20).toLocaleDateString('es-CO', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
     : null
 
   return (
@@ -1050,23 +1156,27 @@ export default function ActaPage() {
           </Link>
           <div className="flex items-center gap-2 rounded-3xl bg-slate-100 dark:bg-slate-800 px-3 py-2 border border-slate-200 dark:border-slate-600">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
-            <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{tokensDisponibles} tokens (créditos)</span>
+            <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+              {tokensDisponibles} tokens (créditos)
+            </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Acta generada. Descarga el PDF cuando lo necesites (no consume más tokens).
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          {printError && (
-            <p className="text-sm text-amber-600 dark:text-amber-400">{printError}</p>
-          )}
+          {printError && <p className="text-sm text-amber-600 dark:text-amber-400">{printError}</p>}
           <div className="flex flex-wrap gap-2 items-center">
             {blockchainCertEnabled && (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setShowVerificacionModal(true)}
-                className={(asamblea?.acta_ots_proof_base64 || actaOtsBase64) ? 'border-emerald-600 text-emerald-700 hover:bg-emerald-50' : 'border-slate-400 text-slate-600 hover:bg-slate-100'}
+                className={
+                  asamblea?.acta_ots_proof_base64 || actaOtsBase64
+                    ? 'border-emerald-600 text-emerald-700 hover:bg-emerald-50'
+                    : 'border-slate-400 text-slate-600 hover:bg-slate-100'
+                }
               >
                 <FileText className="w-4 h-4 mr-2" />
                 Certificado y cómo verificar
@@ -1081,7 +1191,11 @@ export default function ActaPage() {
               disabled={descargandoPdf}
               className="bg-indigo-600 hover:bg-indigo-700"
             >
-              {descargandoPdf ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+              {descargandoPdf ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" />
+              )}
               Descargar acta (PDF)
             </Button>
           </div>
@@ -1093,8 +1207,13 @@ export default function ActaPage() {
           <div className="flex gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
             <AlertTriangle className="mt-0.5 h-5 w-5" aria-hidden />
             <p>
-              <strong>Al acta le falta:</strong> {faltantes.join(', ')}. La Ley 675 (artículo 47) pide que el acta lo indique.{' '}
-              <button type="button" onClick={() => setEditandoDatos(true)} className="font-semibold underline">
+              <strong>Al acta le falta:</strong> {faltantes.join(', ')}. La Ley 675 (artículo 47) pide que el
+              acta lo indique.{' '}
+              <button
+                type="button"
+                onClick={() => setEditandoDatos(true)}
+                className="font-semibold underline"
+              >
                 Completar datos
               </button>
             </p>
@@ -1102,8 +1221,8 @@ export default function ActaPage() {
         )}
         {limitePublicacion && (
           <p className="text-gray-700">
-            La copia del acta debe quedar a disposición de los propietarios a más tardar hacia el <strong>{limitePublicacion}</strong>{' '}
-            (20 días hábiles, sin descontar festivos).
+            La copia del acta debe quedar a disposición de los propietarios a más tardar hacia el{' '}
+            <strong>{limitePublicacion}</strong> (20 días hábiles, sin descontar festivos).
           </p>
         )}
       </div>
@@ -1120,7 +1239,7 @@ export default function ActaPage() {
 
       <style jsx global>{`
         .acta-doc {
-          font-family: "Inter", "Segoe UI", Arial, sans-serif;
+          font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
           line-height: 1.4;
           color: #111827;
         }
@@ -1165,8 +1284,10 @@ export default function ActaPage() {
         }
       `}</style>
 
-      <main ref={actaContentRef} className="acta-doc max-w-5xl mx-auto px-4 py-6 sm:px-10 sm:py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-xs print:shadow-none rounded-lg print:rounded-none">
-
+      <main
+        ref={actaContentRef}
+        className="acta-doc max-w-5xl mx-auto px-4 py-6 sm:px-10 sm:py-10 print:py-6 bg-white text-gray-900 print:[&_section]:break-inside-avoid print:[&_table]:break-inside-avoid shadow-xs print:shadow-none rounded-lg print:rounded-none"
+      >
         {/* ── ENCABEZADO ── */}
         <header className="mb-5 break-inside-avoid">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-indigo-700 pb-5">
@@ -1180,16 +1301,31 @@ export default function ActaPage() {
                 />
               ) : null}
               <div>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-700 mb-1">Votaciones de Asambleas Online</p>
-              <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">Acta de la asamblea</h1>
-              {actaModoSoporte && (
-                <p className="text-sm font-semibold text-indigo-700 mt-2">Versión pública</p>
-              )}
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-700 mb-1">
+                  Votaciones de Asambleas Online
+                </p>
+                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 leading-tight">
+                  Acta de la asamblea
+                </h1>
+                {actaModoSoporte && (
+                  <p className="text-sm font-semibold text-indigo-700 mt-2">Versión pública</p>
+                )}
               </div>
             </div>
             <div className="text-xs text-gray-500 mt-1 sm:text-right">
-              <p className="font-medium text-gray-600">Generada: {fechaGeneracionActa.toLocaleString('es-CO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
-              {isDemo && <p className="mt-1 text-red-600 font-semibold uppercase">Demo — sin validez legal</p>}
+              <p className="font-medium text-gray-600">
+                Generada:{' '}
+                {fechaGeneracionActa.toLocaleString('es-CO', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </p>
+              {isDemo && (
+                <p className="mt-1 text-red-600 font-semibold uppercase">Demo — sin validez legal</p>
+              )}
             </div>
           </div>
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -1207,11 +1343,21 @@ export default function ActaPage() {
             </div>
             <div>
               <span className="font-semibold text-gray-600">Fecha de generación:</span>{' '}
-              <span className="text-gray-900">{fechaGeneracionActa.toLocaleString('es-CO', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+              <span className="text-gray-900">
+                {fechaGeneracionActa.toLocaleString('es-CO', {
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
             </div>
             <div>
               <span className="font-semibold text-gray-600">Estado:</span>{' '}
-              <span className="text-gray-900">{asamblea?.estado === 'finalizada' ? 'Finalizada' : asamblea?.estado}</span>
+              <span className="text-gray-900">
+                {asamblea?.estado === 'finalizada' ? 'Finalizada' : asamblea?.estado}
+              </span>
             </div>
           </div>
         </header>
@@ -1229,8 +1375,14 @@ export default function ActaPage() {
         {/* Dentro del acta (PDF): solo una línea de sellado cuando hay certificado */}
         {(asamblea?.acta_ots_proof_base64 || actaOtsBase64) && (
           <p className="mb-6 text-sm text-gray-700 border-l-4 border-gray-400 pl-3 py-1">
-            El acta con auditoría completa (quién votó qué) queda sellada en la blockchain de Bitcoin (OpenTimestamps). Verificación:{' '}
-            <a href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer" className="font-semibold text-gray-800 underline">
+            El acta con auditoría completa (quién votó qué) queda sellada en la blockchain de Bitcoin
+            (OpenTimestamps). Verificación:{' '}
+            <a
+              href="https://opentimestamps.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-gray-800 underline"
+            >
               https://opentimestamps.org
             </a>
           </p>
@@ -1238,86 +1390,161 @@ export default function ActaPage() {
 
         {/* ── REGISTRO DE VERIFICACIÓN DE QUÓRUM — ASAMBLEA EN GENERAL (solo sesiones cerradas con pregunta_id null; no mostrar abiertas) ── */}
         {(() => {
-          const sesionesGenerales = sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null)
-          return (sesionesGenerales.length > 0 || (verificacion && verificacion.total_verificados > 0)) && !quorum
+          const sesionesGenerales = sesionesVerificacion.filter(
+            (s) => s.pregunta_id == null && s.cierre_at != null
+          )
+          return (
+            (sesionesGenerales.length > 0 || (verificacion && verificacion.total_verificados > 0)) && !quorum
+          )
         })() && (
           <section className="mb-4 break-inside-avoid">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-1 pb-1 border-b border-gray-200">Registros de verificación de quórum</h2>
-            <p className="text-xs text-gray-500 mb-3">Verificación de asistencia asociada a la asamblea en general (inicial o sin preguntas abiertas). Cada vez que se abrió y cerró la verificación se registra una sesión con fecha y hora.</p>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-1 pb-1 border-b border-gray-200">
+              Registros de verificación de quórum
+            </h2>
+            <p className="text-xs text-gray-500 mb-3">
+              Verificación de asistencia asociada a la asamblea en general (inicial o sin preguntas abiertas).
+              Cada vez que se abrió y cerró la verificación se registra una sesión con fecha y hora.
+            </p>
             <h3 className="text-xs font-semibold text-gray-600 mb-2">Asamblea en general</h3>
 
             {(() => {
-              const sesionesGenerales = sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null)
+              const sesionesGenerales = sesionesVerificacion.filter(
+                (s) => s.pregunta_id == null && s.cierre_at != null
+              )
               return sesionesGenerales.length > 0 ? (
-              <div className="space-y-4">
-                {sesionesGenerales.map((sesion, idx) => (
-                  <table key={idx} className="w-full border-collapse text-sm mb-4">
-                    <tbody>
+                <div className="space-y-4">
+                  {sesionesGenerales.map((sesion, idx) => (
+                    <table key={idx} className="w-full border-collapse text-sm mb-4">
+                      <tbody>
+                        <tr className="bg-gray-50">
+                          <td
+                            colSpan={2}
+                            className="border border-gray-200 px-3 py-2 font-bold text-gray-800"
+                          >
+                            Sesión {idx + 1}: apertura{' '}
+                            {new Date(sesion.apertura_at).toLocaleString('es-CO', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                            })}
+                            {sesion.cierre_at && (
+                              <>
+                                {' '}
+                                — cierre{' '}
+                                {new Date(sesion.cierre_at).toLocaleString('es-CO', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                })}
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                        {sesion.cierre_at != null && (
+                          <>
+                            <tr>
+                              <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 w-1/2">
+                                Unidades que verificaron asistencia
+                              </td>
+                              <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                                {sesion.total_verificados ?? '—'}
+                              </td>
+                            </tr>
+                            <tr className="bg-gray-50">
+                              <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                                Coeficiente verificado
+                              </td>
+                              <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                                {sesion.porcentaje_verificado != null
+                                  ? `${Number(sesion.porcentaje_verificado).toFixed(2)}%`
+                                  : '—'}
+                              </td>
+                            </tr>
+                          </>
+                        )}
+                      </tbody>
+                    </table>
+                  ))}
+                </div>
+              ) : (
+                <table className="w-full border-collapse text-sm">
+                  <tbody>
+                    <tr>
+                      <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50 w-1/2">
+                        Unidades que verificaron asistencia
+                      </td>
+                      <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
+                        {verificacion!.total_verificados}
+                      </td>
+                    </tr>
+                    <tr className="bg-gray-50">
+                      <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                        Coeficiente verificado
+                      </td>
+                      <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                        {Math.min(100, verificacion!.coeficiente_verificado).toFixed(4)}%
+                      </td>
+                    </tr>
+                    {verificacion!.hora_verificacion && (
                       <tr className="bg-gray-50">
-                        <td colSpan={2} className="border border-gray-200 px-3 py-2 font-bold text-gray-800">
-                          Sesión {idx + 1}: apertura {new Date(sesion.apertura_at).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                          {sesion.cierre_at && <> — cierre {new Date(sesion.cierre_at).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</>}
+                        <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                          Primera verificación
+                        </td>
+                        <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                          {new Date(verificacion!.hora_verificacion).toLocaleString('es-CO', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                          })}
                         </td>
                       </tr>
-                      {sesion.cierre_at != null && (
-                        <>
-                          <tr>
-                            <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 w-1/2">Unidades que verificaron asistencia</td>
-                            <td className="border border-gray-200 px-3 py-2 text-gray-900">{sesion.total_verificados ?? '—'}</td>
-                          </tr>
-                          <tr className="bg-gray-50">
-                            <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Coeficiente verificado</td>
-                            <td className="border border-gray-200 px-3 py-2 text-gray-900">{sesion.porcentaje_verificado != null ? `${Number(sesion.porcentaje_verificado).toFixed(2)}%` : '—'}</td>
-                          </tr>
-                        </>
+                    )}
+                    {verificacion!.hora_ultima_verificacion &&
+                      verificacion!.hora_ultima_verificacion !== verificacion!.hora_verificacion && (
+                        <tr>
+                          <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">
+                            Última verificación
+                          </td>
+                          <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
+                            {new Date(verificacion!.hora_ultima_verificacion).toLocaleString('es-CO', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                            })}
+                          </td>
+                        </tr>
                       )}
-                    </tbody>
-                  </table>
-                ))}
-              </div>
-            ) : (
-              <table className="w-full border-collapse text-sm">
-                <tbody>
-                  <tr>
-                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50 w-1/2">Unidades que verificaron asistencia</td>
-                    <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">{verificacion!.total_verificados}</td>
-                  </tr>
-                  <tr className="bg-gray-50">
-                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Coeficiente verificado</td>
-                    <td className="border border-gray-200 px-3 py-2 text-gray-900">{Math.min(100, verificacion!.coeficiente_verificado).toFixed(4)}%</td>
-                  </tr>
-                  {verificacion!.hora_verificacion && (
-                    <tr className="bg-gray-50">
-                      <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Primera verificación</td>
-                      <td className="border border-gray-200 px-3 py-2 text-gray-900">
-                        {new Date(verificacion!.hora_verificacion).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                      </td>
-                    </tr>
-                  )}
-                  {verificacion!.hora_ultima_verificacion && verificacion!.hora_ultima_verificacion !== verificacion!.hora_verificacion && (
-                    <tr>
-                      <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">Última verificación</td>
-                      <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
-                        {new Date(verificacion!.hora_ultima_verificacion).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            ); })()}
+                  </tbody>
+                </table>
+              )
+            })()}
           </section>
         )}
 
         {/* ── QUÓRUM Y PARTICIPACIÓN (resumen general: solo total unidades, cantidad de preguntas, verificaciones; sin votación por pregunta) ── */}
         {(quorum || preguntas.length > 0) && (
           <section className="acta-section mb-4 break-inside-avoid">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200">Quórum y participación</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200">
+              Quórum y participación
+            </h2>
             <table className="w-full border-collapse text-sm">
               <tbody>
                 {quorum && (
                   <tr className="bg-gray-50">
-                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 w-1/2">Total de unidades del conjunto</td>
-                    <td className="border border-gray-200 px-3 py-2 text-gray-900">{quorum.total_unidades}</td>
+                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 w-1/2">
+                      Total de unidades del conjunto
+                    </td>
+                    <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                      {quorum.total_unidades}
+                    </td>
                   </tr>
                 )}
                 {quorumSnapshots.length > 0 && (
@@ -1332,63 +1559,131 @@ export default function ActaPage() {
                   </tr>
                 )}
                 <tr className={quorum ? '' : 'bg-gray-50'}>
-                  <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Cantidad de preguntas</td>
+                  <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                    Cantidad de preguntas
+                  </td>
                   <td className="border border-gray-200 px-3 py-2 text-gray-900">{preguntas.length}</td>
                 </tr>
                 {totalPoderes > 0 && (
                   <tr className="bg-gray-50">
-                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Poderes registrados</td>
-                    <td className="border border-gray-200 px-3 py-2 text-gray-900">{totalPoderes} unidades — coef. delegado {Math.min(100, coefPoderes).toFixed(2)}%</td>
+                    <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                      Poderes registrados
+                    </td>
+                    <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                      {totalPoderes} unidades — coef. delegado {Math.min(100, coefPoderes).toFixed(2)}%
+                    </td>
                   </tr>
                 )}
                 {/* Registro de verificación de asistencia — asamblea en general (solo sesiones cerradas; no mostrar abiertas) */}
                 {(() => {
-                  const sesionesGeneralesResumen = sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null)
-                  return (sesionesGeneralesResumen.length > 0 || (verificacion && verificacion.total_verificados > 0))
+                  const sesionesGeneralesResumen = sesionesVerificacion.filter(
+                    (s) => s.pregunta_id == null && s.cierre_at != null
+                  )
+                  return (
+                    sesionesGeneralesResumen.length > 0 ||
+                    (verificacion && verificacion.total_verificados > 0)
+                  )
                 })() && (
                   <>
                     <tr>
-                      <td colSpan={2} className="border border-gray-200 px-3 py-2 text-xs font-bold uppercase text-gray-700 bg-gray-100">Verificación de asistencia (asamblea en general)</td>
+                      <td
+                        colSpan={2}
+                        className="border border-gray-200 px-3 py-2 text-xs font-bold uppercase text-gray-700 bg-gray-100"
+                      >
+                        Verificación de asistencia (asamblea en general)
+                      </td>
                     </tr>
-                    {sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null).length > 0 ? (
-                      sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null).map((sesion, idx) => (
-                        <tr key={idx}>
-                          <td colSpan={2} className="border border-gray-200 px-3 py-2 text-xs bg-gray-50">
-                            <strong>Sesión {idx + 1}:</strong> apertura {new Date(sesion.apertura_at).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                            {sesion.cierre_at && (
-                              <> — cierre {new Date(sesion.cierre_at).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                                {sesion.total_verificados != null && <> · {sesion.total_verificados} un. · {sesion.porcentaje_verificado != null ? `${Number(sesion.porcentaje_verificado).toFixed(2)}%` : ''}</>}
-                              </>
-                            )}
-                          </td>
-                        </tr>
-                      ))
+                    {sesionesVerificacion.filter((s) => s.pregunta_id == null && s.cierre_at != null).length >
+                    0 ? (
+                      sesionesVerificacion
+                        .filter((s) => s.pregunta_id == null && s.cierre_at != null)
+                        .map((sesion, idx) => (
+                          <tr key={idx}>
+                            <td colSpan={2} className="border border-gray-200 px-3 py-2 text-xs bg-gray-50">
+                              <strong>Sesión {idx + 1}:</strong> apertura{' '}
+                              {new Date(sesion.apertura_at).toLocaleString('es-CO', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                              })}
+                              {sesion.cierre_at && (
+                                <>
+                                  {' '}
+                                  — cierre{' '}
+                                  {new Date(sesion.cierre_at).toLocaleString('es-CO', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                  })}
+                                  {sesion.total_verificados != null && (
+                                    <>
+                                      {' '}
+                                      · {sesion.total_verificados} un. ·{' '}
+                                      {sesion.porcentaje_verificado != null
+                                        ? `${Number(sesion.porcentaje_verificado).toFixed(2)}%`
+                                        : ''}
+                                    </>
+                                  )}
+                                </>
+                              )}
+                            </td>
+                          </tr>
+                        ))
                     ) : (
                       <>
                         <tr>
-<td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">Unidades que verificaron asistencia</td>
-                            <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">{verificacion!.total_verificados}</td>
+                          <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">
+                            Unidades que verificaron asistencia
+                          </td>
+                          <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
+                            {verificacion!.total_verificados}
+                          </td>
                         </tr>
                         <tr className="bg-gray-50">
-                          <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Coeficiente verificado</td>
-                          <td className="border border-gray-200 px-3 py-2 text-gray-900">{Math.min(100, verificacion!.coeficiente_verificado).toFixed(4)}%</td>
+                          <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                            Coeficiente verificado
+                          </td>
+                          <td className="border border-gray-200 px-3 py-2 text-gray-900">
+                            {Math.min(100, verificacion!.coeficiente_verificado).toFixed(4)}%
+                          </td>
                         </tr>
                         {verificacion!.hora_verificacion && (
                           <tr className="bg-gray-50">
-                            <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">Primera verificación de asistencia</td>
+                            <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700">
+                              Primera verificación de asistencia
+                            </td>
                             <td className="border border-gray-200 px-3 py-2 text-gray-900">
-                              {new Date(verificacion!.hora_verificacion).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
+                              {new Date(verificacion!.hora_verificacion).toLocaleString('es-CO', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                              })}
                             </td>
                           </tr>
                         )}
-                        {verificacion!.hora_ultima_verificacion && verificacion!.hora_ultima_verificacion !== verificacion!.hora_verificacion && (
-                          <tr>
-                            <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">Última verificación de asistencia</td>
-                            <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
-                              {new Date(verificacion!.hora_ultima_verificacion).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}
-                            </td>
-                          </tr>
-                        )}
+                        {verificacion!.hora_ultima_verificacion &&
+                          verificacion!.hora_ultima_verificacion !== verificacion!.hora_verificacion && (
+                            <tr>
+                              <td className="border border-gray-200 px-3 py-2 font-semibold text-gray-700 bg-gray-50">
+                                Última verificación de asistencia
+                              </td>
+                              <td className="border border-gray-200 px-3 py-2 text-gray-900 bg-gray-50">
+                                {new Date(verificacion!.hora_ultima_verificacion).toLocaleString('es-CO', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                })}
+                              </td>
+                            </tr>
+                          )}
                       </>
                     )}
                   </>
@@ -1401,61 +1696,66 @@ export default function ActaPage() {
         {/* ── RESULTADOS POR PREGUNTA ── */}
         <section>
           <div className="acta-section">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200">Resultados por pregunta</h2>
-          <p className="text-xs text-gray-500 mb-3">
-            Para cada pregunta se indican los resultados de votación y el registro de verificación de quórum al momento de esa votación. Las verificaciones de la asamblea en general figuran en la sección anterior.
-          </p>
-          <div className="space-y-3">
-            {actaFilasResultado.map((row) => {
-              if (row.kind === 'header_punto') {
-                return (
-                  <div
-                    key={`acta-h-${row.punto.id}`}
-                    className="break-inside-avoid mb-3 mt-4 first:mt-0"
-                  >
-                    <h3 className="text-base font-bold text-gray-900 border-b border-gray-300 pb-1">
-                      Punto {row.punto.orden}: {row.punto.titulo}
-                    </h3>
-                    {row.punto.descripcion && (
-                      <p className="text-sm text-gray-600 mt-1">{row.punto.descripcion}</p>
-                    )}
-                  </div>
-                )
-              }
-              if (row.kind === 'header_sin') {
-                return (
-                  <div key="acta-h-sin" className="break-inside-avoid mb-3 mt-4">
-                    <h3 className="text-base font-bold text-gray-900 border-b border-gray-300 pb-1">
-                      Otras votaciones
-                    </h3>
-                    <p className="text-xs text-gray-500 mb-1">
-                      Preguntas sin punto del orden del día asignado.
-                    </p>
-                  </div>
-                )
-              }
-              const pregunta = row.pregunta
-              const idx = row.indexDisplay - 1
-              const stats = estadisticas[pregunta.id]
-              const votosFinales = votacionesFinalesPorPregunta[pregunta.id] || []
-              const totalCoefVotantes = votosFinales.reduce((s, r) => s + r.coeficiente, 0)
-              const resumenDesdeTabla = totalCoefVotantes > 0
-                ? votosFinales.reduce((acc, r) => {
-                    const key = r.opcion_texto
-                    if (!acc[key]) acc[key] = { coef: 0, count: 0 }
-                    acc[key].coef += r.coeficiente
-                    acc[key].count += 1
-                    return acc
-                  }, {} as Record<string, { coef: number; count: number }>)
-                : null
-              const pctDeResultado = (r: any) =>
-                pregunta.tipo_votacion === 'nominal'
-                  ? Number(r.porcentaje_nominal_total ?? r.porcentaje_votos_emitidos ?? 0)
-                  : Number(r.porcentaje_coeficiente_total ?? r.porcentaje_coeficiente ?? 0)
-              // Para votación por coeficiente, el % se calcula sobre el coeficiente total del conjunto (100%), no sobre los participantes
-              const coefTotalConjunto = stats?.coeficiente_total_conjunto ?? 100
-              let items: { opcion_texto: string; pct: number; count: number }[] = stats
-                ? (resumenDesdeTabla && pregunta.tipo_votacion === 'coeficiente'
+            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-2 pb-1 border-b border-gray-200">
+              Resultados por pregunta
+            </h2>
+            <p className="text-xs text-gray-500 mb-3">
+              Para cada pregunta se indican los resultados de votación y el registro de verificación de quórum
+              al momento de esa votación. Las verificaciones de la asamblea en general figuran en la sección
+              anterior.
+            </p>
+            <div className="space-y-3">
+              {actaFilasResultado.map((row) => {
+                if (row.kind === 'header_punto') {
+                  return (
+                    <div key={`acta-h-${row.punto.id}`} className="break-inside-avoid mb-3 mt-4 first:mt-0">
+                      <h3 className="text-base font-bold text-gray-900 border-b border-gray-300 pb-1">
+                        Punto {row.punto.orden}: {row.punto.titulo}
+                      </h3>
+                      {row.punto.descripcion && (
+                        <p className="text-sm text-gray-600 mt-1">{row.punto.descripcion}</p>
+                      )}
+                    </div>
+                  )
+                }
+                if (row.kind === 'header_sin') {
+                  return (
+                    <div key="acta-h-sin" className="break-inside-avoid mb-3 mt-4">
+                      <h3 className="text-base font-bold text-gray-900 border-b border-gray-300 pb-1">
+                        Otras votaciones
+                      </h3>
+                      <p className="text-xs text-gray-500 mb-1">
+                        Preguntas sin punto del orden del día asignado.
+                      </p>
+                    </div>
+                  )
+                }
+                const pregunta = row.pregunta
+                const idx = row.indexDisplay - 1
+                const stats = estadisticas[pregunta.id]
+                const votosFinales = votacionesFinalesPorPregunta[pregunta.id] || []
+                const totalCoefVotantes = votosFinales.reduce((s, r) => s + r.coeficiente, 0)
+                const resumenDesdeTabla =
+                  totalCoefVotantes > 0
+                    ? votosFinales.reduce(
+                        (acc, r) => {
+                          const key = r.opcion_texto
+                          if (!acc[key]) acc[key] = { coef: 0, count: 0 }
+                          acc[key].coef += r.coeficiente
+                          acc[key].count += 1
+                          return acc
+                        },
+                        {} as Record<string, { coef: number; count: number }>
+                      )
+                    : null
+                const pctDeResultado = (r: any) =>
+                  pregunta.tipo_votacion === 'nominal'
+                    ? Number(r.porcentaje_nominal_total ?? r.porcentaje_votos_emitidos ?? 0)
+                    : Number(r.porcentaje_coeficiente_total ?? r.porcentaje_coeficiente ?? 0)
+                // Para votación por coeficiente, el % se calcula sobre el coeficiente total del conjunto (100%), no sobre los participantes
+                const coefTotalConjunto = stats?.coeficiente_total_conjunto ?? 100
+                let items: { opcion_texto: string; pct: number; count: number }[] = stats
+                  ? resumenDesdeTabla && pregunta.tipo_votacion === 'coeficiente'
                     ? pregunta.opciones.map((o) => {
                         // Todas las opciones, también las de 0 votos: si falta «A favor», el resultado se evaluaría con otra.
                         const { coef, count } = resumenDesdeTabla[o.texto_opcion] ?? { coef: 0, count: 0 }
@@ -1469,293 +1769,585 @@ export default function ActaPage() {
                         opcion_texto: r.opcion_texto,
                         pct: Math.min(100, pctDeResultado(r)),
                         count: r.votos_cantidad ?? 0,
-                      })))
-                : []
-              if (items.length === 0 && pregunta.opciones?.length) {
-                items = pregunta.opciones.map((o) => ({ opcion_texto: o.texto_opcion, pct: 0, count: 0 }))
-              }
-              const { aprobado, pct: pctAfavor, opcion: opcionAfavor } = evaluarAprobacion(
-                items.map((i) => ({ texto: i.opcion_texto, pct: i.pct })),
-                pregunta.umbral_aprobacion ?? 100
-              )
+                      }))
+                  : []
+                if (items.length === 0 && pregunta.opciones?.length) {
+                  items = pregunta.opciones.map((o) => ({ opcion_texto: o.texto_opcion, pct: 0, count: 0 }))
+                }
+                const {
+                  aprobado,
+                  pct: pctAfavor,
+                  opcion: opcionAfavor,
+                } = evaluarAprobacion(
+                  items.map((i) => ({ texto: i.opcion_texto, pct: i.pct })),
+                  pregunta.umbral_aprobacion ?? 100
+                )
 
-              const totalEmitido = items.reduce((suma, i) => suma + i.pct, 0)
+                const totalEmitido = items.reduce((suma, i) => suma + i.pct, 0)
 
-              return (
-                <div key={pregunta.id} className="break-inside-avoid">
-                  {/* Título de pregunta */}
-                  <div className="flex items-start gap-2 mb-2">
-                    <span className="shrink-0 text-sm font-semibold text-gray-800">{idx + 1}.</span>
-                    <div>
-                      <h3 className="font-bold text-base text-gray-900 leading-snug">{pregunta.texto_pregunta}</h3>
-                      {pregunta.descripcion && <p className="text-xs text-gray-500 mt-0.5">{pregunta.descripcion}</p>}
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        Tipo de votación: <span className="capitalize">{pregunta.tipo_votacion}</span>
-                        {stats && <> · {stats.total_votos} voto{stats.total_votos !== 1 ? 's' : ''} · Coef. participante: {Math.min(100, Number(stats.total_coeficiente)).toFixed(2)}%</>}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Resultados resumen (siempre visible para auditoría) */}
-                  <div className="ml-5 mb-2">
-                    <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Resultados de la pregunta</p>
-                    <table className="w-full border-collapse text-sm">
-                      <thead>
-                        <tr className="bg-gray-100">
-                          <th className="border border-gray-300 px-3 py-1.5 text-left font-semibold text-gray-800">Opción</th>
-                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-24">Votos</th>
-                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">% del conjunto</th>
-                          <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">% de lo votado</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items.length > 0 ? items.map((item, i) => (
-                          <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                            <td className="border border-gray-200 px-3 py-1.5 text-gray-900">{item.opcion_texto}</td>
-                            <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">{item.count}</td>
-                            <td className="border border-gray-200 px-3 py-1.5 text-right font-semibold text-gray-900">{item.pct.toFixed(2)}%</td>
-                            <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">
-                              {totalEmitido > 0 ? `${((item.pct / totalEmitido) * 100).toFixed(2)}%` : '—'}
-                            </td>
-                          </tr>
-                        )) : (
-                          <tr><td colSpan={4} className="border border-gray-200 px-3 py-2 text-gray-500 text-center">Sin opciones o sin votos registrados</td></tr>
+                return (
+                  <div key={pregunta.id} className="break-inside-avoid">
+                    {/* Título de pregunta */}
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="shrink-0 text-sm font-semibold text-gray-800">{idx + 1}.</span>
+                      <div>
+                        <h3 className="font-bold text-base text-gray-900 leading-snug">
+                          {pregunta.texto_pregunta}
+                        </h3>
+                        {pregunta.descripcion && (
+                          <p className="text-xs text-gray-500 mt-0.5">{pregunta.descripcion}</p>
                         )}
-                      </tbody>
-                    </table>
-                    {pregunta.umbral_aprobacion != null && (
-                      <p className="text-sm font-semibold mt-1.5 px-3 py-1.5 border border-gray-300 bg-gray-50 text-gray-800">
-                        {aprobado ? 'APROBADO' : 'NO APROBADO'} — Mayoría requerida: {pregunta.umbral_aprobacion}% · Obtenido{opcionAfavor ? ` (${opcionAfavor.texto})` : ''}: {pctAfavor.toFixed(2)}%
-                        <span className="block text-xs font-normal text-gray-600">
-                          Calculado sobre el total del conjunto, no solo sobre los asistentes.
-                        </span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Votación final por unidad (solo en acta con auditoría; no en soporte general) */}
-                  {!actaModoSoporte && (
-                  <div className="ml-5 mt-2" data-solo-auditoria="true">
-                    <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Votación final por unidad</p>
-                    <table className="w-full border-collapse" style={{ fontSize: '11px' }}>
-                      <thead>
-                        <tr className="bg-gray-100">
-                          <th className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800" style={{ width: '12%' }}>Unidad</th>
-                          <th className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800" style={{ width: '40%' }}>Propietario / Residente</th>
-                          <th className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800" style={{ width: '30%' }}>Voto final</th>
-                          <th className="border border-gray-300 px-2 py-1 text-right font-semibold text-gray-800" style={{ width: '18%' }}>Coef. %</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {votosFinales.length > 0 ? votosFinales.map((row, i) => (
-                          <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                            <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-word' }}>{row.es_poder ? 'Poder ' : ''}{row.torre}-{row.numero}</td>
-                            <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-word' }}>{row.nombre_propietario ?? '—'}</td>
-                            <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-word' }}>{row.opcion_texto}</td>
-                            <td className="border border-gray-200 px-2 py-1 text-right">{row.coeficiente.toFixed(2)}%</td>
-                          </tr>
-                        )) : (
-                          <tr><td colSpan={4} className="border border-gray-200 px-2 py-2 text-gray-500 text-center text-xs">Ningún voto registrado en esta pregunta</td></tr>
-                        )}
-                      </tbody>
-                    </table>
-                    {votosFinales.length > 0 && (() => {
-                      const byOption = votosFinales.reduce((acc, r) => { acc[r.opcion_texto] = (acc[r.opcion_texto] ?? 0) + 1; return acc }, {} as Record<string, number>)
-                      return (
-                        <p className="mt-1.5 text-xs text-gray-500">
-                          <span className="font-semibold">Totales:</span>{' '}
-                          {Object.entries(byOption).map(([op, n]) => `${op}: ${n} unidad(es)`).join(' | ')}
-                        </p>
-                      )
-                    })()}
-                  </div>
-                  )}
-
-                  {/* Registro de verificación de quórum: sesión de esta pregunta si existe; si no, última sesión general para no mostrar cero */}
-                  {(() => {
-                    const sesionesPregunta = sesionesVerificacion
-                      .filter((s) => s.pregunta_id === pregunta.id && s.cierre_at != null)
-                      .sort((a, b) => new Date(b.cierre_at!).getTime() - new Date(a.cierre_at!).getTime())
-                    const sesionPregunta = sesionesPregunta[0] ?? null
-                    const sesionesGenerales = sesionesVerificacion
-                      .filter((s) => s.pregunta_id == null && s.cierre_at != null)
-                      .sort((a, b) => new Date(b.cierre_at!).getTime() - new Date(a.cierre_at!).getTime())
-                    const ultimaGeneral = sesionesGenerales[0] ?? null
-                    const sesionUsar = sesionPregunta ?? ultimaGeneral
-                    if (!sesionUsar) return null
-                    const total = sesionUsar.total_verificados ?? 0
-                    const porcentaje = Number(sesionUsar.porcentaje_verificado) ?? 0
-                    if (total === 0 && porcentaje === 0) return null
-                    const quorumAlcanzado = !!sesionUsar.quorum_alcanzado
-                    const horaCorte = sesionUsar.cierre_at
-                      ? new Date(sesionUsar.cierre_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-                      : null
-                    const esGeneral = !sesionPregunta && !!ultimaGeneral
-                    return (
-                      <div className="ml-5 mt-2 mb-0.5">
-                        <p className="text-xs font-semibold text-gray-700 mb-0.5">
-                          {esGeneral
-                            ? 'Registro de verificación de quórum (asamblea en general, aplicable a esta pregunta)'
-                            : 'Registro de verificación de quórum (asociada a esta pregunta)'}
-                        </p>
-                        <p className="text-xs text-gray-600 border-l-2 border-gray-300 pl-2">
-                          Al cerrar la verificación
-                          {horaCorte ? ` (${horaCorte})` : ''},{' '}
-                          el <strong>{porcentaje.toFixed(2)}%</strong> del coeficiente de copropiedad
-                          ({total} unidades) había verificado asistencia.{' '}
-                          {quorumAlcanzado
-                            ? 'Quórum alcanzado según Ley 675 de 2001, Art. 45 (>50%).'
-                            : 'Quórum no alcanzado según Ley 675 de 2001, Art. 45 (se requiere >50%).'}
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          Tipo de votación: <span className="capitalize">{pregunta.tipo_votacion}</span>
+                          {stats && (
+                            <>
+                              {' '}
+                              · {stats.total_votos} voto{stats.total_votos !== 1 ? 's' : ''} · Coef.
+                              participante: {Math.min(100, Number(stats.total_coeficiente)).toFixed(2)}%
+                            </>
+                          )}
                         </p>
                       </div>
-                    )
-                  })()}
+                    </div>
 
-                  {/* Auditoría de transacciones (solo en acta con auditoría; no en soporte general) */}
-                  {!actaModoSoporte && (
-                  <div className="ml-5 mt-2" data-solo-auditoria="true">
-                    <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Auditoría de transacciones (cambios de voto, quién votó, cuándo)</p>
-                    <table className="w-full border-collapse" style={{ fontSize: '10px', tableLayout: 'fixed' }}>
-                      <thead>
-                        <tr className="bg-gray-100">
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '22%' }}>Votante</th>
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '9%' }}>Unidad</th>
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '14%' }}>Opción</th>
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '20%' }}>Acción</th>
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '18%' }}>Fecha/hora</th>
-                          <th className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800" style={{ width: '17%' }}>IP</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {auditoria[pregunta.id] && auditoria[pregunta.id].length > 0 ? auditoria[pregunta.id].map((row, i) => (
-                          <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                            <td className="border border-gray-200 px-1.5 py-1" style={{ wordBreak: 'break-all', overflowWrap: 'break-word' }}>
-                              {row.votante_email}{row.votante_nombre ? ` (${row.votante_nombre})` : ''}
-                            </td>
-                            <td className="border border-gray-200 px-1.5 py-1" style={{ wordBreak: 'break-word' }}>
-                              {row.es_poder ? 'Poder ' : ''}{row.unidad_torre}-{row.unidad_numero}
-                            </td>
-                            <td className="border border-gray-200 px-1.5 py-1" style={{ wordBreak: 'break-word' }}>{row.opcion_seleccionada}</td>
-                            <td className="border border-gray-200 px-1.5 py-1" style={{ wordBreak: 'break-word' }}>
-                              {row.accion}{row.opcion_anterior ? ` (antes: ${row.opcion_anterior})` : ''}
-                            </td>
-                            <td className="border border-gray-200 px-1.5 py-1">
-                              {row.fecha_accion ? new Date(row.fecha_accion).toLocaleString('es-CO') : '-'}
-                            </td>
-                            <td className="border border-gray-200 px-1.5 py-1" style={{ wordBreak: 'break-all' }}>{row.ip_address || '-'}</td>
+                    {/* Resultados resumen (siempre visible para auditoría) */}
+                    <div className="ml-5 mb-2">
+                      <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">
+                        Resultados de la pregunta
+                      </p>
+                      <table className="w-full border-collapse text-sm">
+                        <thead>
+                          <tr className="bg-gray-100">
+                            <th className="border border-gray-300 px-3 py-1.5 text-left font-semibold text-gray-800">
+                              Opción
+                            </th>
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-24">
+                              Votos
+                            </th>
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">
+                              % del conjunto
+                            </th>
+                            <th className="border border-gray-300 px-3 py-1.5 text-right font-semibold text-gray-800 w-28">
+                              % de lo votado
+                            </th>
                           </tr>
-                        )) : (
-                          <tr><td colSpan={6} className="border border-gray-200 px-1.5 py-2 text-gray-500 text-center text-xs">No hay transacciones de auditoría para esta pregunta</td></tr>
-                        )}
-                      </tbody>
-                    </table>
-                    {auditoria[pregunta.id]?.some((r) => r.es_poder) && (
-                      <p className="text-xs text-gray-400 mt-1">* Voto ejercido mediante poder.</p>
-                    )}
-                  </div>
-                  )}
-
-                  {/* Unidades que no votaron en esta pregunta: en versión pública solo totales; en acta completa tabla con detalle */}
-                  {(() => {
-                    const noParticiparonPregunta = unidadesNoParticipationPorPregunta[pregunta.id] ?? []
-                    if (noParticiparonPregunta.length === 0) return null
-                    const coefTotal = noParticiparonPregunta.reduce((s, u) => s + u.coeficiente, 0)
-                    return (
-                      <div className="ml-5 mt-2 break-inside-avoid">
-                        <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">
-                          Unidades que no votaron en esta pregunta: <strong>{noParticiparonPregunta.length}</strong> unidad(es) · Coeficiente no participante: <strong>{Math.min(100, coefTotal).toFixed(2)}%</strong>
-                          {quorum && <> ({noParticiparonPregunta.length} de {quorum.total_unidades} unidades)</>}
+                        </thead>
+                        <tbody>
+                          {items.length > 0 ? (
+                            items.map((item, i) => (
+                              <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                <td className="border border-gray-200 px-3 py-1.5 text-gray-900">
+                                  {item.opcion_texto}
+                                </td>
+                                <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">
+                                  {item.count}
+                                </td>
+                                <td className="border border-gray-200 px-3 py-1.5 text-right font-semibold text-gray-900">
+                                  {item.pct.toFixed(2)}%
+                                </td>
+                                <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">
+                                  {totalEmitido > 0
+                                    ? `${((item.pct / totalEmitido) * 100).toFixed(2)}%`
+                                    : '—'}
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td
+                                colSpan={4}
+                                className="border border-gray-200 px-3 py-2 text-gray-500 text-center"
+                              >
+                                Sin opciones o sin votos registrados
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                      {pregunta.umbral_aprobacion != null && (
+                        <p className="text-sm font-semibold mt-1.5 px-3 py-1.5 border border-gray-300 bg-gray-50 text-gray-800">
+                          {aprobado ? 'APROBADO' : 'NO APROBADO'} — Mayoría requerida:{' '}
+                          {pregunta.umbral_aprobacion}% · Obtenido
+                          {opcionAfavor ? ` (${opcionAfavor.texto})` : ''}: {pctAfavor.toFixed(2)}%
+                          <span className="block text-xs font-normal text-gray-600">
+                            Calculado sobre el total del conjunto, no solo sobre los asistentes.
+                          </span>
                         </p>
-                        {!actaModoSoporte && (
-                        <table className="w-full border-collapse text-xs mt-1.5" style={{ tableLayout: 'fixed' }} data-solo-auditoria="true">
+                      )}
+                    </div>
+
+                    {/* Votación final por unidad (solo en acta con auditoría; no en soporte general) */}
+                    {!actaModoSoporte && (
+                      <div className="ml-5 mt-2" data-solo-auditoria="true">
+                        <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">
+                          Votación final por unidad
+                        </p>
+                        <table className="w-full border-collapse" style={{ fontSize: '11px' }}>
                           <thead>
                             <tr className="bg-gray-100">
-                              <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '9%' }}>Torre</th>
-                              <th className="border border-gray-200 px-2 py-1.5 text-left font-semibold" style={{ width: '9%' }}>N.°</th>
-                              <th className="border border-gray-200 px-2 py-1.5 text-left font-semibold" style={{ width: '30%' }}>Propietario / Residente</th>
-                              <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '29%' }}>Email</th>
-                              <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '14%' }}>Teléfono</th>
-                              <th className="border border-gray-300 px-2 py-1.5 text-right font-semibold text-gray-800" style={{ width: '9%' }}>Coef.</th>
+                              <th
+                                className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '12%' }}
+                              >
+                                Unidad
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '40%' }}
+                              >
+                                Propietario / Residente
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '30%' }}
+                              >
+                                Voto final
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1 text-right font-semibold text-gray-800"
+                                style={{ width: '18%' }}
+                              >
+                                Coef. %
+                              </th>
                             </tr>
                           </thead>
                           <tbody>
-                            {noParticiparonPregunta.map((u) => (
-                              <tr key={u.id} className="bg-white">
-                                <td className="border border-gray-200 px-2 py-1">{u.torre || '—'}</td>
-                                <td className="border border-gray-200 px-2 py-1">{u.numero || '—'}</td>
-                                <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-word' }}>{u.nombre_propietario || '—'}</td>
-                                <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-all' }}>{(u.email_propietario ?? '').trim() || 'No registrado'}</td>
-                                <td className="border border-gray-200 px-2 py-1">{(u.telefono_propietario ?? '').trim() || '—'}</td>
-                                <td className="border border-gray-200 px-2 py-1 text-right">{u.coeficiente.toFixed(2)}%</td>
+                            {votosFinales.length > 0 ? (
+                              votosFinales.map((row, i) => (
+                                <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                  <td
+                                    className="border border-gray-200 px-2 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.es_poder ? 'Poder ' : ''}
+                                    {row.torre}-{row.numero}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-2 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.nombre_propietario ?? '—'}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-2 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.opcion_texto}
+                                  </td>
+                                  <td className="border border-gray-200 px-2 py-1 text-right">
+                                    {row.coeficiente.toFixed(2)}%
+                                  </td>
+                                </tr>
+                              ))
+                            ) : (
+                              <tr>
+                                <td
+                                  colSpan={4}
+                                  className="border border-gray-200 px-2 py-2 text-gray-500 text-center text-xs"
+                                >
+                                  Ningún voto registrado en esta pregunta
+                                </td>
                               </tr>
-                            ))}
+                            )}
                           </tbody>
                         </table>
+                        {votosFinales.length > 0 &&
+                          (() => {
+                            const byOption = votosFinales.reduce(
+                              (acc, r) => {
+                                acc[r.opcion_texto] = (acc[r.opcion_texto] ?? 0) + 1
+                                return acc
+                              },
+                              {} as Record<string, number>
+                            )
+                            return (
+                              <p className="mt-1.5 text-xs text-gray-500">
+                                <span className="font-semibold">Totales:</span>{' '}
+                                {Object.entries(byOption)
+                                  .map(([op, n]) => `${op}: ${n} unidad(es)`)
+                                  .join(' | ')}
+                              </p>
+                            )
+                          })()}
+                      </div>
+                    )}
+
+                    {/* Registro de verificación de quórum: sesión de esta pregunta si existe; si no, última sesión general para no mostrar cero */}
+                    {(() => {
+                      const sesionesPregunta = sesionesVerificacion
+                        .filter((s) => s.pregunta_id === pregunta.id && s.cierre_at != null)
+                        .sort((a, b) => new Date(b.cierre_at!).getTime() - new Date(a.cierre_at!).getTime())
+                      const sesionPregunta = sesionesPregunta[0] ?? null
+                      const sesionesGenerales = sesionesVerificacion
+                        .filter((s) => s.pregunta_id == null && s.cierre_at != null)
+                        .sort((a, b) => new Date(b.cierre_at!).getTime() - new Date(a.cierre_at!).getTime())
+                      const ultimaGeneral = sesionesGenerales[0] ?? null
+                      const sesionUsar = sesionPregunta ?? ultimaGeneral
+                      if (!sesionUsar) return null
+                      const total = sesionUsar.total_verificados ?? 0
+                      const porcentaje = Number(sesionUsar.porcentaje_verificado) ?? 0
+                      if (total === 0 && porcentaje === 0) return null
+                      const quorumAlcanzado = !!sesionUsar.quorum_alcanzado
+                      const horaCorte = sesionUsar.cierre_at
+                        ? new Date(sesionUsar.cierre_at).toLocaleTimeString('es-CO', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : null
+                      const esGeneral = !sesionPregunta && !!ultimaGeneral
+                      return (
+                        <div className="ml-5 mt-2 mb-0.5">
+                          <p className="text-xs font-semibold text-gray-700 mb-0.5">
+                            {esGeneral
+                              ? 'Registro de verificación de quórum (asamblea en general, aplicable a esta pregunta)'
+                              : 'Registro de verificación de quórum (asociada a esta pregunta)'}
+                          </p>
+                          <p className="text-xs text-gray-600 border-l-2 border-gray-300 pl-2">
+                            Al cerrar la verificación
+                            {horaCorte ? ` (${horaCorte})` : ''}, el <strong>{porcentaje.toFixed(2)}%</strong>{' '}
+                            del coeficiente de copropiedad ({total} unidades) había verificado asistencia.{' '}
+                            {quorumAlcanzado
+                              ? 'Quórum alcanzado según Ley 675 de 2001, Art. 45 (>50%).'
+                              : 'Quórum no alcanzado según Ley 675 de 2001, Art. 45 (se requiere >50%).'}
+                          </p>
+                        </div>
+                      )
+                    })()}
+
+                    {/* Auditoría de transacciones (solo en acta con auditoría; no en soporte general) */}
+                    {!actaModoSoporte && (
+                      <div className="ml-5 mt-2" data-solo-auditoria="true">
+                        <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">
+                          Auditoría de transacciones (cambios de voto, quién votó, cuándo)
+                        </p>
+                        <table
+                          className="w-full border-collapse"
+                          style={{ fontSize: '10px', tableLayout: 'fixed' }}
+                        >
+                          <thead>
+                            <tr className="bg-gray-100">
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '22%' }}
+                              >
+                                Votante
+                              </th>
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '9%' }}
+                              >
+                                Unidad
+                              </th>
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '14%' }}
+                              >
+                                Opción
+                              </th>
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '20%' }}
+                              >
+                                Acción
+                              </th>
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '18%' }}
+                              >
+                                Fecha/hora
+                              </th>
+                              <th
+                                className="border border-gray-300 px-1.5 py-1 text-left font-semibold text-gray-800"
+                                style={{ width: '17%' }}
+                              >
+                                IP
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {auditoria[pregunta.id] && auditoria[pregunta.id].length > 0 ? (
+                              auditoria[pregunta.id].map((row, i) => (
+                                <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                  <td
+                                    className="border border-gray-200 px-1.5 py-1"
+                                    style={{ wordBreak: 'break-all', overflowWrap: 'break-word' }}
+                                  >
+                                    {row.votante_email}
+                                    {row.votante_nombre ? ` (${row.votante_nombre})` : ''}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-1.5 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.es_poder ? 'Poder ' : ''}
+                                    {row.unidad_torre}-{row.unidad_numero}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-1.5 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.opcion_seleccionada}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-1.5 py-1"
+                                    style={{ wordBreak: 'break-word' }}
+                                  >
+                                    {row.accion}
+                                    {row.opcion_anterior ? ` (antes: ${row.opcion_anterior})` : ''}
+                                  </td>
+                                  <td className="border border-gray-200 px-1.5 py-1">
+                                    {row.fecha_accion
+                                      ? new Date(row.fecha_accion).toLocaleString('es-CO')
+                                      : '-'}
+                                  </td>
+                                  <td
+                                    className="border border-gray-200 px-1.5 py-1"
+                                    style={{ wordBreak: 'break-all' }}
+                                  >
+                                    {row.ip_address || '-'}
+                                  </td>
+                                </tr>
+                              ))
+                            ) : (
+                              <tr>
+                                <td
+                                  colSpan={6}
+                                  className="border border-gray-200 px-1.5 py-2 text-gray-500 text-center text-xs"
+                                >
+                                  No hay transacciones de auditoría para esta pregunta
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                        {auditoria[pregunta.id]?.some((r) => r.es_poder) && (
+                          <p className="text-xs text-gray-400 mt-1">* Voto ejercido mediante poder.</p>
                         )}
                       </div>
-                    )
-                  })()}
-                </div>
-              )
-            })}
-          </div>
+                    )}
+
+                    {/* Unidades que no votaron en esta pregunta: en versión pública solo totales; en acta completa tabla con detalle */}
+                    {(() => {
+                      const noParticiparonPregunta = unidadesNoParticipationPorPregunta[pregunta.id] ?? []
+                      if (noParticiparonPregunta.length === 0) return null
+                      const coefTotal = noParticiparonPregunta.reduce((s, u) => s + u.coeficiente, 0)
+                      return (
+                        <div className="ml-5 mt-2 break-inside-avoid">
+                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">
+                            Unidades que no votaron en esta pregunta:{' '}
+                            <strong>{noParticiparonPregunta.length}</strong> unidad(es) · Coeficiente no
+                            participante: <strong>{Math.min(100, coefTotal).toFixed(2)}%</strong>
+                            {quorum && (
+                              <>
+                                {' '}
+                                ({noParticiparonPregunta.length} de {quorum.total_unidades} unidades)
+                              </>
+                            )}
+                          </p>
+                          {!actaModoSoporte && (
+                            <table
+                              className="w-full border-collapse text-xs mt-1.5"
+                              style={{ tableLayout: 'fixed' }}
+                              data-solo-auditoria="true"
+                            >
+                              <thead>
+                                <tr className="bg-gray-100">
+                                  <th
+                                    className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                    style={{ width: '9%' }}
+                                  >
+                                    Torre
+                                  </th>
+                                  <th
+                                    className="border border-gray-200 px-2 py-1.5 text-left font-semibold"
+                                    style={{ width: '9%' }}
+                                  >
+                                    N.°
+                                  </th>
+                                  <th
+                                    className="border border-gray-200 px-2 py-1.5 text-left font-semibold"
+                                    style={{ width: '30%' }}
+                                  >
+                                    Propietario / Residente
+                                  </th>
+                                  <th
+                                    className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                    style={{ width: '29%' }}
+                                  >
+                                    Email
+                                  </th>
+                                  <th
+                                    className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                    style={{ width: '14%' }}
+                                  >
+                                    Teléfono
+                                  </th>
+                                  <th
+                                    className="border border-gray-300 px-2 py-1.5 text-right font-semibold text-gray-800"
+                                    style={{ width: '9%' }}
+                                  >
+                                    Coef.
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {noParticiparonPregunta.map((u) => (
+                                  <tr key={u.id} className="bg-white">
+                                    <td className="border border-gray-200 px-2 py-1">{u.torre || '—'}</td>
+                                    <td className="border border-gray-200 px-2 py-1">{u.numero || '—'}</td>
+                                    <td
+                                      className="border border-gray-200 px-2 py-1"
+                                      style={{ wordBreak: 'break-word' }}
+                                    >
+                                      {u.nombre_propietario || '—'}
+                                    </td>
+                                    <td
+                                      className="border border-gray-200 px-2 py-1"
+                                      style={{ wordBreak: 'break-all' }}
+                                    >
+                                      {(u.email_propietario ?? '').trim() || 'No registrado'}
+                                    </td>
+                                    <td className="border border-gray-200 px-2 py-1">
+                                      {(u.telefono_propietario ?? '').trim() || '—'}
+                                    </td>
+                                    <td className="border border-gray-200 px-2 py-1 text-right">
+                                      {u.coeficiente.toFixed(2)}%
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          )}
+                        </div>
+                      )
+                    })()}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </section>
 
         {/* ── RESUMEN: UNIDADES QUE NO VALIDARON ASISTENCIA (solo por pregunta; las generales ya figuran en Quórum). Versión pública: solo cantidades y coeficiente. */}
-        {resumenNoValidacionPorSesion.some((r) => r.unidades.length > 0 && r.titulo !== 'Verificación general') && (
+        {resumenNoValidacionPorSesion.some(
+          (r) => r.unidades.length > 0 && r.titulo !== 'Verificación general'
+        ) && (
           <section className="acta-section mt-4 pt-3 border-t-2 border-gray-200 break-inside-avoid">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-1">Resumen de no participación en la verificación de asistencia</h2>
+            <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-1">
+              Resumen de no participación en la verificación de asistencia
+            </h2>
             <p className="text-xs text-gray-500 mb-2">
-              Unidades que no validaron su asistencia en cada sesión asociada a una pregunta. La verificación general ya figura en la sección Quórum y participación.
+              Unidades que no validaron su asistencia en cada sesión asociada a una pregunta. La verificación
+              general ya figura en la sección Quórum y participación.
             </p>
             <div className="space-y-2">
-              {resumenNoValidacionPorSesion.filter((r) => r.unidades.length > 0 && r.titulo !== 'Verificación general').map((bloque, idx) => {
-                const cierreStr = bloque.cierreAt
-                  ? new Date(bloque.cierreAt).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
-                  : ''
-                const coefNoValidaron = bloque.unidades.reduce((s, u) => s + u.coeficiente, 0)
-                return (
-                  <div key={idx} className="break-inside-avoid">
-                    <p className="text-xs font-semibold text-gray-800">
-                      {bloque.titulo}{cierreStr ? ` — cierre ${cierreStr}` : ''}: <strong>{bloque.unidades.length}</strong> unidad(es) no validaron · Coeficiente total: <strong>{Math.min(100, coefNoValidaron).toFixed(2)}%</strong>
-                    </p>
-                    {!actaModoSoporte && (
-                    <table className="w-full border-collapse text-xs mt-1.5" style={{ tableLayout: 'fixed' }} data-solo-auditoria="true">
-                      <thead>
-                        <tr className="bg-gray-100">
-                          <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '9%' }}>Torre</th>
-                          <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '9%' }}>N.°</th>
-                          <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '28%' }}>Propietario / Residente</th>
-                          <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '28%' }}>Email</th>
-                          <th className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800" style={{ width: '17%' }}>Teléfono</th>
-                          <th className="border border-gray-300 px-2 py-1.5 text-right font-semibold text-gray-800" style={{ width: '9%' }}>Coef.</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {bloque.unidades.map((u) => (
-                          <tr key={u.id} className="bg-white">
-                            <td className="border border-gray-200 px-2 py-1">{u.torre || '—'}</td>
-                            <td className="border border-gray-200 px-2 py-1">{u.numero || '—'}</td>
-                            <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-word' }}>{u.nombre_propietario || '—'}</td>
-                            <td className="border border-gray-200 px-2 py-1" style={{ wordBreak: 'break-all' }}>{(u.email_propietario ?? '').trim() || 'No registrado'}</td>
-                            <td className="border border-gray-200 px-2 py-1">{(u.telefono_propietario ?? '').trim() || '—'}</td>
-                            <td className="border border-gray-200 px-2 py-1 text-right">{u.coeficiente.toFixed(2)}%</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    )}
-                  </div>
-                )
-              })}
+              {resumenNoValidacionPorSesion
+                .filter((r) => r.unidades.length > 0 && r.titulo !== 'Verificación general')
+                .map((bloque, idx) => {
+                  const cierreStr = bloque.cierreAt
+                    ? new Date(bloque.cierreAt).toLocaleString('es-CO', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      })
+                    : ''
+                  const coefNoValidaron = bloque.unidades.reduce((s, u) => s + u.coeficiente, 0)
+                  return (
+                    <div key={idx} className="break-inside-avoid">
+                      <p className="text-xs font-semibold text-gray-800">
+                        {bloque.titulo}
+                        {cierreStr ? ` — cierre ${cierreStr}` : ''}: <strong>{bloque.unidades.length}</strong>{' '}
+                        unidad(es) no validaron · Coeficiente total:{' '}
+                        <strong>{Math.min(100, coefNoValidaron).toFixed(2)}%</strong>
+                      </p>
+                      {!actaModoSoporte && (
+                        <table
+                          className="w-full border-collapse text-xs mt-1.5"
+                          style={{ tableLayout: 'fixed' }}
+                          data-solo-auditoria="true"
+                        >
+                          <thead>
+                            <tr className="bg-gray-100">
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                style={{ width: '9%' }}
+                              >
+                                Torre
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                style={{ width: '9%' }}
+                              >
+                                N.°
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                style={{ width: '28%' }}
+                              >
+                                Propietario / Residente
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                style={{ width: '28%' }}
+                              >
+                                Email
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-left font-semibold text-gray-800"
+                                style={{ width: '17%' }}
+                              >
+                                Teléfono
+                              </th>
+                              <th
+                                className="border border-gray-300 px-2 py-1.5 text-right font-semibold text-gray-800"
+                                style={{ width: '9%' }}
+                              >
+                                Coef.
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {bloque.unidades.map((u) => (
+                              <tr key={u.id} className="bg-white">
+                                <td className="border border-gray-200 px-2 py-1">{u.torre || '—'}</td>
+                                <td className="border border-gray-200 px-2 py-1">{u.numero || '—'}</td>
+                                <td
+                                  className="border border-gray-200 px-2 py-1"
+                                  style={{ wordBreak: 'break-word' }}
+                                >
+                                  {u.nombre_propietario || '—'}
+                                </td>
+                                <td
+                                  className="border border-gray-200 px-2 py-1"
+                                  style={{ wordBreak: 'break-all' }}
+                                >
+                                  {(u.email_propietario ?? '').trim() || 'No registrado'}
+                                </td>
+                                <td className="border border-gray-200 px-2 py-1">
+                                  {(u.telefono_propietario ?? '').trim() || '—'}
+                                </td>
+                                <td className="border border-gray-200 px-2 py-1 text-right">
+                                  {u.coeficiente.toFixed(2)}%
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  )
+                })}
             </div>
           </section>
         )}
 
         {/* ── FIRMAS ── */}
         <section className="acta-section mt-5 pt-4 border-t-2 border-gray-900 break-inside-avoid">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-4">Firmas y aprobación del acta</h2>
+          <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-4">
+            Firmas y aprobación del acta
+          </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Administrador(a)</p>
@@ -1768,14 +2360,20 @@ export default function ActaPage() {
               <p className="text-xs font-semibold text-gray-700 mb-1">Presidente de la Asamblea</p>
               <div className="h-14 border-b-2 border-gray-500 mt-6" />
               <div className="h-7 border-b border-gray-400 mt-4" />
-              <p className="text-xs text-gray-600 mt-1">{[actaDatos.presidente_nombre, actaDatos.presidente_documento].filter(Boolean).join(' · ') || 'Nombre y CC'}</p>
+              <p className="text-xs text-gray-600 mt-1">
+                {[actaDatos.presidente_nombre, actaDatos.presidente_documento].filter(Boolean).join(' · ') ||
+                  'Nombre y CC'}
+              </p>
               <p className="text-xs text-gray-600 mt-2">Fecha</p>
             </div>
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Secretario(a) de la Asamblea</p>
               <div className="h-14 border-b-2 border-gray-500 mt-6" />
               <div className="h-7 border-b border-gray-400 mt-4" />
-              <p className="text-xs text-gray-600 mt-1">{[actaDatos.secretario_nombre, actaDatos.secretario_documento].filter(Boolean).join(' · ') || 'Nombre y CC'}</p>
+              <p className="text-xs text-gray-600 mt-1">
+                {[actaDatos.secretario_nombre, actaDatos.secretario_documento].filter(Boolean).join(' · ') ||
+                  'Nombre y CC'}
+              </p>
               <p className="text-xs text-gray-600 mt-2">Fecha</p>
             </div>
           </div>
@@ -1784,8 +2382,13 @@ export default function ActaPage() {
         {/* ── PIE DE PÁGINA ── */}
         <footer className="mt-5 pt-3 border-t border-gray-300 flex items-center justify-between text-xs text-gray-600 break-inside-avoid">
           <p>
-            Este documento refleja las votaciones electrónicas registradas en la plataforma Votaciones de Asambleas Online.
-            {asamblea?.id && <span className="block mt-1 text-gray-600 break-all font-mono text-[11px]">Ref. {asamblea.id}</span>}
+            Este documento refleja las votaciones electrónicas registradas en la plataforma Votaciones de
+            Asambleas Online.
+            {asamblea?.id && (
+              <span className="block mt-1 text-gray-600 break-all font-mono text-[11px]">
+                Ref. {asamblea.id}
+              </span>
+            )}
           </p>
           <p className="text-right whitespace-nowrap ml-4">{new Date().toLocaleString('es-CO')}</p>
         </footer>
@@ -1801,7 +2404,8 @@ export default function ActaPage() {
             </DialogTitle>
           </DialogHeader>
           <p className="text-sm text-gray-700 dark:text-gray-200 mb-4">
-            Elige el tipo de acta y pulsa descargar. Por defecto está seleccionada la versión pública (recomendada para compartir).
+            Elige el tipo de acta y pulsa descargar. Por defecto está seleccionada la versión pública
+            (recomendada para compartir).
           </p>
           {poderesConDocumento.length > 0 && (
             <label className="flex items-center gap-2 mb-4 p-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 cursor-pointer">
@@ -1812,7 +2416,8 @@ export default function ActaPage() {
                 className="rounded-sm border-gray-300 text-indigo-600 focus:ring-indigo-500"
               />
               <span className="text-sm text-gray-700 dark:text-gray-200">
-                Incluir documentos de poder como anexos ({poderesConDocumento.length} documento{poderesConDocumento.length !== 1 ? 's' : ''})
+                Incluir documentos de poder como anexos ({poderesConDocumento.length} documento
+                {poderesConDocumento.length !== 1 ? 's' : ''})
               </span>
             </label>
           )}
@@ -1832,9 +2437,13 @@ export default function ActaPage() {
                 onChange={() => setTipoDescargaActaModal('publica')}
               />
               <span>
-                <span className="font-semibold block text-gray-900 dark:text-white">Acta versión pública</span>
+                <span className="font-semibold block text-gray-900 dark:text-white">
+                  Acta versión pública
+                </span>
                 <span className="text-xs text-gray-600 dark:text-gray-300 font-normal mt-0.5 block">
-                  Quórums generales, preguntas con resultados (porcentaje y total en coeficiente), aprobado/no aprobado, cantidades de unidades que no votaron o no validaron y coeficiente total. Para compartir con participantes.
+                  Quórums generales, preguntas con resultados (porcentaje y total en coeficiente), aprobado/no
+                  aprobado, cantidades de unidades que no votaron o no validaron y coeficiente total. Para
+                  compartir con participantes.
                 </span>
               </span>
             </label>
@@ -1853,9 +2462,12 @@ export default function ActaPage() {
                 onChange={() => setTipoDescargaActaModal('auditoria')}
               />
               <span>
-                <span className="font-semibold block text-gray-900 dark:text-white">Acta con auditoría completa</span>
+                <span className="font-semibold block text-gray-900 dark:text-white">
+                  Acta con auditoría completa
+                </span>
                 <span className="text-xs text-gray-600 dark:text-gray-300 font-normal mt-0.5 block">
-                  Incluye quién votó qué, transacciones, IP y datos para revisión del administrador. Solo uso interno/auditoría.
+                  Incluye quién votó qué, transacciones, IP y datos para revisión del administrador. Solo uso
+                  interno/auditoría.
                 </span>
               </span>
             </label>
@@ -1875,7 +2487,11 @@ export default function ActaPage() {
               }
             }}
           >
-            {descargandoPdf ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+            {descargandoPdf ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4 mr-2" />
+            )}
             Descargar PDF
           </Button>
           <Button
@@ -1892,7 +2508,10 @@ export default function ActaPage() {
 
       {/* Modal: Certificado y cómo verificar (no forma parte del acta descargada) */}
       <Dialog open={showVerificacionModal} onOpenChange={setShowVerificacionModal}>
-        <DialogContent showCloseButton={false} className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl relative">
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl relative"
+        >
           <button
             type="button"
             onClick={() => setShowVerificacionModal(false)}
@@ -1908,10 +2527,15 @@ export default function ActaPage() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-6 pt-2">
-            {(asamblea?.acta_ots_proof_base64 || actaOtsBase64) ? (
+            {asamblea?.acta_ots_proof_base64 || actaOtsBase64 ? (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                <p className="text-sm font-semibold text-emerald-800 mb-2">Esta asamblea tiene certificado .ots</p>
-                <p className="text-sm text-gray-700 mb-3">El certificado corresponde al PDF del acta con auditoría. Descarga el .ots y verifica en opentimestamps.org usando ese mismo PDF.</p>
+                <p className="text-sm font-semibold text-emerald-800 mb-2">
+                  Esta asamblea tiene certificado .ots
+                </p>
+                <p className="text-sm text-gray-700 mb-3">
+                  El certificado corresponde al PDF del acta con auditoría. Descarga el .ots y verifica en
+                  opentimestamps.org usando ese mismo PDF.
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={`data:application/octet-stream;base64,${asamblea?.acta_ots_proof_base64 || actaOtsBase64}`}
@@ -1933,9 +2557,13 @@ export default function ActaPage() {
               </div>
             ) : (
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-                <p className="text-sm font-semibold text-amber-900 mb-1">Esta asamblea no tiene certificado .ots</p>
+                <p className="text-sm font-semibold text-amber-900 mb-1">
+                  Esta asamblea no tiene certificado .ots
+                </p>
                 <p className="text-xs text-amber-800 mb-3">
-                  El certificado se genera al cerrar la asamblea con &quot;Finalizar Asamblea&quot; si la certificación está activada en tu plataforma. Si ya finalizaste y no aparece, activa la certificación en Ajustes y usa el botón de abajo para reintentar.
+                  El certificado se genera al cerrar la asamblea con &quot;Finalizar Asamblea&quot; si la
+                  certificación está activada en tu plataforma. Si ya finalizaste y no aparece, activa la
+                  certificación en Ajustes y usa el botón de abajo para reintentar.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button

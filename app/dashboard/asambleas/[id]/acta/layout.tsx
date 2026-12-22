@@ -12,10 +12,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function ActaSegmentLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function ActaSegmentLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }

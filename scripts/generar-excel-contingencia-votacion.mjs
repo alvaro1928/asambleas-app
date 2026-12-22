@@ -69,7 +69,10 @@ function main() {
   merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } })
 
   wsData[encCell(3, COL.A)] = { v: 'Suma coeficiente censo', t: 's' }
-  wsData[encCell(3, COL.B)] = { f: `SUM(${encCol(COL.C)}${FIRST_DATA_ROW}:${encCol(COL.C)}${LAST_DATA_ROW})`, t: 'n' }
+  wsData[encCell(3, COL.B)] = {
+    f: `SUM(${encCol(COL.C)}${FIRST_DATA_ROW}:${encCol(COL.C)}${LAST_DATA_ROW})`,
+    t: 'n',
+  }
 
   wsData[encCell(4, COL.A)] = { v: 'Coeficiente presente (asistentes)', t: 's' }
   wsData[encCell(4, COL.B)] = {
@@ -81,18 +84,30 @@ function main() {
   wsData[encCell(5, COL.B)] = { f: `IF(B3>0,B4/B3,0)`, t: 'n' }
 
   wsData[encCell(6, COL.A)] = { v: 'Coeficiente a favor (P1)', t: 's' }
-  wsData[encCell(6, COL.B)] = { f: `SUM(${encCol(COL.F)}${FIRST_DATA_ROW}:${encCol(COL.F)}${LAST_DATA_ROW})`, t: 'n' }
+  wsData[encCell(6, COL.B)] = {
+    f: `SUM(${encCol(COL.F)}${FIRST_DATA_ROW}:${encCol(COL.F)}${LAST_DATA_ROW})`,
+    t: 'n',
+  }
 
   wsData[encCell(7, COL.A)] = { v: 'Coeficiente en contra (P1)', t: 's' }
-  wsData[encCell(7, COL.B)] = { f: `SUM(${encCol(COL.G)}${FIRST_DATA_ROW}:${encCol(COL.G)}${LAST_DATA_ROW})`, t: 'n' }
+  wsData[encCell(7, COL.B)] = {
+    f: `SUM(${encCol(COL.G)}${FIRST_DATA_ROW}:${encCol(COL.G)}${LAST_DATA_ROW})`,
+    t: 'n',
+  }
 
   wsData[encCell(8, COL.A)] = { v: 'Coeficiente abstención (P1)', t: 's' }
-  wsData[encCell(8, COL.B)] = { f: `SUM(${encCol(COL.H)}${FIRST_DATA_ROW}:${encCol(COL.H)}${LAST_DATA_ROW})`, t: 'n' }
+  wsData[encCell(8, COL.B)] = {
+    f: `SUM(${encCol(COL.H)}${FIRST_DATA_ROW}:${encCol(COL.H)}${LAST_DATA_ROW})`,
+    t: 'n',
+  }
 
   wsData[encCell(9, COL.A)] = { v: 'Coef. votantes P1 (Sí+No+Abst.)', t: 's' }
   wsData[encCell(9, COL.B)] = { f: `B6+B7+B8`, t: 'n' }
 
-  wsData[encCell(10, COL.A)] = { v: 'Nota: ajuste el umbral de quórum según manual de convivencia / ley.', t: 's' }
+  wsData[encCell(10, COL.A)] = {
+    v: 'Nota: ajuste el umbral de quórum según manual de convivencia / ley.',
+    t: 's',
+  }
 
   // Encabezados tabla (fila 14)
   const hRow = 14

@@ -1,7 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
-import { getDefaultLegalDocs, LEGAL_DOC_ORDER, LEGAL_DOCS_DEFAULT, type LegalDocKey, type LegalDocument } from '@/lib/legal-docs'
+import {
+  getDefaultLegalDocs,
+  LEGAL_DOC_ORDER,
+  LEGAL_DOCS_DEFAULT,
+  type LegalDocKey,
+  type LegalDocument,
+} from '@/lib/legal-docs'
 import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 interface LegalRow {
@@ -35,12 +41,16 @@ export async function GET() {
     const supabase = await buildAuthClient()
     const session = await getVerifiedSession(supabase)
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-    if (!(await canAccessSuperAdminEmail(supabase, session.user.email))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    if (!(await canAccessSuperAdminEmail(supabase, session.user.email)))
+      return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (!serviceRoleKey) return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
+    if (!serviceRoleKey)
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
 
-    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, { auth: { persistSession: false } })
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
     const { data, error } = await admin
       .from('configuracion_legal')
       .select('doc_key, titulo, contenido, ultima_actualizacion')
@@ -61,10 +71,12 @@ export async function PATCH(request: NextRequest) {
     const supabase = await buildAuthClient()
     const session = await getVerifiedSession(supabase)
     if (!session?.user?.email) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
-    if (!(await canAccessSuperAdminEmail(supabase, session.user.email))) return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
+    if (!(await canAccessSuperAdminEmail(supabase, session.user.email)))
+      return NextResponse.json({ error: 'Acceso denegado' }, { status: 403 })
 
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (!serviceRoleKey) return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
+    if (!serviceRoleKey)
+      return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
 
     const body = await request.json().catch(() => ({}))
     const documentos = (body.documentos || []) as Array<Partial<LegalDocument> & { key?: LegalDocKey }>
@@ -73,12 +85,17 @@ export async function PATCH(request: NextRequest) {
     }
 
     const payload = documentos
-      .filter((d): d is { key: LegalDocKey; titulo?: string; contenido?: string; ultima_actualizacion?: string } => !!d?.key && LEGAL_DOC_ORDER.includes(d.key))
+      .filter(
+        (d): d is { key: LegalDocKey; titulo?: string; contenido?: string; ultima_actualizacion?: string } =>
+          !!d?.key && LEGAL_DOC_ORDER.includes(d.key)
+      )
       .map((d) => ({
         doc_key: d.key,
         titulo: (d.titulo ?? LEGAL_DOCS_DEFAULT[d.key].titulo).trim(),
         contenido: (d.contenido ?? LEGAL_DOCS_DEFAULT[d.key].contenido).trim(),
-        ultima_actualizacion: (d.ultima_actualizacion ?? LEGAL_DOCS_DEFAULT[d.key].ultima_actualizacion).trim(),
+        ultima_actualizacion: (
+          d.ultima_actualizacion ?? LEGAL_DOCS_DEFAULT[d.key].ultima_actualizacion
+        ).trim(),
         updated_at: new Date().toISOString(),
       }))
 
@@ -86,10 +103,10 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'No hay documentos válidos para guardar' }, { status: 400 })
     }
 
-    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, { auth: { persistSession: false } })
-    const { error } = await admin
-      .from('configuracion_legal')
-      .upsert(payload, { onConflict: 'doc_key' })
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
+    const { error } = await admin.from('configuracion_legal').upsert(payload, { onConflict: 'doc_key' })
 
     if (error) {
       console.error('PATCH /api/super-admin/configuracion-legal:', error)
@@ -106,4 +123,3 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Error al guardar configuración legal' }, { status: 500 })
   }
 }
-

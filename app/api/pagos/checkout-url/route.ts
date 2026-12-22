@@ -28,11 +28,12 @@ export async function POST(request: NextRequest) {
 
     const userId = typeof user_id === 'string' ? user_id.trim() : null
     const conjId = typeof conjunto_id === 'string' ? conjunto_id.trim() || undefined : undefined
-    const raw = typeof cantidad_tokens === 'number'
-      ? Math.floor(cantidad_tokens)
-      : typeof cantidad_tokens === 'string'
-        ? parseInt(cantidad_tokens, 10) || 0
-        : 0
+    const raw =
+      typeof cantidad_tokens === 'number'
+        ? Math.floor(cantidad_tokens)
+        : typeof cantidad_tokens === 'string'
+          ? parseInt(cantidad_tokens, 10) || 0
+          : 0
     const cantidad = Math.max(MIN_TOKENS, raw)
 
     if (!userId) {
@@ -68,9 +69,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Error al obtener precio' }, { status: 500 })
     }
 
-    const precioCop = configRow?.precio_por_token_cop != null
-      ? Number(configRow.precio_por_token_cop)
-      : 1500
+    const precioCop = configRow?.precio_por_token_cop != null ? Number(configRow.precio_por_token_cop) : 1500
     const montoTotalCop = Math.max(0, cantidad * precioCop)
     const amountInCents = Math.round(montoTotalCop * 100)
 
@@ -118,9 +117,12 @@ export async function POST(request: NextRequest) {
       const linkId = json?.data?.id
       if (!res.ok || !linkId) {
         console.error('Wompi payment_links:', res.status, json)
-        return NextResponse.json({
-          error: json?.error?.message || 'Error al crear el link de pago en Wompi',
-        }, { status: 502 })
+        return NextResponse.json(
+          {
+            error: json?.error?.message || 'Error al crear el link de pago en Wompi',
+          },
+          { status: 502 }
+        )
       }
       const checkoutUrl = `https://checkout.wompi.co/l/${linkId}`
       return NextResponse.json({ url: checkoutUrl, monto_total_cop: montoTotalCop })
@@ -128,7 +130,13 @@ export async function POST(request: NextRequest) {
 
     const pasarelaBaseUrl = process.env.NEXT_PUBLIC_PASARELA_PAGOS_URL
     if (!pasarelaBaseUrl || !pasarelaBaseUrl.startsWith('http')) {
-      return NextResponse.json({ error: 'Pasarela de pagos no configurada. Configura WOMPI_PRIVATE_KEY o NEXT_PUBLIC_PASARELA_PAGOS_URL.' }, { status: 503 })
+      return NextResponse.json(
+        {
+          error:
+            'Pasarela de pagos no configurada. Configura WOMPI_PRIVATE_KEY o NEXT_PUBLIC_PASARELA_PAGOS_URL.',
+        },
+        { status: 503 }
+      )
     }
 
     const separator = pasarelaBaseUrl.includes('?') ? '&' : '?'

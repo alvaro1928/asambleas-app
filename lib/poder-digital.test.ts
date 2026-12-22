@@ -19,7 +19,11 @@ describe('poder digital', () => {
     expect(texto).not.toContain('Instrucciones')
   })
   it('incluye varias unidades e instrucciones', () => {
-    const texto = redactarPoder({ ...base, unidades: ['1-101', '1-102'], instrucciones: 'Votar en contra del punto 4' })
+    const texto = redactarPoder({
+      ...base,
+      unidades: ['1-101', '1-102'],
+      instrucciones: 'Votar en contra del punto 4',
+    })
     expect(texto).toContain('las unidades 1-101, 1-102')
     expect(texto).toContain('Instrucciones: Votar en contra del punto 4')
   })

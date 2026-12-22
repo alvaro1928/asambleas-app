@@ -4,7 +4,7 @@ import { createSessionWriteClient } from '@/lib/server-auth'
 // Cabeceras para que el navegador no cachee y persista las cookies de sesión
 const noCacheHeaders = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-  'Pragma': 'no-cache',
+  Pragma: 'no-cache',
 }
 
 function jsonSuccess(data: object) {
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     // Si tenemos un code, intercambiarlo primero
     if (code && !access_token) {
       console.log('🔍 [API SET-SESSION] Intercambiando code por sesión...')
-      
+
       const supabase = await createSessionWriteClient()
 
       const { data, error } = await supabase.auth.exchangeCodeForSession(code)

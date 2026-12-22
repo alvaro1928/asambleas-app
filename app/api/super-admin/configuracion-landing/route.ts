@@ -22,11 +22,9 @@ export async function GET() {
       return NextResponse.json({ error: 'SUPABASE_SERVICE_ROLE_KEY no configurada' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const selectBase =
       'id, key, titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, texto_hero_precio, texto_ahorro, cta_whatsapp_text, acta_blockchain_ots_enabled'
@@ -60,7 +58,11 @@ export async function GET() {
       error &&
       (error.code === '42703' || String(error.message).includes('ventana_gracia_activacion_dias'))
     ) {
-      const retry = await admin.from('configuracion_global').select(selectBase).eq('key', 'landing').maybeSingle()
+      const retry = await admin
+        .from('configuracion_global')
+        .select(selectBase)
+        .eq('key', 'landing')
+        .maybeSingle()
       data = retry.data as LandingConfigRow | null
       error = retry.error
     }
@@ -73,7 +75,8 @@ export async function GET() {
     const row = data
 
     const diasGracia =
-      row?.ventana_gracia_activacion_dias != null && Number.isFinite(Number(row.ventana_gracia_activacion_dias))
+      row?.ventana_gracia_activacion_dias != null &&
+      Number.isFinite(Number(row.ventana_gracia_activacion_dias))
         ? Math.min(90, Math.max(1, Math.floor(Number(row.ventana_gracia_activacion_dias))))
         : 5
 
@@ -144,27 +147,40 @@ export async function PATCH(request: NextRequest) {
       ventana_gracia_activacion_dias?: number
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const updates: Record<string, string | number | boolean | null> = {}
     if (titulo !== undefined) updates.titulo = typeof titulo === 'string' ? titulo : null
     if (subtitulo !== undefined) updates.subtitulo = typeof subtitulo === 'string' ? subtitulo : null
-    if (whatsapp_number !== undefined) updates.whatsapp_number = typeof whatsapp_number === 'string' ? whatsapp_number : null
-    if (color_principal_hex !== undefined) updates.color_principal_hex = typeof color_principal_hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color_principal_hex) ? color_principal_hex : null
-    if (precio_por_token_cop !== undefined) updates.precio_por_token_cop = typeof precio_por_token_cop === 'number' && precio_por_token_cop >= 0 ? precio_por_token_cop : null
-    if (bono_bienvenida_tokens !== undefined) updates.bono_bienvenida_tokens = typeof bono_bienvenida_tokens === 'number' && bono_bienvenida_tokens >= 0 ? bono_bienvenida_tokens : null
-    if (texto_hero_precio !== undefined) updates.texto_hero_precio = typeof texto_hero_precio === 'string' ? texto_hero_precio : null
-    if (texto_ahorro !== undefined) updates.texto_ahorro = typeof texto_ahorro === 'string' ? texto_ahorro : null
-    if (cta_whatsapp_text !== undefined) updates.cta_whatsapp_text = typeof cta_whatsapp_text === 'string' ? (cta_whatsapp_text.trim() || 'Contactanos') : null
-    if (acta_blockchain_ots_enabled !== undefined) updates.acta_blockchain_ots_enabled = acta_blockchain_ots_enabled === true
+    if (whatsapp_number !== undefined)
+      updates.whatsapp_number = typeof whatsapp_number === 'string' ? whatsapp_number : null
+    if (color_principal_hex !== undefined)
+      updates.color_principal_hex =
+        typeof color_principal_hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color_principal_hex)
+          ? color_principal_hex
+          : null
+    if (precio_por_token_cop !== undefined)
+      updates.precio_por_token_cop =
+        typeof precio_por_token_cop === 'number' && precio_por_token_cop >= 0 ? precio_por_token_cop : null
+    if (bono_bienvenida_tokens !== undefined)
+      updates.bono_bienvenida_tokens =
+        typeof bono_bienvenida_tokens === 'number' && bono_bienvenida_tokens >= 0
+          ? bono_bienvenida_tokens
+          : null
+    if (texto_hero_precio !== undefined)
+      updates.texto_hero_precio = typeof texto_hero_precio === 'string' ? texto_hero_precio : null
+    if (texto_ahorro !== undefined)
+      updates.texto_ahorro = typeof texto_ahorro === 'string' ? texto_ahorro : null
+    if (cta_whatsapp_text !== undefined)
+      updates.cta_whatsapp_text =
+        typeof cta_whatsapp_text === 'string' ? cta_whatsapp_text.trim() || 'Contactanos' : null
+    if (acta_blockchain_ots_enabled !== undefined)
+      updates.acta_blockchain_ots_enabled = acta_blockchain_ots_enabled === true
     if (ventana_gracia_activacion_dias !== undefined) {
       const n = Number(ventana_gracia_activacion_dias)
-      updates.ventana_gracia_activacion_dias =
-        Number.isFinite(n) && n >= 1 && n <= 90 ? Math.floor(n) : 5
+      updates.ventana_gracia_activacion_dias = Number.isFinite(n) && n >= 1 && n <= 90 ? Math.floor(n) : 5
     }
 
     if (Object.keys(updates).length === 0) {

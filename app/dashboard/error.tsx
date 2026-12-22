@@ -20,15 +20,11 @@ export default function DashboardError({
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Algo salió mal
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Algo salió mal</h1>
           <p className="text-gray-500 dark:text-gray-400">
             Ocurrió un error inesperado. Puedes intentar nuevamente o volver al inicio.
           </p>
-          {error.digest && (
-            <p className="text-xs text-gray-400 font-mono">Código: {error.digest}</p>
-          )}
+          {error.digest && <p className="text-xs text-gray-400 font-mono">Código: {error.digest}</p>}
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button

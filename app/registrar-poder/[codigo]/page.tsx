@@ -27,7 +27,11 @@ function resolverIdentificadorExterno(
         'Revisa el celular (mínimo 7 dígitos) o la cédula (mínimo 4 caracteres). Debes indicar al menos uno de los dos.',
     }
   }
-  return { ok: false, message: 'Indica tu número de celular y/o tu cédula. Necesitamos al menos uno para validarte cuando el poder esté activo.' }
+  return {
+    ok: false,
+    message:
+      'Indica tu número de celular y/o tu cédula. Necesitamos al menos uno para validarte cuando el poder esté activo.',
+  }
 }
 
 type Step = 'validando' | 'error' | 'email' | 'consentimiento' | 'form'
@@ -163,7 +167,10 @@ export default function RegistrarPoderPublicoPage() {
     if (!res.ok) {
       throw new Error((data as { error?: string }).error || 'No se pudo validar el identificador')
     }
-    if (!(data as { puede_votar?: boolean }).puede_votar || !Array.isArray((data as { unidades?: unknown }).unidades)) {
+    if (
+      !(data as { puede_votar?: boolean }).puede_votar ||
+      !Array.isArray((data as { unidades?: unknown }).unidades)
+    ) {
       return []
     }
     const list = (data as { unidades: UnidadInfoRegistroPoder[] }).unidades
@@ -301,7 +308,9 @@ export default function RegistrarPoderPublicoPage() {
       <div className="min-h-screen bg-linear-to-br from-slate-50 to-indigo-50/70 dark:from-gray-900 dark:to-slate-900 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-200 dark:border-gray-700">
           <AlertTriangle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-          <h1 className="text-xl font-bold text-center text-gray-900 dark:text-white mb-2">No se pudo continuar</h1>
+          <h1 className="text-xl font-bold text-center text-gray-900 dark:text-white mb-2">
+            No se pudo continuar
+          </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 text-center">{error}</p>
         </div>
       </div>
@@ -316,9 +325,12 @@ export default function RegistrarPoderPublicoPage() {
             <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <FileText className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Registro de poderes</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              Registro de poderes
+            </h1>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Código: <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">{codigo}</span>
+              Código:{' '}
+              <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">{codigo}</span>
             </p>
           </div>
 
@@ -343,7 +355,9 @@ export default function RegistrarPoderPublicoPage() {
               >
                 <span>
                   <span className="block font-semibold">Dar mi poder</span>
-                  <span className="block text-sm text-indigo-100">No puedo ir y quiero que otra persona vote por mí</span>
+                  <span className="block text-sm text-indigo-100">
+                    No puedo ir y quiero que otra persona vote por mí
+                  </span>
                 </span>
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </button>
@@ -354,7 +368,9 @@ export default function RegistrarPoderPublicoPage() {
               >
                 <span>
                   <span className="block font-semibold">Registrar un poder que me dieron</span>
-                  <span className="block text-sm text-gray-600 dark:text-gray-300">Tengo el documento y voy a votar por alguien</span>
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">
+                    Tengo el documento y voy a votar por alguien
+                  </span>
                 </span>
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </button>
@@ -363,28 +379,28 @@ export default function RegistrarPoderPublicoPage() {
 
           <div className={intencion ? 'space-y-4' : 'hidden'}>
             {intencion === 'recibi' && (
-            <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 rounded-sm border-indigo-400 text-indigo-600"
-                checked={modoRegistroExterno}
-                onChange={(e) => {
-                  const on = e.target.checked
-                  setModoRegistroExterno(on)
-                  setError('')
-                  if (on) {
-                    setEmail('')
-                  } else {
-                    setCedulaExterna('')
-                    setCelularExterna('')
-                  }
-                }}
-              />
-              <span className="text-xs text-slate-800 dark:text-slate-100 leading-snug">
-                <strong>No estoy registrado en la copropiedad</strong> — soy apoderado externo y quiero declarar un poder
-                recibido (el administrador deberá aprobarlo).
-              </span>
-            </label>
+              <label className="flex items-start gap-2 cursor-pointer rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/20 p-3">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 rounded-sm border-indigo-400 text-indigo-600"
+                  checked={modoRegistroExterno}
+                  onChange={(e) => {
+                    const on = e.target.checked
+                    setModoRegistroExterno(on)
+                    setError('')
+                    if (on) {
+                      setEmail('')
+                    } else {
+                      setCedulaExterna('')
+                      setCelularExterna('')
+                    }
+                  }}
+                />
+                <span className="text-xs text-slate-800 dark:text-slate-100 leading-snug">
+                  <strong>No estoy registrado en la copropiedad</strong> — soy apoderado externo y quiero
+                  declarar un poder recibido (el administrador deberá aprobarlo).
+                </span>
+              </label>
             )}
 
             {modoRegistroExterno ? (
@@ -393,8 +409,8 @@ export default function RegistrarPoderPublicoPage() {
                   Cédula o celular <span className="text-red-500">*</span>
                 </p>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Indica al menos uno. Con ese dato podrás identificarte cuando el poder esté activo (priorizamos el celular si
-                  indicas ambos).
+                  Indica al menos uno. Con ese dato podrás identificarte cuando el poder esté activo
+                  (priorizamos el celular si indicas ambos).
                 </p>
                 <div>
                   <label
@@ -478,9 +494,7 @@ export default function RegistrarPoderPublicoPage() {
               onClick={() => void handleValidarEmail()}
               disabled={
                 loading ||
-                (modoRegistroExterno
-                  ? !cedulaExterna.trim() && !celularExterna.trim()
-                  : !email.trim())
+                (modoRegistroExterno ? !cedulaExterna.trim() && !celularExterna.trim() : !email.trim())
               }
               className="w-full min-w-0 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-sm sm:text-lg py-4 sm:py-6"
             >
@@ -520,7 +534,9 @@ export default function RegistrarPoderPublicoPage() {
             <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-linear-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mb-3 sm:mb-4">
               <Vote className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">Tratamiento de datos personales</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">
+              Tratamiento de datos personales
+            </h1>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
               Para registrar tu solicitud de poder debe aceptar el tratamiento de sus datos según la ley.
             </p>
@@ -529,8 +545,9 @@ export default function RegistrarPoderPublicoPage() {
           <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 border border-gray-200 dark:border-gray-700 text-left text-xs sm:text-sm text-gray-700 dark:text-gray-300 max-h-40 sm:max-h-48 overflow-y-auto min-w-0">
             <p className="font-semibold mb-2">Ley 1581 de 2012 (Colombia) — Protección de datos personales</p>
             <p className="mb-2">
-              Al continuar, usted acepta que sus datos personales (correo electrónico o teléfono y actividad en la plataforma)
-              sean tratados para gestionar la delegación de voto y la auditoría de la asamblea.
+              Al continuar, usted acepta que sus datos personales (correo electrónico o teléfono y actividad
+              en la plataforma) sean tratados para gestionar la delegación de voto y la auditoría de la
+              asamblea.
             </p>
             <ul className="list-disc list-inside space-y-1 mb-2">
               <li>Registrar y verificar las solicitudes de poder</li>
@@ -547,14 +564,17 @@ export default function RegistrarPoderPublicoPage() {
               className="mt-1 shrink-0 rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-600"
             />
             <span className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 min-w-0 wrap-break-word">
-              Acepto el tratamiento de mis datos personales conforme a lo indicado y según la Ley 1581 de 2012.
+              Acepto el tratamiento de mis datos personales conforme a lo indicado y según la Ley 1581 de
+              2012.
             </span>
           </label>
 
           {error && (
             <Alert className="mb-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 min-w-0">
               <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">{error}</AlertDescription>
+              <AlertDescription className="text-red-800 dark:text-red-200 wrap-break-word">
+                {error}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -587,23 +607,24 @@ export default function RegistrarPoderPublicoPage() {
           <h1 className="text-xl font-bold text-gray-900 dark:text-white">Registro de poderes</h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-mono">{codigo}</p>
           <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 max-w-md mx-auto">
-            Tu correo o teléfono no se muestra en esta pantalla; solo se usa de forma segura para validar tu sesión.
+            Tu correo o teléfono no se muestra en esta pantalla; solo se usa de forma segura para validar tu
+            sesión.
           </p>
         </div>
         {intencion === 'dar' && asamblea ? (
           <PoderDigitalForm codigo={codigo} identificador={email.trim().toLowerCase()} asamblea={asamblea} />
         ) : (
-        <RegistroPoderPublicoForm
-          codigo={codigo}
-          email={email.trim()}
-          unidades={unidades}
-          modoRegistroExterno={modoRegistroExterno}
-          datosContactoExterno={
-            modoRegistroExterno
-              ? { cedula: cedulaExterna.trim(), celular: celularExterna.trim() }
-              : undefined
-          }
-        />
+          <RegistroPoderPublicoForm
+            codigo={codigo}
+            email={email.trim()}
+            unidades={unidades}
+            modoRegistroExterno={modoRegistroExterno}
+            datosContactoExterno={
+              modoRegistroExterno
+                ? { cedula: cedulaExterna.trim(), celular: celularExterna.trim() }
+                : undefined
+            }
+          />
         )}
       </div>
     </div>

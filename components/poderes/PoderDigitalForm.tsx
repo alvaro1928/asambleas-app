@@ -83,8 +83,9 @@ export function PoderDigitalForm({ codigo, identificador, asamblea }: Props) {
     void cargar()
   }, [cargar])
 
-  const cambiar = (campo: keyof typeof VACIO) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setDatos((d) => ({ ...d, [campo]: e.target.value }))
+  const cambiar =
+    (campo: keyof typeof VACIO) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setDatos((d) => ({ ...d, [campo]: e.target.value }))
 
   const etiquetaDe = (id: string) => unidades.find((u) => u.id === id)?.etiqueta ?? ''
   const conPoder = new Set(poderes.map((p) => p.unidad_otorgante_id))
@@ -214,7 +215,10 @@ export function PoderDigitalForm({ codigo, identificador, asamblea }: Props) {
             <fieldset>
               <legend className={claseEtiqueta}>Unidades por las que das poder</legend>
               {disponibles.map((u) => (
-                <label key={u.id} className="flex min-h-11 items-center gap-3 text-sm text-gray-900 dark:text-white">
+                <label
+                  key={u.id}
+                  className="flex min-h-11 items-center gap-3 text-sm text-gray-900 dark:text-white"
+                >
                   <input
                     type="checkbox"
                     className="h-5 w-5 rounded-sm"
@@ -364,8 +368,8 @@ export function PoderDigitalForm({ codigo, identificador, asamblea }: Props) {
             </div>
           ) : (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
-              No pudimos enviarte un código de confirmación. Puedes firmar; la administración te contactará para confirmar
-              que fuiste tú.
+              No pudimos enviarte un código de confirmación. Puedes firmar; la administración te contactará
+              para confirmar que fuiste tú.
             </p>
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row">

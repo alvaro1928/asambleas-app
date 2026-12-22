@@ -143,10 +143,8 @@
     --color-surface-muted: #f1f5f9;
     --color-border: #e2e8f0;
     --color-border-focus: #4f46e5;
-    --shadow-soft:
-      0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
-    --shadow-card:
-      0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadow-soft: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
     --radius-card: 1rem;
   }
 
@@ -163,16 +161,14 @@
     --color-border: #334155;
     --color-border-focus: #818cf8;
     --shadow-soft: 0 1px 3px 0 rgb(0 0 0 / 0.2);
-    --shadow-card:
-      0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.15);
+    --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.15);
   }
 
   body {
     color: var(--foreground);
     background: var(--background);
     font-family:
-      ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto,
-      'Helvetica Neue', Arial, sans-serif;
+      ui-sans-serif, system-ui, sans-serif, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   }
 
   /* Landing: gradientes tipo export Stitch (usan --color-primary del sitio) */

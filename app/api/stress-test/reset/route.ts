@@ -11,7 +11,10 @@ export async function POST(request: NextRequest) {
   const secret = process.env.STRESS_TEST_SECRET
   const isDev = process.env.NODE_ENV === 'development'
   if (!secret && !isDev) {
-    return NextResponse.json({ error: 'No autorizado (solo desarrollo o STRESS_TEST_SECRET)' }, { status: 401 })
+    return NextResponse.json(
+      { error: 'No autorizado (solo desarrollo o STRESS_TEST_SECRET)' },
+      { status: 401 }
+    )
   }
 
   try {
@@ -33,10 +36,7 @@ export async function POST(request: NextRequest) {
 
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
 
-    const { data: preguntas } = await admin
-      .from('preguntas')
-      .select('id')
-      .eq('asamblea_id', asamblea_id)
+    const { data: preguntas } = await admin.from('preguntas').select('id').eq('asamblea_id', asamblea_id)
     const preguntaIds = (preguntas ?? []).map((p) => p.id)
     if (preguntaIds.length === 0) {
       return NextResponse.json({
@@ -52,7 +52,11 @@ export async function POST(request: NextRequest) {
 
     let historialDeleted = 0
     if (votoIds.length > 0) {
-      const { data: histData } = await admin.from('historial_votos').delete().in('voto_id', votoIds).select('*')
+      const { data: histData } = await admin
+        .from('historial_votos')
+        .delete()
+        .in('voto_id', votoIds)
+        .select('*')
       historialDeleted = Array.isArray(histData) ? histData.length : 0
     }
 
@@ -61,7 +65,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Votos de la asamblea de prueba eliminados. Los tokens del gestor no se devuelven automáticamente (consumo típico: LOPD en sesión, WhatsApp masivo, etc.).',
+      message:
+        'Votos de la asamblea de prueba eliminados. Los tokens del gestor no se devuelven automáticamente (consumo típico: LOPD en sesión, WhatsApp masivo, etc.).',
       votos_eliminados: votosDeleted ?? 0,
       historial_eliminado: historialDeleted,
     })

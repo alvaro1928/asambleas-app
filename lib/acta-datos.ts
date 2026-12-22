@@ -25,7 +25,9 @@ const OBLIGATORIOS: Array<[keyof ActaDatos, string]> = [
 ]
 
 export function faltantesActa(datos: ActaDatos, puntosOrdenDia: number): string[] {
-  const faltan = OBLIGATORIOS.filter(([campo]) => !String(datos[campo] ?? '').trim()).map(([, texto]) => texto)
+  const faltan = OBLIGATORIOS.filter(([campo]) => !String(datos[campo] ?? '').trim()).map(
+    ([, texto]) => texto
+  )
   if (puntosOrdenDia === 0) faltan.push('el orden del día')
   return faltan
 }

@@ -64,7 +64,10 @@ export async function POST(request: NextRequest) {
 
     const orgId = asamblea.organization_id
     const asambleaRow = asamblea as { is_demo?: boolean; sandbox_usar_unidades_reales?: boolean }
-    const soloUnidadesDemo = shouldUseDemoUnits(asambleaRow?.is_demo, asambleaRow?.sandbox_usar_unidades_reales)
+    const soloUnidadesDemo = shouldUseDemoUnits(
+      asambleaRow?.is_demo,
+      asambleaRow?.sandbox_usar_unidades_reales
+    )
     const { data: profile } = await supabase
       .from('profiles')
       .select('id')
@@ -88,7 +91,9 @@ export async function POST(request: NextRequest) {
       .from('unidades')
       .select('id, email_propietario, email, torre, numero')
       .eq('organization_id', orgId)
-    queryUnidades = soloUnidadesDemo ? queryUnidades.eq('is_demo', true) : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
+    queryUnidades = soloUnidadesDemo
+      ? queryUnidades.eq('is_demo', true)
+      : queryUnidades.or('is_demo.eq.false,is_demo.is.null')
     const { data: unidades } = await queryUnidades
 
     const reEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -112,7 +117,11 @@ export async function POST(request: NextRequest) {
       emailsParam === undefined
         ? todosEmails
         : Array.isArray(emailsParam)
-          ? Array.from(new Set(emailsParam.flatMap((e) => splitEmails(e && String(e))).filter((e) => todosEmailsLower.has(e))))
+          ? Array.from(
+              new Set(
+                emailsParam.flatMap((e) => splitEmails(e && String(e))).filter((e) => todosEmailsLower.has(e))
+              )
+            )
           : []
 
     const adicionales = Array.isArray(emailsAdicionalesParam)
@@ -147,7 +156,8 @@ export async function POST(request: NextRequest) {
           : (asamblea.url_publica ?? '')
     /** Mismo código: portal para declarar/cargar poderes (solo si está habilitado en la asamblea). */
     const urlRegistroPoderes = codigo ? `${siteUrl}/registrar-poder/${codigo}` : ''
-    const registroPoderesHabilitado = !!(asamblea as { registro_poderes_publico?: boolean }).registro_poderes_publico
+    const registroPoderesHabilitado = !!(asamblea as { registro_poderes_publico?: boolean })
+      .registro_poderes_publico
     const incluirLinkRegistroEnCorreoVotacion =
       enlaceTipo === 'votacion' && !!codigo && registroPoderesHabilitado && !!urlRegistroPoderes
     const fechaStr = asamblea.fecha
@@ -161,11 +171,7 @@ export async function POST(request: NextRequest) {
         })
       : ''
 
-    const { data: org } = await supabase
-      .from('organizations')
-      .select('name')
-      .eq('id', orgId)
-      .maybeSingle()
+    const { data: org } = await supabase.from('organizations').select('name').eq('id', orgId).maybeSingle()
     const nombreConjunto = ((org as { name?: string } | null)?.name ?? 'Conjunto').trim() || 'Conjunto'
 
     const { data: configPoderes } = await supabase
@@ -173,9 +179,16 @@ export async function POST(request: NextRequest) {
       .select('plantilla_adicional_correo, plantilla_mensaje_invitacion')
       .eq('organization_id', orgId)
       .maybeSingle()
-    const textoAdicional = (configPoderes as { plantilla_adicional_correo?: string | null } | null)?.plantilla_adicional_correo?.trim() || ''
-    const plantillaMensaje = (configPoderes as { plantilla_mensaje_invitacion?: string | null } | null)?.plantilla_mensaje_invitacion?.trim() || ''
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const textoAdicional =
+      (
+        configPoderes as { plantilla_adicional_correo?: string | null } | null
+      )?.plantilla_adicional_correo?.trim() || ''
+    const plantillaMensaje =
+      (
+        configPoderes as { plantilla_mensaje_invitacion?: string | null } | null
+      )?.plantilla_mensaje_invitacion?.trim() || ''
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
     const defaultTemplateVotacion = `🗳️ VOTACION VIRTUAL ACTIVA
 

@@ -35,7 +35,7 @@ async function runQuery(query) {
   })
   if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`)
   const json = await res.json()
-  const rows = Array.isArray(json.result) ? json.result : json.result?.rows ?? []
+  const rows = Array.isArray(json.result) ? json.result : (json.result?.rows ?? [])
   return rows[0]?.ddl ?? rows[0]?.DDL
 }
 
@@ -80,7 +80,11 @@ async function main() {
     }
     ddl = normalizeSql(ddl)
     if (FIX[section]) ddl = FIX[section](ddl)
-    await writeFile(path.join(CAP, `${section}.inner.json`), `${JSON.stringify([{ ddl: ddl.trim() }])}\n`, 'utf8')
+    await writeFile(
+      path.join(CAP, `${section}.inner.json`),
+      `${JSON.stringify([{ ddl: ddl.trim() }])}\n`,
+      'utf8'
+    )
     await writeFile(path.join(PLAIN, `${section}.sql`), `${ddl.trim()}\n`, 'utf8')
   }
 }

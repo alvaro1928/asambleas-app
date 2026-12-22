@@ -10,8 +10,6 @@ test.describe('Landing pública', () => {
 
   test('página de términos responde', async ({ page }) => {
     await page.goto('/terminos')
-    await expect(
-      page.getByRole('heading', { level: 1, name: /Documentos legales/i })
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Documentos legales/i })).toBeVisible()
   })
 })

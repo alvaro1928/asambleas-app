@@ -80,7 +80,10 @@ export async function POST(request: NextRequest) {
     })
     if (asegurarErr || idRowsErr) {
       console.error('[auto-verificar-asistencia] rpc quorum ids:', asegurarErr ?? idRowsErr)
-      return NextResponse.json({ error: 'No se pudo completar la confirmación automática de presencia' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'No se pudo completar la confirmación automática de presencia' },
+        { status: 500 }
+      )
     }
     const filas = ((idRows ?? []) as { quorum_id: string }[]).map((r) => ({ id: r.quorum_id }))
 
@@ -95,15 +98,16 @@ export async function POST(request: NextRequest) {
       pregunta_id: preguntaId,
       creado_en: marcaEn,
     }))
-    const { error: upsertRegErr } = await admin
-      .from('verificacion_asistencia_registro')
-      .upsert(registros, {
-        onConflict: 'quorum_asamblea_id,pregunta_id',
-        ignoreDuplicates: false,
-      })
+    const { error: upsertRegErr } = await admin.from('verificacion_asistencia_registro').upsert(registros, {
+      onConflict: 'quorum_asamblea_id,pregunta_id',
+      ignoreDuplicates: false,
+    })
     if (upsertRegErr) {
       console.error('[auto-verificar-asistencia] upsert registros:', upsertRegErr)
-      return NextResponse.json({ error: 'No se pudo guardar la confirmación automática de presencia' }, { status: 500 })
+      return NextResponse.json(
+        { error: 'No se pudo guardar la confirmación automática de presencia' },
+        { status: 500 }
+      )
     }
 
     const ids = filas.map((f) => f.id)

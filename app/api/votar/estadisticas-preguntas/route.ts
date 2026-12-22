@@ -53,7 +53,10 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
     if (!url || !serviceRoleKey) {
-      return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500, headers: noStoreHeaders })
+      return NextResponse.json(
+        { error: 'Configuración del servidor incompleta' },
+        { status: 500, headers: noStoreHeaders }
+      )
     }
 
     const admin = createClient(url, serviceRoleKey, {
@@ -105,7 +108,10 @@ export async function POST(request: NextRequest) {
     )
 
     const stats = Object.fromEntries(perQuestion.filter((entry) => entry[1] !== null))
-    const res = NextResponse.json({ stats, total_unidades: totalUnidades }, { status: 200, headers: noStoreHeaders })
+    const res = NextResponse.json(
+      { stats, total_unidades: totalUnidades },
+      { status: 200, headers: noStoreHeaders }
+    )
     res.headers.set('X-Response-Time-Ms', String(Date.now() - startedAt))
     return res
   } catch (error) {

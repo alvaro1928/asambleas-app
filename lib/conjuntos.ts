@@ -6,12 +6,14 @@ import { supabase } from './supabase'
  */
 export async function getSelectedConjuntoId(): Promise<string | null> {
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (!user) return null
 
     // Intentar obtener de localStorage
     const savedId = localStorage.getItem('selectedConjuntoId')
-    
+
     if (savedId) {
       // Verificar que el usuario tenga acceso a este conjunto
       const { data: profile } = await supabase

@@ -23,15 +23,15 @@ export async function GET() {
       return NextResponse.json({ error: 'Configuración del servidor incompleta' }, { status: 500 })
     }
 
-    const admin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      serviceRoleKey,
-      { auth: { persistSession: false } }
-    )
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
+      auth: { persistSession: false },
+    })
 
     const { data: logs, error } = await admin
       .from('billing_logs')
-      .select('id, fecha, tipo_operacion, tokens_usados, saldo_restante, asamblea_id, organization_id, metadata')
+      .select(
+        'id, fecha, tipo_operacion, tokens_usados, saldo_restante, asamblea_id, organization_id, metadata'
+      )
       .eq('user_id', userId)
       .order('fecha', { ascending: false })
       .limit(300)
@@ -172,7 +172,9 @@ export async function GET() {
       }
 
       const groupKey = `${r.asamblea_id}::${sessionSeq}`
-      const ids = Array.isArray(meta?.unidad_ids) ? (meta!.unidad_ids as string[]).filter((id) => typeof id === 'string') : []
+      const ids = Array.isArray(meta?.unidad_ids)
+        ? (meta!.unidad_ids as string[]).filter((id) => typeof id === 'string')
+        : []
 
       const current = groupedConsent.get(groupKey)
       if (!current) {

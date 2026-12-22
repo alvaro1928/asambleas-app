@@ -59,17 +59,23 @@ export default function NuevaAsambleaPage() {
     })
 
     Promise.all([
-      fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(conjId)}`).then(async (res) => {
-        if (!res.ok) {
-          const code = res.status
-          const data = await res.json().catch(() => ({}))
-          const msg = code === 403 ? 'sin_acceso' : (data?.error || 'Error al cargar el estado')
-          throw { code, message: msg }
+      fetch(`/api/dashboard/organization-status?organization_id=${encodeURIComponent(conjId)}`).then(
+        async (res) => {
+          if (!res.ok) {
+            const code = res.status
+            const data = await res.json().catch(() => ({}))
+            const msg = code === 403 ? 'sin_acceso' : data?.error || 'Error al cargar el estado'
+            throw { code, message: msg }
+          }
+          return res.json()
         }
-        return res.json()
-      }),
-      fetch('/api/configuracion-global', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/planes').then((r) => r.json()).catch(() => ({ planes: [] })),
+      ),
+      fetch('/api/configuracion-global', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch('/api/planes')
+        .then((r) => r.json())
+        .catch(() => ({ planes: [] })),
     ])
       .then(([data, configData, planesData]) => {
         if (!cancelled) {
@@ -81,18 +87,26 @@ export default function NuevaAsambleaPage() {
           })
           setStatusError('')
           setStatusCode(null)
-          if (configData?.precio_por_token_cop != null) setPrecioProCop(Number(configData.precio_por_token_cop))
+          if (configData?.precio_por_token_cop != null)
+            setPrecioProCop(Number(configData.precio_por_token_cop))
           else {
             const pro = (planesData?.planes ?? []).find((p: { key: string }) => p.key === 'pro')
             if (pro?.precio_por_asamblea_cop != null) setPrecioProCop(Number(pro.precio_por_asamblea_cop))
           }
-          if (configData?.whatsapp_number != null && typeof configData.whatsapp_number === 'string') setWhatsappNumber(configData.whatsapp_number)
+          if (configData?.whatsapp_number != null && typeof configData.whatsapp_number === 'string')
+            setWhatsappNumber(configData.whatsapp_number)
         }
       })
       .catch((err: { code?: number; message?: string } | Error) => {
         if (!cancelled) {
-          const code = typeof err === 'object' && err !== null && 'code' in err ? (err as { code: number }).code : null
-          const message = typeof err === 'object' && err !== null && 'message' in err ? (err as { message: string }).message : (err instanceof Error ? err.message : 'Error al cargar el estado del conjunto')
+          const code =
+            typeof err === 'object' && err !== null && 'code' in err ? (err as { code: number }).code : null
+          const message =
+            typeof err === 'object' && err !== null && 'message' in err
+              ? (err as { message: string }).message
+              : err instanceof Error
+                ? err.message
+                : 'Error al cargar el estado del conjunto'
           setStatusCode(code ?? null)
           setStatusError(message)
         }
@@ -118,7 +132,9 @@ export default function NuevaAsambleaPage() {
     setLoading(true)
 
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
         return
@@ -150,9 +166,7 @@ export default function NuevaAsambleaPage() {
         return
       }
 
-      const fechaHora = formData.hora
-        ? `${formData.fecha}T${formData.hora}:00`
-        : `${formData.fecha}T10:00:00`
+      const fechaHora = formData.hora ? `${formData.fecha}T${formData.hora}:00` : `${formData.fecha}T10:00:00`
 
       const res = await fetch('/api/dashboard/crear-asamblea', {
         method: 'POST',
@@ -205,31 +219,35 @@ export default function NuevaAsambleaPage() {
             <div className="flex items-center space-x-4">
               <Link
                 href="/dashboard/asambleas"
-              className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-6 h-6" />
-            </Link>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                Nueva Asamblea
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Configura los datos básicos de la asamblea
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <AdminThemeToggle />
-            {!statusLoading && status && (
-              <div className="flex items-center gap-2 rounded-3xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600 mt-3 sm:mt-0">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{tokensDisponibles} tokens (créditos)</span>
-                {costoOperacion > 0 && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400">(costo al activar: {costoOperacion})</span>
-                )}
+                className="-m-2 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+              >
+                <ArrowLeft className="w-6 h-6" />
+              </Link>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                  Nueva Asamblea
+                </h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Configura los datos básicos de la asamblea
+                </p>
               </div>
-            )}
-          </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              <AdminThemeToggle />
+              {!statusLoading && status && (
+                <div className="flex items-center gap-2 rounded-3xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600 mt-3 sm:mt-0">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                    {tokensDisponibles} tokens (créditos)
+                  </span>
+                  {costoOperacion > 0 && (
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      (costo al activar: {costoOperacion})
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -247,10 +265,13 @@ export default function NuevaAsambleaPage() {
                     No tienes permiso para este conjunto
                   </h2>
                   <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    Tu usuario no está asociado a este conjunto. <strong>No es un tema de tokens (créditos)</strong> — primero debes pertenecer al conjunto para crear asambleas.
+                    Tu usuario no está asociado a este conjunto.{' '}
+                    <strong>No es un tema de tokens (créditos)</strong> — primero debes pertenecer al conjunto
+                    para crear asambleas.
                   </p>
                   <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    Elige otro conjunto en el selector del dashboard o pide al administrador que te agregue a este.
+                    Elige otro conjunto en el selector del dashboard o pide al administrador que te agregue a
+                    este.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-3">
                     <Link href="/dashboard">
@@ -277,7 +298,9 @@ export default function NuevaAsambleaPage() {
           {statusError && statusCode !== 403 && (
             <div className="mb-4">
               <Link href="/dashboard">
-                <Button type="button" variant="outline">Ir al dashboard</Button>
+                <Button type="button" variant="outline">
+                  Ir al dashboard
+                </Button>
               </Link>
             </div>
           )}
@@ -299,7 +322,9 @@ export default function NuevaAsambleaPage() {
               <div className="flex items-center gap-2 rounded-3xl bg-amber-100 dark:bg-amber-900/30 px-4 py-3 border border-amber-200 dark:border-amber-800">
                 <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-                  No hay suficientes tokens (créditos) en tu billetera. Se consumen sobre todo cuando los votantes aceptan LOPD en la sesión pública y en envíos masivos u otras operaciones de pago según el caso; compra más créditos.
+                  No hay suficientes tokens (créditos) en tu billetera. Se consumen sobre todo cuando los
+                  votantes aceptan LOPD en la sesión pública y en envíos masivos u otras operaciones de pago
+                  según el caso; compra más créditos.
                 </p>
               </div>
               <ComprarTokensCTA
@@ -321,125 +346,123 @@ export default function NuevaAsambleaPage() {
           )}
 
           {!statusLoading && !bloqueado && !statusError && selectedConjuntoId && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Nombre */}
-            <div>
-              <Label htmlFor="nombre">
-                Nombre de la Asamblea <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="nombre"
-                type="text"
-                value={formData.nombre}
-                onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                placeholder="Ej: Asamblea Ordinaria 2026"
-                className="mt-2"
-                required
-              />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Un nombre descriptivo para identificar la asamblea
-              </p>
-            </div>
-
-            {/* Descripción */}
-            <div>
-              <Label htmlFor="descripcion">Descripción (Opcional)</Label>
-              <textarea
-                id="descripcion"
-                value={formData.descripcion}
-                onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
-                placeholder="Orden del día, temas a tratar, etc."
-                className="mt-2 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                rows={4}
-              />
-            </div>
-
-            {/* Fecha y Hora */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Nombre */}
               <div>
-                <Label htmlFor="fecha">
-                  Fecha <span className="text-red-500">*</span>
+                <Label htmlFor="nombre">
+                  Nombre de la Asamblea <span className="text-red-500">*</span>
                 </Label>
-                <div className="relative mt-2">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  id="nombre"
+                  type="text"
+                  value={formData.nombre}
+                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                  placeholder="Ej: Asamblea Ordinaria 2026"
+                  className="mt-2"
+                  required
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Un nombre descriptivo para identificar la asamblea
+                </p>
+              </div>
+
+              {/* Descripción */}
+              <div>
+                <Label htmlFor="descripcion">Descripción (Opcional)</Label>
+                <textarea
+                  id="descripcion"
+                  value={formData.descripcion}
+                  onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
+                  placeholder="Orden del día, temas a tratar, etc."
+                  className="mt-2 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  rows={4}
+                />
+              </div>
+
+              {/* Fecha y Hora */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="fecha">
+                    Fecha <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative mt-2">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Input
+                      id="fecha"
+                      type="date"
+                      value={formData.fecha}
+                      onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="hora">Hora (Opcional)</Label>
                   <Input
-                    id="fecha"
-                    type="date"
-                    value={formData.fecha}
-                    onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                    className="pl-10"
-                    required
+                    id="hora"
+                    type="time"
+                    value={formData.hora}
+                    onChange={(e) => setFormData({ ...formData, hora: e.target.value })}
+                    className="mt-2"
                   />
                 </div>
               </div>
 
+              {/* Cronómetro transversal (default) */}
               <div>
-                <Label htmlFor="hora">Hora (Opcional)</Label>
+                <Label htmlFor="cronometro_default_minutes">Default del cronómetro (minutos)</Label>
                 <Input
-                  id="hora"
-                  type="time"
-                  value={formData.hora}
-                  onChange={(e) => setFormData({ ...formData, hora: e.target.value })}
+                  id="cronometro_default_minutes"
+                  type="number"
+                  min={1}
+                  max={180}
+                  value={formData.participacion_timer_default_minutes}
+                  onChange={(e) =>
+                    setFormData({ ...formData, participacion_timer_default_minutes: Number(e.target.value) })
+                  }
                   className="mt-2"
                 />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Si no lo cambias, se usará 5 minutos por defecto.
+                </p>
               </div>
-            </div>
 
-            {/* Cronómetro transversal (default) */}
-            <div>
-              <Label htmlFor="cronometro_default_minutes">Default del cronómetro (minutos)</Label>
-              <Input
-                id="cronometro_default_minutes"
-                type="number"
-                min={1}
-                max={180}
-                value={formData.participacion_timer_default_minutes}
-                onChange={(e) => setFormData({ ...formData, participacion_timer_default_minutes: Number(e.target.value) })}
-                className="mt-2"
-              />
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Si no lo cambias, se usará 5 minutos por defecto.
-              </p>
-            </div>
+              {/* Información */}
+              <Alert>
+                <AlertDescription>
+                  La asamblea se creará en estado <strong>Borrador</strong>. Cuando la actives, podrás agregar
+                  preguntas y continuar con el proceso de votación.
+                </AlertDescription>
+              </Alert>
 
-            {/* Información */}
-            <Alert>
-              <AlertDescription>
-                La asamblea se creará en estado <strong>Borrador</strong>. Cuando la actives, podrás agregar preguntas y continuar con el proceso de votación.
-              </AlertDescription>
-            </Alert>
-
-            {/* Botones */}
-            <div className="flex space-x-4 pt-4">
-              <Link href="/dashboard/asambleas" className="flex-1">
+              {/* Botones */}
+              <div className="flex space-x-4 pt-4">
+                <Link href="/dashboard/asambleas" className="flex-1">
+                  <Button type="button" variant="outline" className="w-full" disabled={loading}>
+                    Cancelar
+                  </Button>
+                </Link>
                 <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
+                  type="submit"
                   disabled={loading}
+                  className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
                 >
-                  Cancelar
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      Creando...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Crear Asamblea
+                    </>
+                  )}
                 </Button>
-              </Link>
-              <Button
-                type="submit"
-                disabled={loading}
-                className="flex-1 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
-              >
-                {loading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                    Creando...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4 mr-2" />
-                    Crear Asamblea
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
+              </div>
+            </form>
           )}
         </div>
       </main>

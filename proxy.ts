@@ -48,7 +48,9 @@ export async function proxy(request: NextRequest) {
 
   if (esProtegida || esLogin) {
     // getUser() valida el token con Supabase; getSession() solo lee la cookie, que se puede falsificar.
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (esProtegida && !user) return irALogin()
     if (esLogin && user) return NextResponse.redirect(new URL('/dashboard', request.url))
   } else {
