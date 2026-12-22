@@ -233,8 +233,10 @@ Tu participacion es importante. 🏠`
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user.id)
-        .single()
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle()
 
       if (profileError && profileError.code !== 'PGRST116') {
         throw profileError
@@ -344,6 +346,12 @@ Tu participacion es importante. 🏠`
       })
 
       if (error) throw error
+      if (!actualizados?.length) {
+        const { error: errorCrear } = await supabase
+          .from('profiles')
+          .insert({ ...cambios, id: user!.id, user_id: user!.id, email: user!.email })
+        if (errorCrear) throw errorCrear
+      }
 
       setMessage('Perfil actualizado correctamente')
       setTimeout(() => setMessage(''), 3000)

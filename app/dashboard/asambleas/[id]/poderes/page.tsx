@@ -418,7 +418,7 @@ export default function PoderesPage() {
         .from('configuracion_poderes')
         .select('max_poderes_por_apoderado, requiere_documento')
         .eq('organization_id', selectedConjuntoId)
-        .single()
+        .maybeSingle()
 
       if (configData) {
         setConfig(configData)
