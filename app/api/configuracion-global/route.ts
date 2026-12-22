@@ -22,7 +22,7 @@ export async function GET() {
     const { data, error } = await supabase
       .from('configuracion_global')
       .select(
-        'titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, acta_blockchain_ots_enabled'
+        'titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, acta_blockchain_ots_enabled, cobro_plan_anual, precio_plan_anual_cop'
       )
       .eq('key', 'landing')
       .maybeSingle()
@@ -40,6 +40,8 @@ export async function GET() {
       precio_por_token_cop?: number | null
       bono_bienvenida_tokens?: number | null
       acta_blockchain_ots_enabled?: boolean | null
+      cobro_plan_anual?: boolean
+      precio_plan_anual_cop?: number
     } | null
     const precioToken = row?.precio_por_token_cop != null ? Number(row.precio_por_token_cop) : 1500
     const res = NextResponse.json({
@@ -50,6 +52,8 @@ export async function GET() {
       precio_por_token_cop: precioToken,
       bono_bienvenida_tokens: row?.bono_bienvenida_tokens != null ? Number(row.bono_bienvenida_tokens) : null,
       acta_blockchain_ots_enabled: row?.acta_blockchain_ots_enabled === true,
+      /** null = el cobro es por tokens */
+      precio_plan_anual_cop: row?.cobro_plan_anual === true ? Number(row.precio_plan_anual_cop) : null,
     })
     res.headers.set('Cache-Control', 'no-store, max-age=0')
     return res

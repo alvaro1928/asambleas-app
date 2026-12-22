@@ -4,6 +4,8 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { PlanBadge } from '@/components/plan/PlanAnual'
+import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import {
   Plus,
   Calendar,
@@ -69,6 +71,7 @@ function AsambleasPageContent() {
   const [searchNombre, setSearchNombre] = useState('')
   const [filterEstado, setFilterEstado] = useState<string>('all')
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
+  const [plan, setPlan] = useState<EstadoPlanAnual | null>(null)
   const [costoOperacion, setCostoOperacion] = useState(0)
 
   // Eliminar asamblea (solo no activas) con doble validación
@@ -146,6 +149,7 @@ function AsambleasPageContent() {
 
       const statusData = statusRes.ok ? await statusRes.json().catch(() => null) : null
       setTokensDisponibles(Math.max(0, Number(statusData?.tokens_disponibles ?? 0)))
+      setPlan(statusData?.plan ?? null)
       setCostoOperacion(Math.max(0, Number(statusData?.costo_operacion ?? 0)))
 
       if (error) {
@@ -474,19 +478,23 @@ function AsambleasPageContent() {
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
               <AdminThemeToggle />
-              <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600 min-w-0">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 shrink-0">
-                  Billetera:
-                </span>
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                  {tokensDisponibles} tokens (créditos)
-                </span>
-                {costoOperacion > 0 && (
-                  <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                    (costo: {costoOperacion})
+              {plan ? (
+                <PlanBadge plan={plan} />
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600 min-w-0">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400 shrink-0">
+                    Billetera:
                   </span>
-                )}
-              </div>
+                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                    {tokensDisponibles} tokens (créditos)
+                  </span>
+                  {costoOperacion > 0 && (
+                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                      (costo: {costoOperacion})
+                    </span>
+                  )}
+                </div>
+              )}
               <Button
                 type="button"
                 variant="outline"

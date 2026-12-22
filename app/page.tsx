@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph'
+import { pesos } from '@/lib/plan-anual'
 import { cn } from '@/lib/utils'
 
 /** Si Supabase/Google redirige a /?code=..., llevar al callback para completar login y entrar al dashboard. */
@@ -79,6 +80,8 @@ export default function Home() {
   const [whatsappNumber, setWhatsappNumber] = useState('')
   const [colorPrincipalHex, setColorPrincipalHex] = useState<string>('#4f46e5')
   const [ctaWhatsappText, setCtaWhatsappText] = useState<string>('Escribir por WhatsApp')
+  /** null = el cobro es por tokens */
+  const [precioPlan, setPrecioPlan] = useState<number | null>(null)
   const [logoError, setLogoError] = useState(false)
 
   useEffect(() => {
@@ -92,6 +95,7 @@ export default function Home() {
             whatsapp_number?: string | null
             color_principal_hex?: string | null
             cta_whatsapp_text?: string | null
+            precio_plan_anual_cop?: number | null
           } | null
         ) => {
           if (data?.titulo) setTitulo(data.titulo)
@@ -99,6 +103,7 @@ export default function Home() {
           if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number)
           if (data?.color_principal_hex && /^#[0-9A-Fa-f]{6}$/.test(data.color_principal_hex))
             setColorPrincipalHex(data.color_principal_hex)
+          setPrecioPlan(data?.precio_plan_anual_cop ?? null)
           if (data?.cta_whatsapp_text) setCtaWhatsappText(data.cta_whatsapp_text)
         }
       )
@@ -553,10 +558,13 @@ export default function Home() {
         {/* Créditos */}
         <section className="px-6 pb-12 lg:px-12">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-lg font-semibold text-[#0b1c30]">Créditos y condiciones de uso</h2>
+            <h2 className="text-lg font-semibold text-[#0b1c30]">
+              {precioPlan ? `Plan anual: ${pesos(precioPlan)} por conjunto` : 'Créditos y condiciones de uso'}
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#464554]">
-              Algunas funciones usan créditos digitales (tokens) de la billetera del gestor. Precios y reglas
-              en los{' '}
+              {precioPlan
+                ? 'Un pago cubre 12 meses de asambleas sin límite, con votación, poderes y actas. La asamblea de prueba es gratis. Condiciones en los'
+                : 'Algunas funciones usan créditos digitales (tokens) de la billetera del gestor. Precios y reglas en los'}{' '}
               <Link
                 href="/terminos"
                 className={cn('font-medium text-[#4338ca] underline underline-offset-2', focusRing)}

@@ -1222,7 +1222,7 @@ Tu participacion es importante. 🏠`
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Mis pagos</h2>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Historial de compras de tokens asociadas a tus conjuntos
+                      Historial de pagos asociados a tus conjuntos
                     </p>
                   </div>
                 </div>
@@ -1241,7 +1241,7 @@ Tu participacion es importante. 🏠`
                 <div className="py-8 text-center text-gray-500 dark:text-gray-400">Cargando pagos...</div>
               ) : pagos.length === 0 ? (
                 <div className="py-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
-                  No hay pagos registrados. Las compras de tokens aparecerán aquí una vez procesadas.
+                  No hay pagos registrados. Aparecerán aquí una vez procesados.
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">

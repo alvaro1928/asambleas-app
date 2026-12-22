@@ -53,7 +53,9 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { getEffectivePlanLimits } from '@/lib/plan-limits'
+import { getEffectivePlanLimits, getLimitesPlanAnual } from '@/lib/plan-limits'
+import { PlanBadge } from '@/components/plan/PlanAnual'
+import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import { useToast } from '@/components/providers/ToastProvider'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { buildPublicAsistirUrl, buildPublicVotarUrl } from '@/lib/publicVotarUrl'
@@ -73,10 +75,16 @@ import { ModalRegistroAsistencia } from '@/components/ModalRegistroAsistencia'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
 
 /** Confirmación al activar acceso público (cobro LOPD: lib/legal-docs, supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql). */
-function mensajeConfirmacionActivarVotacionPublica(isDemo: boolean, sessionSeq: number): string {
-  const base = isDemo
-    ? 'En esta asamblea de demostración no se descuentan créditos por aceptación LOPD.\n\n'
-    : 'El saldo no se descuenta solo por activar el acceso. Los créditos se consumen cuando un copropietario acepta el tratamiento de datos (LOPD) al conectarse: las primeras 5 unidades distintas no generan cobro; a partir de la 6.ª unidad nueva en la sesión, 1 crédito por unidad. La misma unidad no paga dos veces en la misma sesión aunque use varios dispositivos.\n\n'
+function mensajeConfirmacionActivarVotacionPublica(
+  isDemo: boolean,
+  sessionSeq: number,
+  cobroAnual: boolean
+): string {
+  const base = cobroAnual
+    ? ''
+    : isDemo
+      ? 'En esta asamblea de demostración no se descuentan créditos por aceptación LOPD.\n\n'
+      : 'El saldo no se descuenta solo por activar el acceso. Los créditos se consumen cuando un copropietario acepta el tratamiento de datos (LOPD) al conectarse: las primeras 5 unidades distintas no generan cobro; a partir de la 6.ª unidad nueva en la sesión, 1 crédito por unidad. La misma unidad no paga dos veces en la misma sesión aunque use varios dispositivos.\n\n'
   const reapertura =
     sessionSeq > 1
       ? 'Tras haber cerrado el acceso antes, el número de sesión ya cambió: esta es una nueva ronda de privacidad y los votantes deberán aceptar LOPD de nuevo al entrar.\n\n'
@@ -314,6 +322,8 @@ export default function AsambleaDetailPage() {
   // Billetera de tokens por gestor: puede_operar = tokens >= unidades del conjunto
   const [puedeOperar, setPuedeOperar] = useState(false)
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
+  /** null = el cobro es por tokens */
+  const [plan, setPlan] = useState<EstadoPlanAnual | null>(null)
   const [costoOperacion, setCostoOperacion] = useState(0)
   const [planLimits, setPlanLimits] = useState({
     max_preguntas_por_asamblea: 2,
@@ -655,7 +665,11 @@ export default function AsambleaDetailPage() {
       setTokensDisponibles(tokens)
       setCostoOperacion(costo)
       setPuedeOperar(puede)
-      const limits = getEffectivePlanLimits(tokens, unidades)
+      const planActual: EstadoPlanAnual | null = statusData?.plan ?? null
+      setPlan(planActual)
+      const limits = planActual
+        ? getLimitesPlanAnual(planActual.activo, asambleaData.estado === 'activa')
+        : getEffectivePlanLimits(tokens, unidades)
       setPlanLimits(limits)
       const configRes = await fetch('/api/configuracion-global', { cache: 'no-store' })
       const configData = configRes.ok ? await configRes.json() : null
@@ -1049,7 +1063,11 @@ export default function AsambleaDetailPage() {
     if (!asamblea) return
     if (
       !window.confirm(
-        mensajeConfirmacionActivarVotacionPublica(asamblea.is_demo === true, asamblea.session_seq ?? 1)
+        mensajeConfirmacionActivarVotacionPublica(
+          asamblea.is_demo === true,
+          asamblea.session_seq ?? 1,
+          !!plan
+        )
       )
     ) {
       return
@@ -1064,7 +1082,9 @@ export default function AsambleaDetailPage() {
       if (error) throw error
 
       setSuccessMessage(
-        'Votación pública activada. El cobro de tokens aplica cuando los votantes aceptan LOPD al conectarse, no solo por activar el acceso.'
+        plan
+          ? 'Votación pública activada.'
+          : 'Votación pública activada. El cobro de tokens aplica cuando los votantes aceptan LOPD al conectarse, no solo por activar el acceso.'
       )
       loadData() // Recargar datos
     } catch (error: any) {
@@ -1080,7 +1100,10 @@ export default function AsambleaDetailPage() {
       !confirm(
         '¿Cerrar el acceso público a la votación?\n\n' +
           '• Quienes estén en línea dejarán de acceder hasta que vuelvas a pulsar «Activar votación pública».\n' +
-          '• El sistema incrementa el número de sesión: la próxima vez que actives el acceso, será una nueva ronda de privacidad (LOPD) y el cobro de tokens volverá a aplicarse según las reglas cuando los votantes se conecten y acepten.\n\n' +
+          '• La próxima vez que actives el acceso será una nueva ronda de privacidad: los votantes deberán aceptar otra vez' +
+          (plan
+            ? '.\n\n'
+            : ' y el cobro de tokens volverá a aplicarse según las reglas cuando acepten.\n\n') +
           'Evita usar esto en plena votación salvo emergencia. ¿Continuar?'
       )
     ) {
@@ -2322,7 +2345,9 @@ export default function AsambleaDetailPage() {
           : null
       )
       setSuccessMessage(
-        'Asamblea reabierta. No se cobró tokens al reabrir; el consumo por unidad vuelve al aceptar privacidad en la sesión pública.'
+        plan
+          ? 'Asamblea reabierta.'
+          : 'Asamblea reabierta. No se cobró tokens al reabrir; el consumo por unidad vuelve al aceptar privacidad en la sesión pública.'
       )
       setTimeout(() => setSuccessMessage(''), 6000)
       loadData()
@@ -2803,21 +2828,25 @@ Tu participacion es importante. 🏠`
 
               {/* 2. Estados: billetera y badges */}
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
-                  <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                    {tokensDisponibles} tokens (créditos)
-                  </span>
-                  {costoOperacion > 0 && (
-                    <span
-                      className="text-xs text-slate-500 dark:text-slate-400"
-                      title="Unidades del conjunto (referencia de consumo)"
-                    >
-                      ({costoOperacion} u.)
+                {plan ? (
+                  <PlanBadge plan={plan} />
+                ) : (
+                  <div className="flex items-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-700/50 px-3 py-2 border border-slate-200 dark:border-slate-600">
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
+                    <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                      {tokensDisponibles} tokens (créditos)
                     </span>
-                  )}
-                </div>
-                {asamblea.pago_realizado && (
+                    {costoOperacion > 0 && (
+                      <span
+                        className="text-xs text-slate-500 dark:text-slate-400"
+                        title="Unidades del conjunto (referencia de consumo)"
+                      >
+                        ({costoOperacion} u.)
+                      </span>
+                    )}
+                  </div>
+                )}
+                {asamblea.pago_realizado && !plan && (
                   <span
                     className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 shrink-0"
                     title="Asamblea Pagada / Acceso Total"
@@ -2842,17 +2871,19 @@ Tu participacion es importante. 🏠`
 
               {/* 3. Ayuda: guías */}
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setGuiaModalOpen(true)}
-                  className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-xs"
-                  title="Guía: acceso público, tokens (créditos) y cobro"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-inner">
-                    <HelpCircle className="w-4 h-4" aria-hidden />
-                  </span>
-                  <span className="hidden sm:inline">Guía: acceso y tokens</span>
-                </button>
+                {!plan && (
+                  <button
+                    type="button"
+                    onClick={() => setGuiaModalOpen(true)}
+                    className="inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-xs"
+                    title="Guía: acceso público, tokens (créditos) y cobro"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-inner">
+                      <HelpCircle className="w-4 h-4" aria-hidden />
+                    </span>
+                    <span className="hidden sm:inline">Guía: acceso y tokens</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowGuiaAsambleaModal(true)}
@@ -2868,9 +2899,12 @@ Tu participacion es importante. 🏠`
               {asamblea.estado === 'borrador' && (
                 <div className="flex flex-col gap-1">
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
-                    Activa la asamblea para generar el acta y el código de acceso. Los tokens se consumen
-                    cuando los votantes aceptan privacidad en la sesión (las primeras 5 unidades distintas en
-                    la sesión no generan cobro).
+                    Activa la asamblea para generar el acta y el código de acceso.{' '}
+                    {!plan
+                      ? 'Los tokens se consumen cuando los votantes aceptan privacidad en la sesión (las primeras 5 unidades distintas en la sesión no generan cobro).'
+                      : plan.activo
+                        ? ''
+                        : 'Necesitas el plan anual vigente: actívalo en el panel principal.'}
                   </p>
                   <Button
                     onClick={() => handleChangeEstadoAsamblea('activa')}
@@ -3298,12 +3332,14 @@ Tu participacion es importante. 🏠`
         {preguntasAbiertas.length > 0 && (
           <div className="mb-6 flex justify-end">
             <div className="flex flex-col gap-1 items-end">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Registro masivo de votos por unidad no consume tokens (créditos). El consumo principal es por
-                aceptación LOPD cuando los votantes entran por el enlace público; también pueden aplicar
-                envíos masivos por WhatsApp u otras operaciones que la interfaz marque como de pago. El acta
-                con auditoría no descuenta tokens adicionales por ese concepto.
-              </p>
+              {!plan && (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Registro masivo de votos por unidad no consume tokens (créditos). El consumo principal es
+                  por aceptación LOPD cuando los votantes entran por el enlace público; también pueden aplicar
+                  envíos masivos por WhatsApp u otras operaciones que la interfaz marque como de pago. El acta
+                  con auditoría no descuenta tokens adicionales por ese concepto.
+                </p>
+              )}
               <Button
                 variant="outline"
                 onClick={handleAbrirRegistroVotoAdmin}
@@ -3321,62 +3357,64 @@ Tu participacion es importante. 🏠`
           {/* Columna izquierda en desktop; en móvil se muestra después de Preguntas (votos arriba) */}
           <div className="lg:col-span-1 space-y-6 order-2 lg:order-1 min-w-0">
             {/* Billetera de tokens — colapsada por defecto */}
-            <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden min-w-0">
-              <button
-                type="button"
-                onClick={() => setBilleteraColapsada((v) => !v)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-              >
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                  <svg
-                    className="w-5 h-5 text-indigo-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-4-1V7a2 2 0 012-2h2a2 2 0 012 2v1M11 14l2 2 4-4"
-                    />
-                  </svg>
-                  Billetera de tokens (créditos)
-                </h2>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
-                  {tokensDisponibles} tokens (créditos)
-                </span>
-                {billeteraColapsada ? (
-                  <ChevronDown className="w-5 h-5 text-gray-500" />
-                ) : (
-                  <ChevronUp className="w-5 h-5 text-gray-500" />
+            {!plan && (
+              <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setBilleteraColapsada((v) => !v)}
+                  className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                >
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <svg
+                      className="w-5 h-5 text-indigo-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2h-2m-4-1V7a2 2 0 012-2h2a2 2 0 012 2v1M11 14l2 2 4-4"
+                      />
+                    </svg>
+                    Billetera de tokens (créditos)
+                  </h2>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
+                    {tokensDisponibles} tokens (créditos)
+                  </span>
+                  {billeteraColapsada ? (
+                    <ChevronDown className="w-5 h-5 text-gray-500" />
+                  ) : (
+                    <ChevronUp className="w-5 h-5 text-gray-500" />
+                  )}
+                </button>
+                {!billeteraColapsada && (
+                  <div className="px-6 pb-6 pt-0 space-y-3 border-t border-gray-100 dark:border-gray-700">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Referencia: tu conjunto tiene <strong>{costoOperacion}</strong> unidad(es) reales. El
+                      consumo de tokens por aceptación de privacidad en la sesión de votación aplica un umbral
+                      (las primeras 5 unidades distintas en la sesión no cobran).
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setSinTokensModalOpen(true)}
+                      title="Comprar más tokens (créditos) para tu billetera"
+                    >
+                      Comprar tokens (créditos)
+                    </Button>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-gray-100 dark:border-gray-700 mt-3">
+                      <strong>Guía:</strong> activar la asamblea <strong>no</strong> descuenta tokens; se
+                      consumen cuando los votantes aceptan privacidad (tras el umbral de la sesión), y pueden
+                      aplicar envíos masivos u otras operaciones de pago según tu plan. El acta con auditoría
+                      no cobra tokens extra por descargarla.
+                    </p>
+                  </div>
                 )}
-              </button>
-              {!billeteraColapsada && (
-                <div className="px-6 pb-6 pt-0 space-y-3 border-t border-gray-100 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Referencia: tu conjunto tiene <strong>{costoOperacion}</strong> unidad(es) reales. El
-                    consumo de tokens por aceptación de privacidad en la sesión de votación aplica un umbral
-                    (las primeras 5 unidades distintas en la sesión no cobran).
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => setSinTokensModalOpen(true)}
-                    title="Comprar más tokens (créditos) para tu billetera"
-                  >
-                    Comprar tokens (créditos)
-                  </Button>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-gray-100 dark:border-gray-700 mt-3">
-                    <strong>Guía:</strong> activar la asamblea <strong>no</strong> descuenta tokens; se
-                    consumen cuando los votantes aceptan privacidad (tras el umbral de la sesión), y pueden
-                    aplicar envíos masivos u otras operaciones de pago según tu plan. El acta con auditoría no
-                    cobra tokens extra por descargarla.
-                  </p>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Panel de acceso para votantes (entorno de pruebas): credenciales demo o instrucciones para unidades reales */}
             {isDemo && (
@@ -3497,7 +3535,7 @@ Tu participacion es importante. 🏠`
                   <LinkIcon className="w-4 h-4 mr-2" />
                   Acceso Público
                 </h3>
-                {asamblea.estado !== 'finalizada' && (
+                {asamblea.estado !== 'finalizada' && !plan && (
                   <div className="mb-3">
                     <button
                       type="button"
@@ -3635,8 +3673,9 @@ Tu participacion es importante. 🏠`
                     ) : (
                       <>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                          Pulsa la guía de arriba para ver el aviso de estado, las reglas de LOPD y el cobro
-                          por sesión antes de activar.
+                          {plan
+                            ? 'Los votantes aceptan el tratamiento de datos antes de entrar.'
+                            : 'Pulsa la guía de arriba para ver el aviso de estado, las reglas de LOPD y el cobro por sesión antes de activar.'}
                         </p>
                         <Button
                           onClick={handleActivarVotacion}
@@ -3646,8 +3685,9 @@ Tu participacion es importante. 🏠`
                           Activar Votación Pública
                         </Button>
                         <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                          Genera o reutiliza el código y el enlace. La confirmación repite el resumen de
-                          cobro. Cerrar el acceso (más abajo) reinicia la privacidad para la próxima apertura.
+                          Genera o reutiliza el código y el enlace.{' '}
+                          {!plan && 'La confirmación repite el resumen de cobro. '}Cerrar el acceso (más
+                          abajo) reinicia la privacidad para la próxima apertura.
                         </p>
                       </>
                     )}
@@ -3664,13 +3704,15 @@ Tu participacion es importante. 🏠`
                         </span>
                         Votación pública activa
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setGuiaModalOpen(true)}
-                        className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-                      >
-                        Ver reglas LOPD y cobro
-                      </button>
+                      {!plan && (
+                        <button
+                          type="button"
+                          onClick={() => setGuiaModalOpen(true)}
+                          className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                        >
+                          Ver reglas LOPD y cobro
+                        </button>
+                      )}
                     </div>
 
                     {/* Verificación de quórum — visible según Config → Asamblea */}
@@ -3913,8 +3955,10 @@ Tu participacion es importante. 🏠`
                           <p className="text-xs text-red-900/90 dark:text-red-200/90 leading-relaxed">
                             Equivale a <strong>cerrar</strong> el acceso público: el sistema incrementa el
                             número de sesión y la próxima vez que actives la votación pública será una nueva
-                            ronda de LOPD; el cobro de tokens aplicará de nuevo cuando los votantes entren y
-                            acepten.
+                            ronda de privacidad
+                            {plan
+                              ? '.'
+                              : '; el cobro de tokens aplicará de nuevo cuando los votantes entren y acepten.'}
                           </p>
                           <Button
                             onClick={handleDesactivarVotacion}
@@ -4042,13 +4086,15 @@ Tu participacion es importante. 🏠`
                 <Alert className="mb-6 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
                   <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   <AlertTitle className="text-amber-900 dark:text-amber-100">
-                    Límite por saldo de tokens (créditos)
+                    {plan ? 'Límite sin plan anual' : 'Límite por saldo de tokens (créditos)'}
                   </AlertTitle>
                   <AlertDescription className="text-amber-800 dark:text-amber-200">
-                    Con tu saldo actual de tokens (créditos) puedes tener hasta{' '}
-                    {planLimits.max_preguntas_por_asamblea} pregunta
-                    {planLimits.max_preguntas_por_asamblea !== 1 ? 's' : ''} por asamblea. Compra más créditos
-                    (tokens) para crear más preguntas.
+                    {plan ? 'Sin plan vigente' : 'Con tu saldo actual de tokens (créditos)'} puedes tener
+                    hasta {planLimits.max_preguntas_por_asamblea} pregunta
+                    {planLimits.max_preguntas_por_asamblea !== 1 ? 's' : ''} por asamblea.{' '}
+                    {plan
+                      ? 'Activa el plan anual en el panel principal para crear más.'
+                      : 'Compra más créditos (tokens) para crear más preguntas.'}
                     {process.env.NEXT_PUBLIC_PLAN_PRO_URL && (
                       <a
                         href={process.env.NEXT_PUBLIC_PLAN_PRO_URL}
@@ -5771,8 +5817,9 @@ Tu participacion es importante. 🏠`
               el acta se sellará automáticamente en la blockchain de Bitcoin al finalizar.
             </p>
             <p className="text-xs text-muted-foreground/60 mt-1">
-              Puedes reabrir la asamblea después sin cobro por reactivación; el consumo de tokens sigue el
-              modelo de aceptación de privacidad en sesión.
+              {plan
+                ? 'Puedes reabrir la asamblea después mientras el plan esté vigente.'
+                : 'Puedes reabrir la asamblea después sin cobro por reactivación; el consumo de tokens sigue el modelo de aceptación de privacidad en sesión.'}
             </p>
             {(() => {
               const nAbiertas = preguntas.filter((p) => p.estado === 'abierta').length
@@ -5853,8 +5900,14 @@ Tu participacion es importante. 🏠`
             </DialogTitle>
             <DialogDescription>
               Al reabrir la asamblea se permitirá de nuevo el acceso a la votación con el mismo enlace y
-              código. <strong>No se descuentan tokens</strong> al reabrir; el consumo por unidad se registra
-              cuando los votantes aceptan privacidad en la sesión pública.
+              código.
+              {!plan && (
+                <>
+                  {' '}
+                  <strong>No se descuentan tokens</strong> al reabrir; el consumo por unidad se registra
+                  cuando los votantes aceptan privacidad en la sesión pública.
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex flex-col-reverse sm:flex-row gap-3">

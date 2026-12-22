@@ -75,7 +75,14 @@ Según el plan y la configuración, otras acciones pueden debitar créditos (por
 Los créditos adquiridos o bonificados permanecen en la billetera mientras el servicio esté disponible para la cuenta, salvo terminación contractual o incumplimiento. Si en el futuro se ofreciera una promoción con vigencia distinta para el saldo, el plazo se informará de forma explícita antes de aceptar esa promoción.
 En Colombia, la protección al consumidor (por ejemplo Ley 1480 de 2011) limita cláusulas abusivas o contrarias a la buena fe. Las reglas sobre vigencia de saldos prepagados deben ser claras y razonables. Este texto no sustituye asesoría jurídica. Mientras el sistema no aplique caducidad automática del saldo por el solo transcurso del tiempo, no operará tal caducidad; cualquier cambio material se publicará en la versión vigente de estos documentos con fecha de actualización.
 
-8.5 Historial y comprobantes
+8.5 Plan anual por conjunto
+Cuando la plataforma ofrezca el plan anual, estas reglas reemplazan a las de los numerales 8.2 y 8.3 en lo que corresponda:
+- Un pago cubre doce (12) meses para un solo conjunto, contados desde la aprobación del pago. El precio se muestra antes de pagar.
+- Incluye asambleas, preguntas, poderes y actas sin cobro por unidad ni por votante. Los envíos masivos por WhatsApp se descuentan aparte, del saldo de créditos.
+- El plan no se renueva ni se cobra automáticamente. Si se renueva antes del vencimiento, el año nuevo empieza al terminar el vigente.
+- Al vencer, el conjunto conserva la consulta y descarga de sus actas y puede terminar la asamblea que esté en curso, pero no activar ni reabrir otras hasta renovar.
+
+8.6 Historial y comprobantes
 Los movimientos de consumo pueden registrarse en el historial de la plataforma. Los comprobantes emitidos por la pasarela de pago corresponden a esa entidad.
 
 8.6 Consultas y soporte

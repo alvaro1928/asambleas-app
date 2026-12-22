@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
+import { createSessionClient, getVerifiedSession, userHasOrgAccess } from '@/lib/server-auth'
 
 const MIN_TOKENS = 20
 
@@ -14,17 +14,19 @@ function generateShortRef(): string {
  * POST /api/pagos/checkout-url
  * Opción A: Si WOMPI_PRIVATE_KEY está definida, crea un payment link en Wompi y devuelve la URL.
  * Opción B: Si no, devuelve URL con NEXT_PUBLIC_PASARELA_PAGOS_URL + query params.
- * Body: { user_id: string, conjunto_id?: string, cantidad_tokens: number }
+ * Body: { user_id, conjunto_id?, cantidad_tokens } para tokens, o { user_id, conjunto_id, tipo: 'plan_anual' }.
  * Respuesta: { url: string, monto_total_cop: number } o { error }
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const { user_id, conjunto_id, cantidad_tokens } = body as {
+    const { user_id, conjunto_id, cantidad_tokens, tipo } = body as {
       user_id?: string
       conjunto_id?: string
       cantidad_tokens?: number
+      tipo?: string
     }
+    const esPlan = tipo === 'plan_anual'
 
     const userId = typeof user_id === 'string' ? user_id.trim() : null
     const conjId = typeof conjunto_id === 'string' ? conjunto_id.trim() || undefined : undefined
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest) {
 
     const { data: configRow, error: configError } = await supabase
       .from('configuracion_global')
-      .select('precio_por_token_cop')
+      .select('precio_por_token_cop, cobro_plan_anual, precio_plan_anual_cop')
       .eq('key', 'landing')
       .maybeSingle()
 
@@ -70,7 +72,15 @@ export async function POST(request: NextRequest) {
     }
 
     const precioCop = configRow?.precio_por_token_cop != null ? Number(configRow.precio_por_token_cop) : 1500
-    const montoTotalCop = Math.max(0, cantidad * precioCop)
+    if (esPlan && configRow?.cobro_plan_anual !== true) {
+      return NextResponse.json({ error: 'El plan anual todavía no está disponible' }, { status: 409 })
+    }
+    if (esPlan && !conjId) {
+      return NextResponse.json({ error: 'Elige el conjunto para el plan anual' }, { status: 400 })
+    }
+    const montoTotalCop = esPlan
+      ? Number(configRow?.precio_plan_anual_cop)
+      : Math.max(0, cantidad * precioCop)
     const amountInCents = Math.round(montoTotalCop * 100)
 
     const privateKey = process.env.WOMPI_PRIVATE_KEY
@@ -81,10 +91,14 @@ export async function POST(request: NextRequest) {
       }
       const shortRef = generateShortRef()
       const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
+      if (esPlan && !(await userHasOrgAccess(admin, userId, conjId))) {
+        return NextResponse.json({ error: 'No tienes acceso a este conjunto' }, { status: 403 })
+      }
       const { error: refError } = await admin.from('pagos_checkout_ref').insert({
         ref: shortRef,
         user_id: userId,
         amount_cents: amountInCents,
+        ...(esPlan && { tipo: 'plan_anual', organization_id: conjId }),
       })
       if (refError) {
         console.error('POST /api/pagos/checkout-url ref insert:', refError)
@@ -103,8 +117,10 @@ export async function POST(request: NextRequest) {
           Authorization: `Bearer ${privateKey}`,
         },
         body: JSON.stringify({
-          name: 'Tokens - Asambleas App',
-          description: `${cantidad} tokens para tu billetera`,
+          name: esPlan ? 'Plan anual - Asambleas Online' : 'Tokens - Asambleas App',
+          description: esPlan
+            ? 'Plan anual para un conjunto: 12 meses con todas las funciones'
+            : `${cantidad} tokens para tu billetera`,
           single_use: true,
           collect_shipping: false,
           currency: 'COP',
@@ -128,7 +144,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ url: checkoutUrl, monto_total_cop: montoTotalCop })
     }
 
-    const pasarelaBaseUrl = process.env.NEXT_PUBLIC_PASARELA_PAGOS_URL
+    const pasarelaBaseUrl = esPlan ? undefined : process.env.NEXT_PUBLIC_PASARELA_PAGOS_URL
     if (!pasarelaBaseUrl || !pasarelaBaseUrl.startsWith('http')) {
       return NextResponse.json(
         {

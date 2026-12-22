@@ -10,6 +10,8 @@ import { Wallet, Plus, HelpCircle, RefreshCw, ChevronDown, ChevronUp, Menu } fro
 import ConjuntoSelector from '@/components/ConjuntoSelector'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ComprarTokensCTA } from '@/components/ComprarTokensCTA'
+import { PlanAnualCard, PlanBadge } from '@/components/plan/PlanAnual'
+import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { Tooltip as UiTooltip } from '@/components/ui/tooltip'
 import { isAdminEmail } from '@/lib/super-admin'
@@ -36,6 +38,8 @@ export default function DashboardPage() {
     censoDatos: 0,
   })
   const [tokensDisponibles, setTokensDisponibles] = useState<number>(0)
+  /** null = el cobro es por tokens */
+  const [plan, setPlan] = useState<EstadoPlanAnual | null>(null)
   const [costoOperacion, setCostoOperacion] = useState<number>(0)
   const [precioProCop, setPrecioProCop] = useState<number | null>(null)
   const [colorPrincipalHex, setColorPrincipalHex] = useState<string>('#4f46e5')
@@ -89,7 +93,7 @@ export default function DashboardPage() {
       const pago = params.get('pago')
       if (pago === 'ok') {
         setSuccessMessage(
-          'Pago realizado. Tus tokens (créditos) se acreditarán en unos segundos. Si no ves el saldo actualizado en 1 minuto, ve a Configuración → Mis pagos.'
+          'Pago realizado. Se verá reflejado en unos segundos. Si no lo ves en 1 minuto, ve a Configuración → Mis pagos.'
         )
         setTimeout(() => setSuccessMessage(''), 10000)
         window.history.replaceState({}, '', '/dashboard')
@@ -226,6 +230,7 @@ export default function DashboardPage() {
 
       const statusData = statusRes.ok ? await statusRes.json().catch(() => ({})) : null
       setTokensDisponibles(Math.max(0, Number(statusData?.tokens_disponibles ?? 0)))
+      setPlan(statusData?.plan ?? null)
       const unidadesStatus = Math.max(0, Number(statusData?.unidades_conjunto ?? 0))
       setUnidadesCount(unidadesStatus)
       setCostoOperacion(Math.max(0, Number(statusData?.costo_operacion ?? unidadesStatus)))
@@ -481,7 +486,8 @@ export default function DashboardPage() {
               <ConjuntoSelector />
             </div>
             {/* Billetera colapsable — se ajusta al dropdown de Unidades */}
-            {selectedConjuntoId && (
+            {selectedConjuntoId && plan && <PlanBadge plan={plan} />}
+            {selectedConjuntoId && !plan && (
               <div className="min-w-0 w-full sm:w-auto sm:min-w-[200px] rounded-3xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 backdrop-blur-md shadow-lg overflow-hidden shrink-0">
                 <button
                   type="button"
@@ -682,7 +688,10 @@ export default function DashboardPage() {
           )}
 
           {/* Banner: sin tokens o pocos tokens (estilo apps de IA) */}
-          {selectedConjuntoId && tokensDisponibles < costoOperacion && costoOperacion > 0 && (
+          {selectedConjuntoId && plan && (
+            <PlanAnualCard plan={plan} userId={user?.id} conjuntoId={selectedConjuntoId} />
+          )}
+          {selectedConjuntoId && !plan && tokensDisponibles < costoOperacion && costoOperacion > 0 && (
             <ComprarTokensCTA
               conjuntoId={selectedConjuntoId}
               userId={user?.id ?? undefined}
@@ -694,16 +703,18 @@ export default function DashboardPage() {
           )}
 
           {/* Guía — arriba del Bienvenido */}
-          <div className="flex justify-center sm:justify-start">
-            <button
-              type="button"
-              onClick={() => setGuiaModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-3xl border border-slate-200 dark:border-white/20 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-sm"
-            >
-              <HelpCircle className="w-4 h-4 shrink-0" style={{ color: colorPrincipalHex }} />
-              Guía: tokens (créditos) y funcionalidades
-            </button>
-          </div>
+          {!plan && (
+            <div className="flex justify-center sm:justify-start">
+              <button
+                type="button"
+                onClick={() => setGuiaModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-3xl border border-slate-200 dark:border-white/20 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-sm"
+              >
+                <HelpCircle className="w-4 h-4 shrink-0" style={{ color: colorPrincipalHex }} />
+                Guía: tokens (créditos) y funcionalidades
+              </button>
+            </div>
+          )}
 
           {/* Welcome Card — responsive */}
           <div className="rounded-3xl shadow-xl p-6 sm:p-8 border min-w-0 overflow-hidden border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60">
@@ -744,7 +755,7 @@ export default function DashboardPage() {
                 {selectedConjuntoId && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
                     <span className="text-sm text-slate-600 dark:text-slate-400">
-                      Saldo:{' '}
+                      {plan ? 'WhatsApp masivo:' : 'Saldo:'}{' '}
                       <strong className="text-slate-900 dark:text-slate-200">
                         {tokensDisponibles} tokens (créditos)
                       </strong>
@@ -831,7 +842,7 @@ export default function DashboardPage() {
                 </UiTooltip>
                 <UiTooltip
                   className="w-full sm:w-auto"
-                  content="Ver y crear asambleas, preguntas y votaciones del conjunto. Los tokens (créditos) solo se consumen al activar una asamblea."
+                  content="Ver y crear asambleas, preguntas y votaciones del conjunto."
                 >
                   <Link
                     href="/dashboard/asambleas"

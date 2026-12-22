@@ -20,7 +20,7 @@ export async function GET() {
     const supabase = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } })
 
     const selectBase =
-      'titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, texto_hero_precio, texto_ahorro, cta_whatsapp_text'
+      'titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, texto_hero_precio, texto_ahorro, cta_whatsapp_text, cobro_plan_anual, precio_plan_anual_cop'
 
     type ConfigPublicRow = {
       titulo?: string | null
@@ -33,6 +33,8 @@ export async function GET() {
       texto_ahorro?: string | null
       cta_whatsapp_text?: string | null
       ventana_gracia_activacion_dias?: number | null
+      cobro_plan_anual?: boolean
+      precio_plan_anual_cop?: number
     }
 
     const primera = await supabase
@@ -76,6 +78,8 @@ export async function GET() {
       texto_ahorro: row?.texto_ahorro ?? null,
       cta_whatsapp_text: row?.cta_whatsapp_text?.trim() || 'Escribir por WhatsApp',
       ventana_gracia_activacion_dias: ventanaGraciaDias,
+      /** null = el cobro es por tokens */
+      precio_plan_anual_cop: row?.cobro_plan_anual === true ? Number(row.precio_plan_anual_cop) : null,
     })
     res.headers.set('Cache-Control', 'no-store, max-age=0')
     return res

@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
-import { acreditarPago } from '@/lib/billetera'
+import { acreditarPago, acreditarPlanAnual, buscarCompra, problemaCompraPlan } from '@/lib/billetera'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
 import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
@@ -62,7 +62,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    let userId: string | null = null
     const linkId = paymentLinkId && typeof paymentLinkId === 'string' ? paymentLinkId.trim() : null
     if (!linkId) {
       return NextResponse.json(
@@ -92,16 +91,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { data: refRow } = await supabase
-      .from('pagos_checkout_ref')
-      .select('user_id')
-      .eq('ref', sku.trim())
-      .limit(1)
-      .maybeSingle()
-    if (refRow && typeof (refRow as { user_id?: string }).user_id === 'string') {
-      userId = (refRow as { user_id: string }).user_id
-    }
-    if (!userId) {
+    const compra = await buscarCompra(supabase, sku)
+    const userId = compra?.user_id
+    if (!compra || !userId) {
       return NextResponse.json(
         {
           error:
@@ -111,6 +103,25 @@ export async function POST(request: NextRequest) {
         },
         { status: 404 }
       )
+    }
+
+    if (compra.tipo === 'plan_anual') {
+      const problema = problemaCompraPlan(compra, amountInCents)
+      if (problema) return NextResponse.json({ error: problema }, { status: 400 })
+      const { acreditado, vence } = await acreditarPlanAnual(supabase, {
+        transactionId: txId,
+        userId,
+        montoCentavos: amountInCents,
+        organizationId: compra.organization_id!,
+      })
+      return NextResponse.json({
+        ok: true,
+        message: acreditado
+          ? 'Pago reprocesado; plan anual activado.'
+          : 'Ya estaba procesada; no se suma otro año.',
+        vence,
+        wompi_transaction_id: txId,
+      })
     }
 
     const { data: configRow } = await supabase

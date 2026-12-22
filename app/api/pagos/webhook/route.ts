@@ -2,7 +2,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createHash, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { logRouteError } from '@/lib/route-errors'
-import { acreditarPago } from '@/lib/billetera'
+import {
+  acreditarPago,
+  acreditarPlanAnual,
+  buscarCompra,
+  problemaCompraPlan,
+  type CompraRef,
+} from '@/lib/billetera'
 import { registrarTransaccionPago } from '@/lib/super-admin'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -170,7 +176,7 @@ export async function GET() {
 /**
  * POST /api/pagos/webhook
  * Webhook Wompi: evento transaction.updated.
- * Modelo Billetera de Tokens por Gestor (sin suscripciones ni planes anuales).
+ * Acredita tokens al gestor o, si el enlace era del plan anual, activa un año para el conjunto.
  *
  * Compatible con todos los métodos de pago del checkout Wompi: PSE, tarjetas, Nequi,
  * Bancolombia, QR interoperable, Daviplata, corresponsal, Compra y Paga Después, SU+ Pay, etc.
@@ -283,15 +289,13 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
   let userId = extractUserIdFromReference(reference)
+  let compra: CompraRef | null = null
+  // Si Wompi no respondió no se sabe de quién es el pago: se responde 500 para que lo reintente.
+  let consultaFallida = false
   if (!userId && reference && typeof reference === 'string') {
-    const { data: refRow } = await supabase
-      .from('pagos_checkout_ref')
-      .select('user_id')
-      .eq('ref', reference.trim())
-      .limit(1)
-      .maybeSingle()
-    if (refRow && typeof (refRow as { user_id?: string }).user_id === 'string') {
-      userId = (refRow as { user_id: string }).user_id
+    compra = await buscarCompra(supabase, reference)
+    if (compra) {
+      userId = compra.user_id
       console.log('[webhook pagos] user_id resuelto por referencia en pagos_checkout_ref')
     }
   }
@@ -308,6 +312,7 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
         const txRes = await fetch(`${baseUrl}/transactions/${encodeURIComponent(txId)}`, {
           headers: { Authorization: `Bearer ${privateKey}` },
         })
+        if (txRes.status >= 500) consultaFallida = true
         const txJson = await txRes.json().catch(() => ({}))
         const dataTx = txJson?.data ?? txJson
         const fromTx = dataTx?.payment_link_id ?? dataTx?.paymentLinkId ?? null
@@ -322,6 +327,7 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
           )
         }
       } catch (e) {
+        consultaFallida = true
         console.error('[webhook pagos] Error al obtener transaction por id:', e)
       }
     }
@@ -338,20 +344,16 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
         const linkRes = await fetch(`${baseUrl}/payment_links/${encodeURIComponent(linkIdToResolve)}`, {
           headers: { Authorization: `Bearer ${privateKey}` },
         })
+        if (linkRes.status >= 500) consultaFallida = true
         const linkJson = await linkRes.json().catch(() => ({}))
         const data = linkJson?.data ?? linkJson
         const sku =
           (typeof data?.sku === 'string' ? data.sku : null) ??
           (typeof data?.attributes?.sku === 'string' ? data.attributes.sku : null)
         if (sku && typeof sku === 'string') {
-          const { data: refRow } = await supabase
-            .from('pagos_checkout_ref')
-            .select('user_id')
-            .eq('ref', sku.trim())
-            .limit(1)
-            .maybeSingle()
-          if (refRow && typeof (refRow as { user_id?: string }).user_id === 'string') {
-            userId = (refRow as { user_id: string }).user_id
+          compra = await buscarCompra(supabase, sku)
+          if (compra) {
+            userId = compra.user_id
             console.log('[webhook pagos] user_id resuelto por payment_link + sku:', sku)
           } else {
             console.log('[webhook pagos] sku del link no encontrado en pagos_checkout_ref:', sku)
@@ -365,6 +367,7 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
           )
         }
       } catch (e) {
+        consultaFallida = true
         console.error('[webhook pagos] Error al obtener payment link:', e)
       }
     } else if (!userId) {
@@ -375,6 +378,7 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
   }
 
   if (status === STATUS_APPROVED) {
+    if (!userId && consultaFallida) throw new Error('No se pudo consultar el pago en Wompi')
     if (!userId) {
       console.error(
         '[webhook pagos] APPROVED pero user_id no resuelto. reference:',
@@ -409,6 +413,28 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
         'Evento aprobado sin id de transacción'
       )
       return NextResponse.json({ received: true, skipped: 'sin_transaction_id' }, { status: 200 })
+    }
+
+    if (compra?.tipo === 'plan_anual') {
+      const problema = problemaCompraPlan(compra, amountInCents)
+      if (problema) {
+        console.error('[webhook pagos] Plan anual por revisar:', { txId, problema })
+        await registrarTransaccionPago(supabase, {
+          organization_id: compra.organization_id,
+          monto: amountInCents,
+          wompi_transaction_id: txId,
+          estado: 'POR_REVISAR',
+          user_id: userId,
+        })
+        return NextResponse.json({ received: true, skipped: 'plan_por_revisar' })
+      }
+      const { acreditado, vence } = await acreditarPlanAnual(supabase, {
+        transactionId: txId,
+        userId,
+        montoCentavos: amountInCents,
+        organizationId: compra.organization_id!,
+      })
+      return NextResponse.json({ received: true, plan_anual: true, acreditado, vence })
     }
 
     const { data: configRow } = await supabase
@@ -621,7 +647,8 @@ async function processWompiWebhookPost(request: NextRequest): Promise<NextRespon
       .not('organization_id', 'is', null)
       .limit(1)
       .maybeSingle()
-    orgIdForDeclined = (profByOrg as { organization_id?: string } | null)?.organization_id ?? null
+    orgIdForDeclined =
+      compra?.organization_id ?? (profByOrg as { organization_id?: string } | null)?.organization_id ?? null
     if (!orgIdForDeclined) {
       const { data: orgOwner } = await supabase
         .from('organizations')

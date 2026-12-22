@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { PRECIO_PLAN_ANUAL_COP } from '@/lib/plan-anual'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
 import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
@@ -27,7 +28,7 @@ export async function GET() {
     })
 
     const selectBase =
-      'id, key, titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, texto_hero_precio, texto_ahorro, cta_whatsapp_text, acta_blockchain_ots_enabled'
+      'id, key, titulo, subtitulo, whatsapp_number, color_principal_hex, precio_por_token_cop, bono_bienvenida_tokens, texto_hero_precio, texto_ahorro, cta_whatsapp_text, acta_blockchain_ots_enabled, cobro_plan_anual, precio_plan_anual_cop'
 
     type LandingConfigRow = {
       id?: string
@@ -42,6 +43,8 @@ export async function GET() {
       texto_ahorro?: string | null
       cta_whatsapp_text?: string | null
       acta_blockchain_ots_enabled?: boolean | null
+      cobro_plan_anual?: boolean
+      precio_plan_anual_cop?: number
       ventana_gracia_activacion_dias?: number | null
     }
 
@@ -94,6 +97,8 @@ export async function GET() {
       cta_whatsapp_text: row?.cta_whatsapp_text?.trim() || 'Contactanos',
       acta_blockchain_ots_enabled: row?.acta_blockchain_ots_enabled === true,
       ventana_gracia_activacion_dias: diasGracia,
+      cobro_plan_anual: row?.cobro_plan_anual === true,
+      precio_plan_anual_cop: Number(row?.precio_plan_anual_cop) || PRECIO_PLAN_ANUAL_COP,
     })
   } catch (e) {
     console.error('super-admin configuracion-landing GET:', e)
@@ -133,6 +138,8 @@ export async function PATCH(request: NextRequest) {
       cta_whatsapp_text,
       acta_blockchain_ots_enabled,
       ventana_gracia_activacion_dias,
+      cobro_plan_anual,
+      precio_plan_anual_cop,
     } = body as {
       titulo?: string
       subtitulo?: string
@@ -145,6 +152,8 @@ export async function PATCH(request: NextRequest) {
       cta_whatsapp_text?: string
       acta_blockchain_ots_enabled?: boolean
       ventana_gracia_activacion_dias?: number
+      cobro_plan_anual?: boolean
+      precio_plan_anual_cop?: number
     }
 
     const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey, {
@@ -183,6 +192,18 @@ export async function PATCH(request: NextRequest) {
       updates.ventana_gracia_activacion_dias = Number.isFinite(n) && n >= 1 && n <= 90 ? Math.floor(n) : 5
     }
 
+    if (cobro_plan_anual !== undefined) updates.cobro_plan_anual = cobro_plan_anual === true
+    if (precio_plan_anual_cop !== undefined) {
+      const precio = Math.round(Number(precio_plan_anual_cop))
+      if (!(precio >= 1000 && precio <= 20_000_000)) {
+        return NextResponse.json(
+          { error: 'El precio del plan anual debe estar entre $1.000 y $20.000.000' },
+          { status: 400 }
+        )
+      }
+      updates.precio_plan_anual_cop = precio
+    }
+
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ error: 'Falta al menos un campo para actualizar' }, { status: 400 })
     }
@@ -214,6 +235,8 @@ export async function PATCH(request: NextRequest) {
             typeof updates.ventana_gracia_activacion_dias === 'number'
               ? updates.ventana_gracia_activacion_dias
               : 5,
+          cobro_plan_anual: updates.cobro_plan_anual ?? false,
+          precio_plan_anual_cop: updates.precio_plan_anual_cop ?? PRECIO_PLAN_ANUAL_COP,
         })
         .select()
         .single()

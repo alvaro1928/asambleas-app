@@ -10,11 +10,13 @@ import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { useToast } from '@/components/providers/ToastProvider'
+import { fechaPlan, type EstadoPlanAnual } from '@/lib/plan-anual'
 
 interface ConjuntoRow {
   id: string
   name: string
   puede_eliminar?: boolean
+  plan?: EstadoPlanAnual
 }
 
 export default function SuperAdminConjuntosPage() {
@@ -56,6 +58,7 @@ export default function SuperAdminConjuntosPage() {
           id: c.id,
           name: c.name,
           puede_eliminar: c.puede_eliminar !== false,
+          plan: c.plan,
         }))
         setConjuntos(rows)
       } catch {
@@ -103,6 +106,34 @@ export default function SuperAdminConjuntosPage() {
       toast.success('Conjunto eliminado correctamente')
     } finally {
       setDeleting(false)
+    }
+  }
+
+  const [planEnCurso, setPlanEnCurso] = useState<string | null>(null)
+  const cambiarPlan = async (c: ConjuntoRow, accion: 'agregar_cortesia' | 'anular') => {
+    const pregunta =
+      accion === 'agregar_cortesia'
+        ? `¿Dar un año gratis de plan a «${c.name}»?`
+        : `¿Quitar el plan anual de «${c.name}»? Se anulan también las renovaciones pagadas. No devuelve dinero.`
+    if (!window.confirm(pregunta)) return
+    setPlanEnCurso(c.id)
+    try {
+      const res = await fetch('/api/super-admin/conjuntos', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: c.id, accion }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast.error(data?.error || 'Error al actualizar el plan')
+        return
+      }
+      setConjuntos((prev) => prev.map((x) => (x.id === c.id ? { ...x, plan: data.plan } : x)))
+      toast.success('Plan actualizado')
+    } catch {
+      toast.error('Error al actualizar el plan')
+    } finally {
+      setPlanEnCurso(null)
     }
   }
 
@@ -173,15 +204,14 @@ export default function SuperAdminConjuntosPage() {
           <table className="w-full text-sm text-left min-w-[200px]">
             <thead className="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300 uppercase text-xs">
               <tr>
-                <th className="px-4 sm:px-6 py-3">Nombre</th>
-                <th className="px-4 sm:px-6 py-3 text-right">Tipo</th>
+                <th className="px-4 sm:px-6 py-3">Conjunto y plan anual</th>
                 <th className="px-4 sm:px-6 py-3 text-right w-20">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {conjuntosVisibles.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-4 sm:px-6 py-12 text-center text-gray-500">
+                  <td colSpan={2} className="px-4 sm:px-6 py-12 text-center text-gray-500">
                     {conjuntos.length === 0
                       ? 'No hay conjuntos registrados.'
                       : 'Ningún conjunto coincide con el filtro.'}
@@ -195,9 +225,35 @@ export default function SuperAdminConjuntosPage() {
                         <Building2 className="w-4 h-4 text-gray-400 shrink-0" />
                         <span className="font-medium text-gray-900 dark:text-white truncate">{c.name}</span>
                       </div>
-                    </td>
-                    <td className="px-4 sm:px-6 py-3 sm:py-4 text-right text-gray-500 dark:text-gray-400 text-xs">
-                      Organización
+                      <div className="mt-1 pl-6 text-sm text-gray-600 dark:text-gray-300">
+                        <p>
+                          {c.plan?.vence
+                            ? `${c.plan.activo ? 'Hasta el' : 'Venció el'} ${fechaPlan(c.plan.vence)}`
+                            : 'Sin plan'}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={planEnCurso === c.id}
+                            onClick={() => cambiarPlan(c, 'agregar_cortesia')}
+                          >
+                            Dar un año
+                          </Button>
+                          {c.plan?.activo && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              disabled={planEnCurso === c.id}
+                              onClick={() => cambiarPlan(c, 'anular')}
+                            >
+                              Quitar
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 sm:px-6 py-3 sm:py-4 text-right">
                       <Button

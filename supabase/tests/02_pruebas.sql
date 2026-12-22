@@ -132,3 +132,77 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM resolver_votante(v_asm, 'apo@x.co')), 'el apoderado aprobado no puede votar';
   DELETE FROM poderes WHERE id = v_id;
 END $$;
+
+-- Plan anual: apagado no cambia nada; encendido exige plan, no cobra por unidad y un pago repetido no suma otro año.
+DO $$
+DECLARE
+  v_a uuid := '00000000-0000-0000-0000-00000000000a';
+  v_b uuid := '00000000-0000-0000-0000-00000000000b';
+  v_asm uuid; v_vence timestamptz; v_r record; v_saldo int; v_j jsonb;
+  v_gestor text := '{"sub":"00000000-0000-0000-0000-0000000000a1","email":"gestorA@x.co","role":"authenticated"}';
+BEGIN
+  INSERT INTO configuracion_global(key) VALUES ('landing') ON CONFLICT (key) DO NOTHING;
+  ASSERT NOT cobro_plan_anual_activo(), 'debe nacer apagado';
+  INSERT INTO asambleas(organization_id, nombre, fecha, estado) VALUES (v_a, 'Con tokens', now(), 'activa');
+
+  UPDATE configuracion_global SET cobro_plan_anual = true WHERE key = 'landing';
+  INSERT INTO asambleas(organization_id, nombre, fecha, estado) VALUES (v_a, 'Nueva', now(), 'borrador') RETURNING id INTO v_asm;
+  PERFORM set_config('request.jwt.claims', v_gestor, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN UPDATE asambleas SET estado = 'activa' WHERE id = v_asm; RAISE EXCEPTION 'FALLO: activó sin plan';
+  EXCEPTION WHEN SQLSTATE 'PT402' THEN NULL; END;
+  BEGIN PERFORM activar_votacion_publica(v_asm, 'https://x'); RAISE EXCEPTION 'FALLO: abrió votación sin plan';
+  EXCEPTION WHEN SQLSTATE 'PT402' THEN NULL; END;
+  UPDATE asambleas SET is_demo = true, estado = 'activa' WHERE id = v_asm;
+  BEGIN UPDATE asambleas SET is_demo = false WHERE id = v_asm; RAISE EXCEPTION 'FALLO: demo convertida en real';
+  EXCEPTION WHEN SQLSTATE 'PT402' THEN NULL; END;
+  UPDATE asambleas SET is_demo = false, estado = 'borrador' WHERE id = v_asm;
+  BEGIN INSERT INTO suscripciones(organization_id, inicio, vence, origen) VALUES (v_a, now(), now() + interval '9 years', 'cortesia');
+    RAISE EXCEPTION 'FALLO: el gestor se regaló un plan';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM agregar_plan_anual(v_a, 'cortesia'); RAISE EXCEPTION 'FALLO: el gestor llamó al alta';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  -- La que ya estaba en curso sigue: cerrar y abrir el acceso no pide plan.
+  UPDATE asambleas SET acceso_publico = false WHERE id = '00000000-0000-0000-0000-0000000000aa';
+  UPDATE asambleas SET acceso_publico = true WHERE id = '00000000-0000-0000-0000-0000000000aa';
+  RESET ROLE;
+
+  SELECT * INTO v_r FROM acreditar_plan_anual('plan-1', '00000000-0000-0000-0000-0000000000a1', 60000000, v_a);
+  ASSERT v_r.acreditado AND v_r.vence = now() + interval '1 year', 'primer año';
+  SELECT * INTO v_r FROM acreditar_plan_anual('plan-1', '00000000-0000-0000-0000-0000000000a1', 60000000, v_a);
+  ASSERT NOT v_r.acreditado AND v_r.vence = now() + interval '1 year', 'pago repetido sumó otro año';
+  ASSERT (SELECT count(*) FROM pagos_log WHERE wompi_transaction_id = 'plan-1') = 1, 'pago duplicado en el historial';
+  ASSERT agregar_plan_anual(v_a, 'cortesia') = now() + interval '1 year' + interval '1 year', 'la renovación no se suma al final';
+  ASSERT plan_anual_vigente(v_a) AND NOT plan_anual_vigente(v_b), 'vigencia por conjunto';
+
+  SET LOCAL ROLE authenticated;
+  UPDATE asambleas SET estado = 'activa' WHERE id = v_asm;
+  ASSERT (SELECT count(*) FROM suscripciones) = 2, 'el gestor no ve su plan';
+  RESET ROLE;
+
+  -- Consentimiento de más de 5 unidades sin descuento.
+  SELECT max(tokens_disponibles) INTO v_saldo FROM profiles WHERE user_id = '00000000-0000-0000-0000-0000000000a1';
+  UPDATE asambleas SET session_seq = session_seq + 50, session_mode = 'voting', acceso_publico = true WHERE id = '00000000-0000-0000-0000-0000000000aa';
+  FOR v_r IN SELECT split_part(email, ';', 1) AS e FROM unidades WHERE organization_id = v_a AND email IS NOT NULL LOOP
+    v_j := registrar_consentimiento_y_consumo_sesion('AAAA-1111', v_r.e);
+    ASSERT (v_j ->> 'ok')::boolean AND (v_j ->> 'tokens_cobrados')::int = 0, v_j::text;
+  END LOOP;
+  ASSERT (SELECT max(tokens_disponibles) FROM profiles WHERE user_id = '00000000-0000-0000-0000-0000000000a1') = v_saldo, 'descontó tokens con plan anual';
+
+  -- Vencido: lo que está en curso sigue; reabrir o activar otra, no.
+  UPDATE suscripciones SET inicio = now() - interval '2 years', vence = now() - interval '1 day' WHERE organization_id = v_a;
+  UPDATE asambleas SET acceso_publico = true WHERE id = v_asm;
+  UPDATE asambleas SET estado = 'finalizada', acceso_publico = false WHERE id = v_asm;
+  BEGIN UPDATE asambleas SET estado = 'activa' WHERE id = v_asm; RAISE EXCEPTION 'FALLO: reabrió con plan vencido';
+  EXCEPTION WHEN SQLSTATE 'PT402' THEN NULL; END;
+  UPDATE configuracion_global SET cobro_plan_anual = false WHERE key = 'landing';
+  UPDATE asambleas SET estado = 'activa' WHERE id = v_asm;
+
+  -- Apagado otra vez: vuelve a cobrar desde la sexta unidad.
+  UPDATE asambleas SET session_seq = session_seq + 1 WHERE id = '00000000-0000-0000-0000-0000000000aa';
+  FOR v_r IN SELECT split_part(email, ';', 1) AS e FROM unidades WHERE organization_id = v_a AND email IS NOT NULL LOOP
+    PERFORM registrar_consentimiento_y_consumo_sesion('AAAA-1111', v_r.e);
+  END LOOP;
+  ASSERT (SELECT max(tokens_disponibles) FROM profiles WHERE user_id = '00000000-0000-0000-0000-0000000000a1') < v_saldo, 'apagado debe cobrar tokens como antes';
+END $$;
+\echo 'OK: plan anual'

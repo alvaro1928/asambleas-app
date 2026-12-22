@@ -50,6 +50,11 @@ export function getEffectivePlanLimits(tokensGestor: number, unidadesDelConjunto
   return LIMITES_SIN_TOKENS
 }
 
+/** Límites con cobro anual: completos con plan vigente o si la asamblea ya está en curso. */
+export function getLimitesPlanAnual(planActivo: boolean, asambleaEnCurso: boolean): PlanLimits {
+  return planActivo || asambleaEnCurso ? LIMITES_CON_TOKENS : LIMITES_SIN_TOKENS
+}
+
 export { getCostoEnTokens, puedeRealizarOperacion } from './costo-tokens'
 
 /** Tipo para precios/config desde API (solo precios por token, sin suscripción ni planes anuales). */

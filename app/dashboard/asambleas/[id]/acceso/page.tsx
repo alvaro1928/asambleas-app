@@ -235,6 +235,7 @@ export default function AsambleaAccesoPage() {
     return () => mq.removeEventListener('change', fn)
   }, [])
   const [tokensDisponibles, setTokensDisponibles] = useState<number>(0)
+  const [cobroAnual, setCobroAnual] = useState(false)
   const [totalUnidadesConjunto, setTotalUnidadesConjunto] = useState<number>(0)
   const [verificacionActiva, setVerificacionActiva] = useState(false)
   const [toggling, setToggling] = useState(false)
@@ -374,6 +375,7 @@ export default function AsambleaAccesoPage() {
         if (res.ok) {
           const status = await res.json().catch(() => ({}))
           setTokensDisponibles(Math.max(0, Number(status.tokens_disponibles ?? 0)))
+          setCobroAnual(!!status.plan)
           setTotalUnidadesConjunto(Math.max(0, Number(status.unidades_conjunto ?? 0)))
         }
       }
@@ -1018,7 +1020,8 @@ export default function AsambleaAccesoPage() {
     )
   }
 
-  const saldoInsuficiente = totalUnidadesConjunto > 0 && tokensDisponibles < totalUnidadesConjunto
+  const saldoInsuficiente =
+    !cobroAnual && totalUnidadesConjunto > 0 && tokensDisponibles < totalUnidadesConjunto
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-[#0B0E14]">

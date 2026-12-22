@@ -5,6 +5,8 @@ import JSZip from 'jszip'
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { PlanBadge } from '@/components/plan/PlanAnual'
+import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -206,6 +208,7 @@ export default function ActaPage() {
   const [auditoria, setAuditoria] = useState<Record<string, AuditRow[]>>({})
   const [incluyeActaDetallada, setIncluyeActaDetallada] = useState(false)
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
+  const [plan, setPlan] = useState<EstadoPlanAnual | null>(null)
   const [costoOperacion, setCostoOperacion] = useState(0)
   /** Por pregunta: unidades que no participaron (no votaron) en esa pregunta */
   const [unidadesNoParticipationPorPregunta, setUnidadesNoParticipationPorPregunta] = useState<
@@ -344,6 +347,7 @@ export default function ActaPage() {
         !!statusData?.puede_operar || yaPagada || estado === 'activa' || estado === 'finalizada'
       )
       setTokensDisponibles(Math.max(0, Number(statusData?.tokens_disponibles ?? 0)))
+      setPlan(statusData?.plan ?? null)
       setCostoOperacion(Math.max(0, Number(statusData?.costo_operacion ?? 0)))
 
       const configRes = await fetch('/api/configuracion-global', { cache: 'no-store' })
@@ -1057,17 +1061,28 @@ export default function ActaPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 text-center">
           <FileText className="w-16 h-16 text-amber-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Tokens insuficientes</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
-            Saldo insuficiente para acceder al acta con el detalle completo. Tu plan exige un saldo mínimo en
-            billetera (habitualmente alineado al tamaño del conjunto). Eso no es un cobro extra por la versión
-            con auditoría: no se descuenta un token adicional por descargar el PDF con tabla de auditoría.
-            Recarga o compra más créditos para cumplir el requisito.
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            Tu billetera: <strong>{tokensDisponibles} tokens (créditos)</strong>
-            {costoOperacion > 0 && <> • Costo al activar asamblea: {costoOperacion} tokens (créditos)</>}
-          </p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+            {plan ? 'Activa la asamblea primero' : 'Tokens insuficientes'}
+          </h1>
+          {plan ? (
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              El acta se genera cuando la asamblea está activa o finalizada. Para activarla, el conjunto
+              necesita el plan anual vigente.
+            </p>
+          ) : (
+            <>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                Saldo insuficiente para acceder al acta con el detalle completo. Tu plan exige un saldo mínimo
+                en billetera (habitualmente alineado al tamaño del conjunto). Eso no es un cobro extra por la
+                versión con auditoría: no se descuenta un token adicional por descargar el PDF con tabla de
+                auditoría. Recarga o compra más créditos para cumplir el requisito.
+              </p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                Tu billetera: <strong>{tokensDisponibles} tokens (créditos)</strong>
+                {costoOperacion > 0 && <> • Costo al activar asamblea: {costoOperacion} tokens (créditos)</>}
+              </p>
+            </>
+          )}
           <Link href={`/dashboard/asambleas/${params.id}`}>
             <Button variant="outline" className="mb-4">
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -1086,14 +1101,22 @@ export default function ActaPage() {
         <div className="max-w-lg w-full bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 text-center">
           <FileText className="w-16 h-16 text-indigo-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Generar acta</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-4">
-            El cobro es <strong>solo al activar la asamblea</strong> (una vez). Si ya activaste, puedes
-            generar el acta sin nuevo cobro. Una vez generada, podrás descargar el PDF (con auditoría o
-            versión pública) cuando lo necesites.
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            Tu saldo: <strong>{tokensDisponibles} tokens (créditos)</strong>
-          </p>
+          {plan ? (
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              Después podrás descargar el PDF, con auditoría o en versión pública, cuando lo necesites.
+            </p>
+          ) : (
+            <>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                El cobro es <strong>solo al activar la asamblea</strong> (una vez). Si ya activaste, puedes
+                generar el acta sin nuevo cobro. Una vez generada, podrás descargar el PDF (con auditoría o
+                versión pública) cuando lo necesites.
+              </p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                Tu saldo: <strong>{tokensDisponibles} tokens (créditos)</strong>
+              </p>
+            </>
+          )}
           {generarError && <p className="text-sm text-amber-600 dark:text-amber-400 mb-4">{generarError}</p>}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href={`/dashboard/asambleas/${params.id}`}>
@@ -1154,14 +1177,18 @@ export default function ActaPage() {
               Volver
             </Button>
           </Link>
-          <div className="flex items-center gap-2 rounded-3xl bg-slate-100 dark:bg-slate-800 px-3 py-2 border border-slate-200 dark:border-slate-600">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
-            <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-              {tokensDisponibles} tokens (créditos)
-            </span>
-          </div>
+          {plan ? (
+            <PlanBadge plan={plan} />
+          ) : (
+            <div className="flex items-center gap-2 rounded-3xl bg-slate-100 dark:bg-slate-800 px-3 py-2 border border-slate-200 dark:border-slate-600">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Billetera:</span>
+              <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                {tokensDisponibles} tokens (créditos)
+              </span>
+            </div>
+          )}
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Acta generada. Descarga el PDF cuando lo necesites (no consume más tokens).
+            Acta generada. Descarga el PDF cuando lo necesites{plan ? '' : ' (no consume más tokens)'}.
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">

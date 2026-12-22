@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCostoEnTokens } from '@/lib/costo-tokens'
+import { PRECIO_PLAN_ANUAL_COP, resumirPlan } from '@/lib/plan-anual'
 import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 export const dynamic = 'force-dynamic'
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic'
  * GET /api/dashboard/organization-status?organization_id=xxx
  * Modelo Billetera de Tokens por Gestor.
  * Devuelve tokens_disponibles del gestor (perfil), unidades del conjunto y costo (1 token = 1 unidad).
+ * `plan` es null mientras el cobro sea por tokens; con el plan anual encendido, manda sobre los tokens.
  * Solo si el usuario tiene perfil en esa organización.
  */
 export async function GET(request: NextRequest) {
@@ -74,11 +76,28 @@ export async function GET(request: NextRequest) {
     const costoInt = Math.max(0, Math.floor(Number(costo)))
     const puedeOperar = tokensInt >= costoInt
 
+    const { data: config } = await supabase
+      .from('configuracion_global')
+      .select('cobro_plan_anual, precio_plan_anual_cop')
+      .eq('key', 'landing')
+      .maybeSingle()
+    let plan = null
+    if (config?.cobro_plan_anual === true) {
+      const { data: suscripciones, error: planError } = await supabase
+        .from('suscripciones')
+        .select('inicio, vence')
+        .eq('organization_id', organizationId)
+        .is('anulada_at', null)
+      if (planError) throw planError
+      plan = resumirPlan(suscripciones ?? [], Number(config.precio_plan_anual_cop) || PRECIO_PLAN_ANUAL_COP)
+    }
+
     return NextResponse.json({
+      plan,
       tokens_disponibles: tokensInt,
       unidades_conjunto: unidades,
       costo_operacion: costoInt,
-      puede_operar: puedeOperar,
+      puede_operar: plan ? plan.activo : puedeOperar,
     })
   } catch (e) {
     console.error('organization-status:', e)

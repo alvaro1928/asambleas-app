@@ -97,6 +97,9 @@ export async function POST(request: NextRequest) {
       .eq('id', asamblea_id)
 
     if (updateAsamblea) {
+      // PT402: el plan anual está encendido y el conjunto no lo tiene vigente (ver trigger exigir_plan_anual).
+      if (updateAsamblea.code === 'PT402')
+        return NextResponse.json({ error: updateAsamblea.message }, { status: 402 })
       return NextResponse.json({ error: updateAsamblea.message }, { status: 500 })
     }
 
