@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { normalizeCodigoAccesoFromUrl } from '@/lib/codigoAcceso'
 import { verifyDelegadoToken } from '@/lib/delegado-verify'
 import { resolverVotante } from '@/lib/votante-server'
+import { exigirPase } from '@/lib/pase-voto'
 
 export const dynamic = 'force-dynamic'
 
@@ -71,6 +72,8 @@ export async function POST(request: NextRequest) {
       }
     } else {
       const identificador = typeof body.identificador === 'string' ? body.identificador.trim() : ''
+      const sinPase = await exigirPase(request, admin, asambleaId, identificador)
+      if (sinPase) return sinPase
       const propias = new Set(
         identificador ? (await resolverVotante(admin, asambleaId, identificador)).map((u) => u.unidad_id) : []
       )

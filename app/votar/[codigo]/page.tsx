@@ -1,5 +1,6 @@
 'use client'
 
+import { CodigoVoto } from '@/components/votar/CodigoVoto'
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -52,6 +53,10 @@ const QRCodeSVG = dynamic(() => import('qrcode.react').then((m) => ({ default: m
     <div className="bg-gray-200 dark:bg-gray-700 animate-pulse rounded-xl min-w-[160px] min-h-[160px] sm:min-w-[200px] sm:min-h-[200px]" />
   ),
 })
+
+const CODIGO_REQUERIDO = 'CODIGO_REQUERIDO'
+/** La asamblea pide confirmar identidad: no es un fallo, se muestra el paso del código. */
+class CodigoRequeridoError extends Error {}
 
 const STORAGE_EMAIL_KEY = (codigo: string) => `votar_email_${codigo}`
 const STORAGE_SESSION_STATE_KEY = (codigo: string) => `votar_session_state_${codigo}`
@@ -194,7 +199,14 @@ export default function VotacionPublicaPage() {
   const toast = useToast()
 
   const [step, setStep] = useState<
-    'validando' | 'email' | 'verificando' | 'consentimiento' | 'rechazo_consentimiento' | 'votar' | 'error'
+    | 'validando'
+    | 'email'
+    | 'codigo'
+    | 'verificando'
+    | 'consentimiento'
+    | 'rechazo_consentimiento'
+    | 'votar'
+    | 'error'
   >('validando')
   const router = useRouter()
   const [asamblea, setAsamblea] = useState<AsambleaInfo | null>(null)
@@ -523,6 +535,13 @@ export default function VotacionPublicaPage() {
 
   const handleCerrarSesionVotante = () => {
     marcarSalidaQuorum()
+    // En un equipo compartido, el siguiente no debe heredar la identidad ya confirmada.
+    fetch('/api/votar/codigo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'salir', codigo, identificador: email }),
+      keepalive: true,
+    }).catch(() => {})
     clearStoredSession(codigo)
     setShowVotanteMenu(false)
     setConsentimientoAceptado(false)
@@ -781,6 +800,7 @@ export default function VotacionPublicaPage() {
         setStep('consentimiento')
       }
     } catch (error: any) {
+      if (error instanceof CodigoRequeridoError) return
       console.error('Error validando votante:', error)
       setError(mensajeErrorAmigable(error?.message || 'Error al validar el votante'))
     } finally {
@@ -801,6 +821,10 @@ export default function VotacionPublicaPage() {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
+      if (data?.code === CODIGO_REQUERIDO) {
+        setStep('codigo')
+        throw new CodigoRequeridoError()
+      }
       throw new Error(data?.error || 'No se pudo validar el identificador')
     }
     if (!data?.puede_votar || !Array.isArray(data?.unidades)) {
@@ -936,7 +960,8 @@ export default function VotacionPublicaPage() {
           )
           setStep('email')
         }
-      } catch {
+      } catch (e) {
+        if (e instanceof CodigoRequeridoError) return
         clearStoredSession(codigo)
         setError('Tu sesión de votación expiró o cambió. Valida nuevamente tu dato para continuar.')
       } finally {
@@ -1276,7 +1301,8 @@ export default function VotacionPublicaPage() {
       }),
     })
     if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string }
+      if (body.code === CODIGO_REQUERIDO) setStep('codigo')
       throw new Error(body.error || 'No se pudo registrar el voto')
     }
     return unidad
@@ -1804,6 +1830,31 @@ export default function VotacionPublicaPage() {
               un poder activo.
             </p>
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'codigo') {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-primary-light to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
+        <div className="max-w-md w-full min-w-0 bg-surface dark:bg-gray-800 rounded-2xl shadow-xl p-4 sm:p-8 border border-border dark:border-gray-700">
+          <CodigoVoto
+            codigo={codigo}
+            identificador={email.trim().toLowerCase()}
+            onConfirmado={handleValidarEmail}
+            onCambiarDato={() => {
+              clearStoredSession(codigo)
+              setError('')
+              setStep('email')
+            }}
+          />
+          {error && (
+            <Alert className="mt-4 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
+              <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
+              <AlertDescription className="text-red-800 dark:text-red-200">{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
       </div>
     )

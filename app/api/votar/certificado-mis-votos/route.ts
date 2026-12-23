@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
+import { exigirPase } from '@/lib/pase-voto'
 
 const MAX_CERTIFICADOS_POR_HORA = 3
 const VENTANA_HORA_MS = 60 * 60 * 1000
@@ -59,6 +60,9 @@ export async function POST(request: NextRequest) {
       : ''
 
     const identificador = email.toLowerCase()
+
+    const sinPase = await exigirPase(request, supabase, asambleaId, identificador)
+    if (sinPase) return sinPase
     const { data: votanteData, error: votanteError } = await supabase.rpc('validar_votante_asamblea', {
       p_codigo_asamblea: codigo.toUpperCase(),
       p_email_votante: identificador,

@@ -5,6 +5,7 @@ import { logRouteError, publicErrorMessage } from '@/lib/route-errors'
 import { markPresenceOnVote } from '@/lib/quorum/participation'
 import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
 import { resolverVotante } from '@/lib/votante-server'
+import { exigirPase } from '@/lib/pase-voto'
 
 const UUID = /^[0-9a-f-]{36}$/i
 
@@ -74,6 +75,9 @@ export async function POST(request: NextRequest) {
     if (!asamblea?.acceso_publico || asamblea.session_mode !== 'voting') {
       return responder({ error: 'La votación no está abierta en este momento' }, 403)
     }
+
+    const sinPase = await exigirPase(request, admin, asamblea.id, identificador)
+    if (sinPase) return sinPase
 
     const [pregunta, consentimiento, unidades] = await Promise.all([
       admin.from('preguntas').select('id').eq('id', preguntaId).eq('asamblea_id', asamblea.id).maybeSingle(),

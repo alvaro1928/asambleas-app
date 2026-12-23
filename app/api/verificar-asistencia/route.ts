@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { logRouteError, publicErrorMessage } from '@/lib/route-errors'
+import { exigirPase } from '@/lib/pase-voto'
 
 /**
  * POST /api/verificar-asistencia
@@ -50,6 +51,9 @@ export async function POST(request: NextRequest) {
     if (fetchErr || !asamblea) {
       return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
+
+    const sinPase = await exigirPase(request, admin, asamblea.id, email)
+    if (sinPase) return sinPase
 
     if (!asamblea.verificacion_asistencia_activa) {
       return NextResponse.json(

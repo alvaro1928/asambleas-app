@@ -1,6 +1,15 @@
-import { createHash, createHmac, randomInt } from 'node:crypto'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createHash } from 'node:crypto'
+import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import {
+  correoRegistrado,
+  correosDe,
+  enviarCodigo,
+  hashCodigo,
+  RE_CORREO,
+  unidadesPropias,
+  type UnidadPropia,
+} from '@/lib/codigo-verificacion'
 import { sendDashboardEmail } from '@/lib/dashboard-email'
 import {
   MAX_INSTRUCCIONES,
@@ -10,46 +19,16 @@ import {
   type FirmaPoder,
 } from '@/lib/poder-digital'
 import { logRouteError } from '@/lib/route-errors'
-import { resolverVotante } from '@/lib/votante-server'
 import { identificadorCoincide, normDoc, normPhone } from '@/lib/votar-identificador'
 
 export const dynamic = 'force-dynamic'
 
-const RE_CORREO = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/
 const ESTADOS_VIGENTES = ['activo', 'pendiente_verificacion']
-
-interface UnidadPropia {
-  id: string
-  torre: string | null
-  numero: string
-  nombre_propietario: string | null
-  email: string | null
-  email_propietario: string | null
-}
 
 const fallo = (error: string, status = 400) => NextResponse.json({ error }, { status })
 const texto = (v: unknown, max = 160) =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 const etiqueta = (u: UnidadPropia) => [u.torre, u.numero].filter(Boolean).join('-')
-const correosDe = (u: UnidadPropia) =>
-  (u.email?.trim() || u.email_propietario || '')
-    .split(/[;,\s]+/)
-    .map((c) => c.trim().toLowerCase())
-    .filter((c) => RE_CORREO.test(c))
-const hashCodigo = (codigo: string, clave: string) => createHmac('sha256', clave).update(codigo).digest('hex')
-
-async function unidadesPropias(admin: SupabaseClient, asambleaId: string, identificador: string) {
-  const ids = (await resolverVotante(admin, asambleaId, identificador))
-    .filter((u) => !u.es_poder)
-    .map((u) => u.unidad_id)
-  if (ids.length === 0) return []
-  const { data, error } = await admin
-    .from('unidades')
-    .select('id, torre, numero, nombre_propietario, email, email_propietario')
-    .in('id', ids)
-  if (error) throw error
-  return (data ?? []) as UnidadPropia[]
-}
 
 /**
  * POST /api/poder-digital: el propietario otorga su poder y lo firma desde el celular.
@@ -115,36 +94,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
-    // El código va al correo que la administración tiene registrado, nunca a uno que escriba el usuario.
-    const correo = identificador.includes('@') ? identificador : propias.flatMap(correosDe)[0]
+    const correo = correoRegistrado(identificador, propias)
 
     if (accion === 'enviar_codigo') {
       if (!correo) return NextResponse.json({ enviado: false })
-      const { count } = await admin
-        .from('codigos_verificacion')
-        .select('id', { count: 'exact', head: true })
-        .eq('asamblea_id', asambleaId)
-        .eq('identificador', identificador)
-        .gt('created_at', new Date(Date.now() - 15 * 60_000).toISOString())
-      if ((count ?? 0) >= 4)
-        return fallo('Pediste varios códigos seguidos. Espera 15 minutos e intenta de nuevo.', 429)
-
-      const numero = String(randomInt(0, 1_000_000)).padStart(6, '0')
-      const { data: registro, error } = await admin
-        .from('codigos_verificacion')
-        .insert({ asamblea_id: asambleaId, identificador, codigo_hash: hashCodigo(numero, clave) })
-        .select('id')
-        .single()
-      if (error) throw error
-      const mensaje = `Tu código para firmar el poder de ${acceso.nombre_conjunto} es ${numero}. Vence en 10 minutos. Si no lo pediste, no lo compartas y avisa a la administración.`
-      const envio = await sendDashboardEmail({
-        to: correo,
-        subject: `${numero} es tu código para firmar el poder`,
-        text: mensaje,
-        html: `<p>Tu código para firmar el poder es:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${numero}</p><p>Vence en 10 minutos. Si no lo pediste, no lo compartas y avisa a la administración.</p>`,
+      const envio = await enviarCodigo(admin, {
+        asambleaId,
+        identificador,
+        correo,
+        proposito: 'poder',
+        motivo: 'firmar el poder',
+        conjunto: String(acceso.nombre_conjunto),
+        clave,
       })
-      if (!envio.ok) return NextResponse.json({ enviado: false })
-      return NextResponse.json({ enviado: true, codigo_id: registro.id, destino: ocultarCorreo(correo) })
+      if (envio.estado === 'limite')
+        return fallo('Pediste varios códigos seguidos. Espera 15 minutos e intenta de nuevo.', 429)
+      if (envio.estado === 'fallo') return NextResponse.json({ enviado: false })
+      return NextResponse.json({ enviado: true, codigo_id: envio.id, destino: ocultarCorreo(correo) })
     }
 
     if (accion !== 'firmar') return fallo('Acción no válida')
@@ -177,7 +143,7 @@ export async function POST(request: NextRequest) {
         p_id: texto(body.codigo_id, 40),
         p_asamblea_id: asambleaId,
         p_identificador: identificador,
-        p_codigo_hash: hashCodigo(texto(body.codigo_correo, 6), clave),
+        p_codigo_hash: hashCodigo('poder', texto(body.codigo_correo, 6), clave),
       })
       if (error) throw error
       if (!valido) return fallo('El código no es correcto o ya venció. Revisa el correo o pide otro.', 403)

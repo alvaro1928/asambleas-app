@@ -161,7 +161,7 @@ export default function RegistrarPoderPublicoPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ codigo, identificador }),
+      body: JSON.stringify({ codigo, identificador, contexto: 'registro_poderes' }),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {

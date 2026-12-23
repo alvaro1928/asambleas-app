@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { resolverVotante } from '@/lib/votante-server'
+import { exigirPase } from '@/lib/pase-voto'
 
 /**
  * POST /api/votar/validar-identificador
@@ -10,7 +11,11 @@ import { resolverVotante } from '@/lib/votante-server'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const { codigo, identificador } = body as { codigo?: string; identificador?: string }
+    const { codigo, identificador, contexto } = body as {
+      codigo?: string
+      identificador?: string
+      contexto?: string
+    }
 
     if (!codigo || !identificador || !codigo.trim() || !identificador.trim()) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
@@ -42,6 +47,12 @@ export async function POST(request: NextRequest) {
         unidades: [],
         mensaje: 'No se encontraron unidades para este email, teléfono o identificación',
       })
+    }
+
+    // Para registrar un poder no se exige: queda pendiente hasta que la administración lo apruebe.
+    if (contexto !== 'registro_poderes') {
+      const sinPase = await exigirPase(request, admin, asambleaId, ident)
+      if (sinPase) return sinPase
     }
 
     const { data: unidadesRows, error: unidadesErr } = await admin

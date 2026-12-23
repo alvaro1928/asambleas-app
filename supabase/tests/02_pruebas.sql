@@ -206,3 +206,25 @@ BEGIN
   ASSERT (SELECT max(tokens_disponibles) FROM profiles WHERE user_id = '00000000-0000-0000-0000-0000000000a1') < v_saldo, 'apagado debe cobrar tokens como antes';
 END $$;
 \echo 'OK: plan anual'
+
+-- Código para votar: apagado por defecto, un solo uso, 5 intentos y sin cruces entre votantes ni asambleas.
+DO $$
+DECLARE
+  v_asm uuid := '00000000-0000-0000-0000-0000000000aa';
+BEGIN
+  ASSERT (SELECT bool_and(NOT requiere_codigo_voto) FROM asambleas), 'debe nacer apagado';
+  INSERT INTO codigos_verificacion(asamblea_id, identificador, codigo_hash) VALUES (v_asm, 'v@x.co', 'h1'), (v_asm, 'v@x.co', 'h2');
+  ASSERT NOT confirmar_codigo_voto(v_asm, 'otro@x.co', 'h1'), 'código de otro votante';
+  ASSERT NOT confirmar_codigo_voto('00000000-0000-0000-0000-0000000000ab', 'v@x.co', 'h1'), 'código de otra asamblea';
+  ASSERT confirmar_codigo_voto(v_asm, 'v@x.co', 'h1'), 'el primer código sigue sirviendo aunque se pida otro';
+  ASSERT NOT confirmar_codigo_voto(v_asm, 'v@x.co', 'h1'), 'código reutilizado';
+  FOR i IN 1..5 LOOP PERFORM confirmar_codigo_voto(v_asm, 'v@x.co', 'mal'); END LOOP;
+  ASSERT NOT confirmar_codigo_voto(v_asm, 'v@x.co', 'h2'), 'aceptó tras 5 intentos fallidos';
+  INSERT INTO codigos_verificacion(asamblea_id, identificador, codigo_hash, expira_at) VALUES (v_asm, 'v@x.co', 'h3', now() - interval '1 second');
+  ASSERT NOT confirmar_codigo_voto(v_asm, 'v@x.co', 'h3'), 'código vencido';
+  SET LOCAL ROLE authenticated;
+  BEGIN PERFORM confirmar_codigo_voto(v_asm, 'v@x.co', 'h3'); RAISE EXCEPTION 'FALLO: el navegador puede probar códigos';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  RESET ROLE;
+END $$;
+\echo 'OK: código para votar'

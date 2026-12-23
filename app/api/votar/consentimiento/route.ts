@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { exigirPase } from '@/lib/pase-voto'
 
 /**
  * GET /api/votar/consentimiento?codigo=XXX&identificador=YYY
@@ -83,6 +84,17 @@ export async function POST(request: NextRequest) {
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } })
 
     const esRegistroPoderes = contexto === 'registro_poderes'
+
+    if (!esRegistroPoderes) {
+      const { data: asamblea, error: asambleaError } = await admin
+        .from('asambleas')
+        .select('id')
+        .eq('codigo_acceso', codigo.trim().toUpperCase())
+        .maybeSingle()
+      if (asambleaError) throw asambleaError
+      const sinPase = asamblea && (await exigirPase(request, admin, asamblea.id, identificador))
+      if (sinPase) return sinPase
+    }
 
     const { data: rpcData, error: rpcError } = esRegistroPoderes
       ? await admin.rpc('registrar_consentimiento_registro_poderes', {

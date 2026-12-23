@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
+import { exigirPase } from '@/lib/pase-voto'
 
 /**
  * POST /api/marcar-salida-quorum
@@ -17,6 +18,9 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = getSupabaseAdminClient()
+
+    const sinPase = await exigirPase(request, supabase, asamblea_id, email)
+    if (sinPase) return sinPase
 
     const { error } = await supabase.rpc('marcar_salida_quorum', {
       p_asamblea_id: asamblea_id,

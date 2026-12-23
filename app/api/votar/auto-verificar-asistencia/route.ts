@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { upsertPresenceHeartbeat } from '@/lib/quorum/presence-service'
 import { recalculateQuorumAndLog } from '@/lib/quorum/quorum-service'
+import { exigirPase } from '@/lib/pase-voto'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,6 +37,9 @@ export async function POST(request: NextRequest) {
     if (asambleaErr || !asamblea) {
       return NextResponse.json({ error: 'Asamblea no encontrada' }, { status: 404 })
     }
+
+    const sinPase = await exigirPase(request, admin, asambleaId, identificador)
+    if (sinPase) return sinPase
 
     let marcaEn = new Date().toISOString()
     let origen: 'activa' | 'ultima_cerrada' | 'sin_sesion' = 'activa'

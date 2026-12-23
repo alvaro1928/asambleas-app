@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { publicErrorMessage, logRouteError } from '@/lib/route-errors'
 import { upsertPresenceHeartbeat } from '@/lib/quorum/presence-service'
 import { recalculateQuorumAndLog } from '@/lib/quorum/quorum-service'
+import { exigirPase } from '@/lib/pase-voto'
+import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
 
 type PresenceHeartbeatRequest = {
   asamblea_id?: string
@@ -27,6 +29,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+
+    const sinPase = await exigirPase(request, getSupabaseAdminClient(), asambleaId, identificador)
+    if (sinPase) return sinPase
 
     const eventType = body.activity_hint ? 'activity' : 'heartbeat'
     const idemKey = `${asambleaId}:${identificador}:${connectionId ?? 'na'}:${eventType}:${Math.floor(Date.now() / 5000)}`

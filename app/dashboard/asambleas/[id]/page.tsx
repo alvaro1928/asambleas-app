@@ -54,6 +54,7 @@ import { Select } from '@/components/ui/select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { getEffectivePlanLimits, getLimitesPlanAnual } from '@/lib/plan-limits'
+import { OpcionCodigoVoto } from '@/components/votar/OpcionCodigoVoto'
 import { PlanBadge } from '@/components/plan/PlanAnual'
 import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import { useToast } from '@/components/providers/ToastProvider'
@@ -106,6 +107,7 @@ interface Asamblea {
   codigo_acceso?: string
   url_publica?: string
   acceso_publico?: boolean
+  requiere_codigo_voto?: boolean
   /** Marca asamblea “habilitada” en flujos legacy; el cobro por unidades va por LOPD en sesión (ver RPC), no por activar acceso solo */
   pago_realizado?: boolean
   /** Asamblea de simulación: no consume créditos; reversible y reiniciable */
@@ -3638,6 +3640,18 @@ Tu participacion es importante. 🏠`
                   </div>
                 )}
 
+                {asamblea.estado !== 'finalizada' && !soloUnidadesDemo && asamblea.organization_id && (
+                  <div className="mb-3">
+                    <OpcionCodigoVoto
+                      asambleaId={asamblea.id}
+                      organizationId={asamblea.organization_id}
+                      activo={asamblea.requiere_codigo_voto === true}
+                      onCambio={(requiere_codigo_voto) =>
+                        setAsamblea((prev) => (prev ? { ...prev, requiere_codigo_voto } : prev))
+                      }
+                    />
+                  </div>
+                )}
                 {asamblea.estado === 'finalizada' ? (
                   <div className="space-y-2 rounded-2xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/50 p-4">
                     <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
