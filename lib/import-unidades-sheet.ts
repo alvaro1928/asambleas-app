@@ -367,3 +367,63 @@ export function filaSinDatosImport(row: Record<string, unknown>): boolean {
   }
   return true
 }
+
+const RE_CORREO = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;.]+$/
+
+/** Una unidad puede tener varios correos separados por coma, punto y coma o espacio. Devuelve los que están mal escritos. */
+export function correosInvalidos(campo: string | null | undefined): string[] {
+  const texto = (campo ?? '').trim()
+  if (!texto) return []
+  // «ana@gmail,com» se partiría en dos: se muestra completo para que se entienda el error.
+  const partes = texto.split(/[;,\s]+/).filter(Boolean)
+  return partes.every((p) => RE_CORREO.test(p))
+    ? []
+    : partes.some((p) => !p.includes('@'))
+      ? [texto]
+      : partes.filter((p) => !RE_CORREO.test(p))
+}
+
+/** Excel en Windows suele guardar CSV en ANSI: si no es UTF-8 válido, se lee así para no dañar tildes y eñes. */
+export function decodificarCsv(datos: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(datos)
+  } catch {
+    return new TextDecoder('windows-1252').decode(datos)
+  }
+}
+
+const esEncabezado = (celda: unknown) => {
+  const nk = normalizeHeaderKey(cellString(celda))
+  return scoreNumeroColumn(nk) > 0 || scoreCoefColumn(nk) > 0 || scoreTorreColumn(nk) > 0
+}
+
+/** Fila (desde 0) con los títulos de las columnas: muchos archivos traen antes el nombre del conjunto. */
+export function filaDeEncabezados(filas: unknown[][]): number {
+  const i = filas.slice(0, 20).findIndex((f) => (f ?? []).filter(esEncabezado).length >= 2)
+  return i === -1 ? 0 : i
+}
+
+/**
+ * Une cada fila con títulos. `reales` trae los números sin redondear: Excel puede mostrar 16,67 y guardar 16,666667.
+ * Una celda con formato de porcentaje guarda 0,1667 y se lee como 16,67.
+ */
+export function filasConTitulos(mostradas: unknown[][], reales: unknown[][]): Record<string, unknown>[] {
+  const h = filaDeEncabezados(mostradas)
+  const titulos = (mostradas[h] ?? []).map((c) => cellString(c))
+  return mostradas.slice(h + 1).map((fila, k) => {
+    const real = reales[h + 1 + k] ?? []
+    const o: Record<string, unknown> = {}
+    titulos.forEach((t, c) => {
+      if (!t || o[t] !== undefined) return
+      const v = real[c]
+      const esCoef = scoreCoefColumn(normalizeHeaderKey(t)) > 0
+      o[t] =
+        esCoef && typeof v === 'number'
+          ? cellString(fila?.[c]).includes('%')
+            ? Number((v * 100).toPrecision(12))
+            : v
+          : (fila?.[c] ?? '')
+    })
+    return o
+  })
+}

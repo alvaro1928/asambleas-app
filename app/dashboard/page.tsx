@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ComprarTokensCTA } from '@/components/ComprarTokensCTA'
 import { PlanAnualCard, PlanBadge } from '@/components/plan/PlanAnual'
 import type { EstadoPlanAnual } from '@/lib/plan-anual'
+import { todasLasFilas } from '@/lib/supabase-paginas'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { Tooltip as UiTooltip } from '@/components/ui/tooltip'
 import { isAdminEmail } from '@/lib/super-admin'
@@ -225,7 +226,15 @@ export default function DashboardPage() {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache' },
         }),
-        supabase.from('unidades').select('coeficiente').eq('organization_id', conjId).eq('is_demo', false),
+        todasLasFilas<{ coeficiente: number }>((desde, hasta) =>
+          supabase
+            .from('unidades')
+            .select('coeficiente')
+            .eq('organization_id', conjId)
+            .eq('is_demo', false)
+            .order('id')
+            .range(desde, hasta)
+        ),
       ])
 
       const statusData = statusRes.ok ? await statusRes.json().catch(() => ({})) : null

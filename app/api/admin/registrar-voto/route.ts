@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
     // Unidades con service_role (evita RLS incompleto con sesión del gestor)
     const { data: unidadesRows } = await admin
       .from('unidades')
-      .select('id, organization_id, email, email_propietario, nombre_propietario')
+      .select('id, organization_id, torre, numero, email, email_propietario, nombre_propietario')
       .in('id', unidadIds)
 
     if (!unidadesRows || unidadesRows.length !== unidadIds.length) {
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const nombreBase = (votante_nombre || 'Residente').trim()
+    const nombreEscrito = (votante_nombre ?? '').trim()
     const userAgent = '[Registrado por administrador]'
     const adminIp =
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -140,6 +140,18 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-client-ip') ||
       request.headers.get('cf-connecting-ip') ||
       null
+
+    // El voto que ya emitió el propietario no se pisa: pudo votar mientras esta ventana estaba abierta.
+    const { data: emitidos, error: emitidosError } = await admin
+      .from('votos')
+      .select('unidad_id, pregunta_id')
+      .in(
+        'pregunta_id',
+        votos.map((v) => v.pregunta_id)
+      )
+      .in('unidad_id', unidadIds)
+    if (emitidosError) throw emitidosError
+    const yaVoto = new Set((emitidos ?? []).map((v) => `${v.unidad_id}|${v.pregunta_id}`))
 
     type RpcResult = { unidad_id: string; pregunta_id: string; success: boolean; error?: string }
     const unidadesById = new Map(unidadesRows.map((u) => [u.id, u]))
@@ -159,12 +171,20 @@ export async function POST(request: NextRequest) {
       const chunkOut = await Promise.all(
         chunk.map(async ({ unidadId, v }) => {
           const u = unidadesById.get(unidadId)
+          if (yaVoto.has(`${unidadId}|${v.pregunta_id}`)) {
+            return {
+              unidad_id: unidadId,
+              pregunta_id: v.pregunta_id,
+              success: false,
+              error: `${[u?.torre, u?.numero].filter(Boolean).join('-')} ya había votado; se conservó su voto`,
+            } as RpcResult
+          }
           const emailUnidad = String(
             votante_email || u?.email_propietario || u?.email || `unidad-${unidadId}@registro-admin.local`
           )
             .toLowerCase()
             .trim()
-          const nombreUnidad = (u?.nombre_propietario || nombreBase || 'Residente').trim()
+          const nombreUnidad = (nombreEscrito || u?.nombre_propietario || 'Residente').trim()
           const nombreAudit = `${nombreUnidad} (registrado por administrador)`
 
           const { error } = await admin.rpc('registrar_voto_con_trazabilidad', {

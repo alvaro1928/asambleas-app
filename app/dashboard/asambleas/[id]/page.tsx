@@ -53,6 +53,9 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { BarraPregunta } from '@/components/asamblea/BarraPregunta'
+import { sumaCoeficientesValida } from '@/lib/coeficientes'
+import { cierreAutomatico } from '@/lib/plazo-asamblea'
 import { getEffectivePlanLimits, getLimitesPlanAnual } from '@/lib/plan-limits'
 import { OpcionCodigoVoto } from '@/components/votar/OpcionCodigoVoto'
 import { PlanBadge } from '@/components/plan/PlanAnual'
@@ -614,24 +617,29 @@ export default function AsambleaDetailPage() {
         return
       }
 
-      // Si está activa y pasó la ventana de gracia desde activated_at, pasar automáticamente a finalizada (solo no-demo)
-      const GRACE_MS_LOAD = diasGraciaConfig * 24 * 60 * 60 * 1000
+      // Si está activa y pasó el plazo después de la reunión, se cierra sola (solo no-demo)
       const activadaEn = (asambleaData as { activated_at?: string | null }).activated_at
       const esDemo = (asambleaData as { is_demo?: boolean }).is_demo === true
+      const cierre = cierreAutomatico(activadaEn, asambleaData.fecha, diasGraciaConfig)
       if (
         (asambleaData as { estado?: string }).estado === 'activa' &&
-        activadaEn &&
         !esDemo &&
-        Date.now() - new Date(activadaEn).getTime() >= GRACE_MS_LOAD
+        cierre !== null &&
+        Date.now() >= cierre
       ) {
-        const { error: updateErr } = await supabase
-          .from('asambleas')
-          .update({ estado: 'finalizada' })
-          .eq('id', params.id)
+        await supabase
+          .from('preguntas')
+          .update({ estado: 'cerrada' })
+          .eq('asamblea_id', params.id)
+          .eq('estado', 'abierta')
+        if (asambleaData.acceso_publico)
+          await supabase.rpc('desactivar_votacion_publica', { p_asamblea_id: params.id })
+        const cerrada = { estado: 'finalizada', verificacion_asistencia_activa: false, token_delegado: null }
+        const { error: updateErr } = await supabase.from('asambleas').update(cerrada).eq('id', params.id)
         if (!updateErr) {
-          setAsamblea({ ...asambleaData, estado: 'finalizada' } as typeof asambleaData)
+          setAsamblea({ ...asambleaData, ...cerrada, acceso_publico: false } as typeof asambleaData)
           setSuccessMessage(
-            `La asamblea pasó automáticamente a finalizada (tras ${diasGraciaConfig} día${diasGraciaConfig !== 1 ? 's' : ''}). El acta definitiva está disponible.`
+            `La asamblea se cerró sola ${diasGraciaConfig} día${diasGraciaConfig !== 1 ? 's' : ''} después de la reunión. El acta definitiva está disponible y puedes reabrirla si lo necesitas.`
           )
           setTimeout(() => setSuccessMessage(''), 7000)
           // Certificar acta en blockchain (en segundo plano; el usuario puede ver el resultado en la página del acta)
@@ -972,7 +980,7 @@ export default function AsambleaDetailPage() {
             coeficiente_pendiente: coeficienteTotal - coeficienteVotante,
             porcentaje_participacion_nominal: porcentajeNominal,
             porcentaje_participacion_coeficiente: porcentajeCoeficiente,
-            quorum_alcanzado: porcentajeCoeficiente >= 50,
+            quorum_alcanzado: porcentajeCoeficiente > 50,
           })
         }
       }
@@ -1662,7 +1670,10 @@ export default function AsambleaDetailPage() {
       setTimeout(() => setSuccessMessage(''), 3000)
     } catch (error: any) {
       console.error('Error deleting pregunta:', error)
-      toast.error('Error al eliminar: ' + error.message)
+      setDeletingPregunta(null)
+      toast.error(
+        error.code === 'P0001' ? error.message : 'No se pudo eliminar la pregunta. Intenta de nuevo.'
+      )
     } finally {
       setDeleting(false)
     }
@@ -1715,12 +1726,17 @@ export default function AsambleaDetailPage() {
 
       const mensajes = {
         pendiente: 'Pregunta cerrada',
-        abierta: 'Votación abierta - Los propietarios ya pueden votar',
+        abierta: asamblea?.acceso_publico
+          ? 'Votación abierta. Los propietarios ya pueden votar.'
+          : 'Pregunta abierta, pero el acceso está cerrado. Toca «Activar Votación Pública» para que puedan votar.',
         cerrada: 'Votación cerrada',
       }
 
       setSuccessMessage(mensajes[nuevoEstado])
-      setTimeout(() => setSuccessMessage(''), 3000)
+      setTimeout(
+        () => setSuccessMessage(''),
+        nuevoEstado === 'abierta' && !asamblea?.acceso_publico ? 9000 : 3000
+      )
 
       // Recargar estadísticas y sesiones cerradas (con override si cerramos verificación para que el chip muestre los datos guardados)
       await loadEstadisticas()
@@ -1741,6 +1757,13 @@ export default function AsambleaDetailPage() {
   }
 
   const handleArchivarPregunta = async (preguntaId: string) => {
+    if (
+      (estadisticasMeta[preguntaId]?.total_votos ?? 0) > 0 &&
+      !window.confirm(
+        'Esta pregunta ya tiene votos. Si la archivas, su resultado no saldrá en el acta. Puedes desarchivarla después. ¿Continuar?'
+      )
+    )
+      return
     setArchivingPreguntaId(preguntaId)
     try {
       const { error } = await supabase.from('preguntas').update({ is_archived: true }).eq('id', preguntaId)
@@ -2184,6 +2207,23 @@ export default function AsambleaDetailPage() {
 
   const handleChangeEstadoAsamblea = async (nuevoEstado: 'borrador' | 'activa' | 'finalizada') => {
     if (!asamblea) return
+    if (nuevoEstado === 'activa' && !asamblea.is_demo) {
+      const total = quorum?.total_unidades ?? 0
+      const suma = quorum?.coeficiente_total ?? 0
+      if (total === 0) {
+        toast.error('Primero carga las unidades del conjunto: sin ellas nadie podrá votar.')
+        return
+      }
+      const aviso = sumaCoeficientesValida(suma)
+        ? ''
+        : `Los coeficientes suman ${suma.toFixed(2)}% y deberían sumar 100%: el quórum y los resultados saldrán mal.\n\n`
+      if (
+        !window.confirm(
+          `${aviso}¿Activar la asamblea? Se crea el código para votar. Podrás hacer cambios hasta ${ventanaGraciaDias} días después de la reunión; luego se cierra sola.`
+        )
+      )
+        return
+    }
 
     try {
       const payload: { estado: string; activated_at?: string; pago_realizado?: boolean } = {
@@ -2224,7 +2264,7 @@ export default function AsambleaDetailPage() {
     }
   }
 
-  const GRACE_MS = ventanaGraciaDias * 24 * 60 * 60 * 1000
+  const cierraEn = cierreAutomatico(asamblea?.activated_at, asamblea?.fecha, ventanaGraciaDias)
   const horasGracia = ventanaGraciaDias * 24
   const withinGracePeriod =
     asamblea?.estado === 'activa'
@@ -2232,9 +2272,7 @@ export default function AsambleaDetailPage() {
         // no bloquear edición; asumimos que está dentro de la gracia.
         asamblea.is_demo === true && !asamblea.activated_at
         ? true
-        : asamblea.activated_at
-          ? Date.now() - new Date(asamblea.activated_at).getTime() < GRACE_MS
-          : false
+        : cierraEn !== null && Date.now() < cierraEn
       : false
   // Solo lectura cuando está finalizada (o en demo según reglas). Mientras esté activa se puede editar; al vencer la ventana se cierra automáticamente.
   const isReadOnlyStructure = asamblea
@@ -2471,7 +2509,7 @@ export default function AsambleaDetailPage() {
     if (!asamblea?.id || asamblea.estado !== 'activa') return
     if (
       !window.confirm(
-        '¿Eliminar esta entrada del historial de quórum? No se puede deshacer. Al volver a cerrar la verificación de asistencia se registrará una nueva lectura (por ejemplo con mejor porcentaje).'
+        '¿Eliminar este registro de quórum? Hazlo solo si se tomó por error: no se puede deshacer y ya no saldrá en el acta.'
       )
     ) {
       return
@@ -2639,7 +2677,8 @@ export default function AsambleaDetailPage() {
   const openEditFechaModal = () => {
     if (!asamblea?.fecha) return
     const d = new Date(asamblea.fecha)
-    setEditFechaValue(d.toISOString().slice(0, 10))
+    const dosCifras = (n: number) => String(n).padStart(2, '0')
+    setEditFechaValue(`${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}-${dosCifras(d.getDate())}`)
     const h = d.getHours()
     const m = d.getMinutes()
     setEditHoraValue(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`)
@@ -2953,7 +2992,7 @@ Tu participacion es importante. 🏠`
                   variant="outline"
                   onClick={() => setShowModalConfirmarReabrir(true)}
                   className="border-green-300 dark:border-green-600 text-green-700 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 shrink-0"
-                  title="Reabrir la asamblea para permitir votaciones de nuevo (consume tokens (créditos))"
+                  title="Reabrir la asamblea para permitir votaciones de nuevo"
                 >
                   <Play className="w-4 h-4 sm:mr-2 shrink-0" />
                   <span className="hidden sm:inline">Reabrir asamblea</span>
@@ -2977,8 +3016,17 @@ Tu participacion es importante. 🏠`
         </div>
       </header>
 
+      {asamblea.estado === 'activa' && !isReadOnlyStructure && (
+        <BarraPregunta
+          preguntas={preguntas.filter((p) => !p.is_archived).sort((a, b) => a.orden - b.orden)}
+          quorumPct={quorumPresencia ? Number(quorumPresencia.quorumPercentage) || 0 : null}
+          onAbrir={handleAbrirPreguntaClick}
+          onCerrar={(id) => void handleChangeEstadoPregunta(id, 'cerrada')}
+        />
+      )}
+
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-w-0 overflow-x-hidden">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 lg:pb-8 min-w-0 overflow-x-hidden">
         {successMessage && (
           <Alert className="mb-6 bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
             <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
@@ -3055,21 +3103,13 @@ Tu participacion es importante. 🏠`
                 >
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center">
                     <Users className="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                    {noHayPreguntasAbiertas
-                      ? 'Última pregunta abierta, Quórum y participación'
-                      : 'Quórum y Participación'}
+                    {noHayPreguntasAbiertas ? 'Quórum' : 'Quórum y participación'}
                   </h3>
                   <div className="flex items-center justify-end gap-2">
-                    {quorum?.quorum_alcanzado && (
+                    {quorumPresencia?.quorumMet && (
                       <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
                         <CheckCircle2 className="w-4 h-4 mr-1" />
                         Quórum<span className="hidden sm:inline">&nbsp;alcanzado</span>
-                      </span>
-                    )}
-                    {statsVerificacion?.quorum_alcanzado && (
-                      <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center">
-                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                        Quórum por asistencia
                       </span>
                     )}
                     {openQuorumPanel ? (
@@ -3084,8 +3124,29 @@ Tu participacion es importante. 🏠`
                   <div className="px-4 sm:px-6 pb-6 pt-0">
                     {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
                       <div
-                        className={`grid grid-cols-1 gap-4 ${quorum ? 'md:grid-cols-3' : ''} ${quorum && statsVerificacion != null ? 'md:grid-cols-4' : ''} ${!quorum && statsVerificacion != null ? 'md:grid-cols-1' : ''}`}
+                        className={`grid grid-cols-2 gap-3 sm:gap-4 ${quorum ? 'md:grid-cols-3' : ''} ${quorum && statsVerificacion != null ? 'md:grid-cols-4' : ''} ${!quorum && statsVerificacion != null ? 'md:grid-cols-1' : ''}`}
                       >
+                        {quorumPresencia && (
+                          <div className="col-span-2 rounded-3xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 md:col-span-1">
+                            <p className="mb-1 text-xs text-gray-600 dark:text-gray-300">Quórum</p>
+                            <p
+                              className={`text-3xl font-bold ${quorumPresencia.quorumMet ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}
+                            >
+                              {Number(quorumPresencia.quorumPercentage || 0).toFixed(1)}%
+                            </p>
+                            <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                              {quorumPresencia.participantesActivos} unidades presentes
+                              {quorumPresencia.participantesDelegadosActivos > 0 &&
+                                `, ${quorumPresencia.participantesDelegadosActivos} con poder`}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                              {quorumPresencia.quorumMet
+                                ? 'Hay quórum para decidir.'
+                                : 'Falta superar el 50% del coeficiente.'}{' '}
+                              Cuenta a quienes están conectados, con asistencia registrada o que ya votaron.
+                            </p>
+                          </div>
+                        )}
                         {quorum && (
                           <>
                             {/* Participación Nominal */}
@@ -3141,11 +3202,6 @@ Tu participacion es importante. 🏠`
                               <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                                 Coeficiente pendiente: {quorum.coeficiente_pendiente.toFixed(2)}%
                               </p>
-                              {!quorum.quorum_alcanzado && (
-                                <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
-                                  ⚠️ Se requiere más del 50% para quórum
-                                </p>
-                              )}
                             </div>
                           </>
                         )}
@@ -3154,7 +3210,7 @@ Tu participacion es importante. 🏠`
                         {statsVerificacion != null && (
                           <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                              Presencia confirmada
+                              Asistencia verificada
                             </p>
                             <p
                               className={`text-2xl font-bold ${statsVerificacion?.quorum_alcanzado ? 'text-green-600 dark:text-green-400' : statsVerificacion && statsVerificacion.porcentaje_verificado >= 30 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}`}
@@ -3182,44 +3238,6 @@ Tu participacion es importante. 🏠`
                                 ? `${statsVerificacion.total_verificados} unidades · coef. ${statsVerificacion.coeficiente_verificado.toFixed(2)}%`
                                 : '0 unidades'}
                             </p>
-                            {statsVerificacion && !statsVerificacion.quorum_alcanzado && (
-                              <p className="text-xs text-orange-600 dark:text-orange-400 mt-2">
-                                Se requiere más del 50% para quórum (Ley 675)
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {quorumPresencia && (
-                          <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 border border-gray-200 dark:border-gray-700">
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                              Quórum por presencia (en vivo)
-                            </p>
-                            <p
-                              className={`text-2xl font-bold ${quorumPresencia.quorumMet ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
-                            >
-                              {Number(quorumPresencia.quorumPercentage || 0).toFixed(1)}%
-                            </p>
-                            <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                              <div
-                                className={`h-2 rounded-full transition-all duration-500 ${
-                                  quorumPresencia.quorumMet
-                                    ? 'bg-green-600 dark:bg-green-500'
-                                    : 'bg-amber-600 dark:bg-amber-500'
-                                }`}
-                                style={{
-                                  width: `${Math.min(100, Number(quorumPresencia.quorumPercentage || 0))}%`,
-                                }}
-                              />
-                            </div>
-                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                              Activos: {quorumPresencia.participantesActivos} · Delegados:{' '}
-                              {quorumPresencia.participantesDelegadosActivos}
-                            </p>
-                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                              Coef. representado:{' '}
-                              {Number(quorumPresencia.totalRepresentedCoefficient || 0).toFixed(2)}%
-                            </p>
                           </div>
                         )}
                       </div>
@@ -3228,7 +3246,7 @@ Tu participacion es importante. 🏠`
                     {prefsAsamblea.mostrar_quorum_tarjetas !== false && (
                       <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                          ⏱️ Datos actualizados en tiempo real cada 5 segundos
+                          Se actualiza solo cada 5 segundos
                         </p>
                         <Button
                           type="button"
@@ -3256,7 +3274,7 @@ Tu participacion es importante. 🏠`
                         >
                           <span className="flex items-center gap-2">
                             <UserCheck className="w-4 h-4 text-indigo-500" />
-                            Historial de snapshots de quórum (asamblea en general)
+                            Registros de quórum guardados
                           </span>
                           {openHistorialQuorumGeneral ? (
                             <ChevronUp className="w-4 h-4" />
@@ -4077,7 +4095,7 @@ Tu participacion es importante. 🏠`
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">Preguntas de Votación</h2>
                 {preguntas.length < maxPreguntasParaUI &&
                   !isReadOnlyStructure &&
-                  (asamblea.estado === 'activa' ? (
+                  (asamblea.estado !== 'finalizada' ? (
                     <Button
                       onClick={() => setShowNewPregunta(true)}
                       className="bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
@@ -4086,13 +4104,6 @@ Tu participacion es importante. 🏠`
                       <Plus className="w-4 h-4 mr-2" />
                       Agregar Pregunta
                     </Button>
-                  ) : asamblea.estado === 'borrador' ? (
-                    <span
-                      className="text-xs text-amber-600 dark:text-amber-400 font-medium"
-                      title="Activa la asamblea (botón verde arriba) para poder agregar preguntas"
-                    >
-                      Activa la asamblea para agregar preguntas
-                    </span>
                   ) : null)}
               </div>
 
@@ -4137,21 +4148,16 @@ Tu participacion es importante. 🏠`
                     <p className="text-gray-600 dark:text-gray-400 mb-4">No hay preguntas creadas</p>
                     {preguntas.length < maxPreguntasParaUI &&
                       !isReadOnlyStructure &&
-                      (asamblea.estado === 'activa' ? (
+                      (asamblea.estado !== 'finalizada' ? (
                         <Button onClick={() => setShowNewPregunta(true)} variant="outline">
                           <Plus className="w-4 h-4 mr-2" />
                           Crear Primera Pregunta
                         </Button>
-                      ) : asamblea.estado === 'borrador' ? (
-                        <p className="text-sm text-amber-700 dark:text-amber-300 max-w-md mx-auto">
-                          Activa la asamblea (botón verde arriba) para poder crear preguntas.
-                        </p>
                       ) : null)}
                     {!isDemo && isReadOnlyStructure && (
                       <p className="text-sm text-amber-700 dark:text-amber-300 mt-3 max-w-md mx-auto">
-                        La estructura está cerrada: pasaron más de {horasGracia} h desde la activación o la
-                        asamblea está finalizada. No se pueden agregar ni editar preguntas, pero sí archivar y
-                        desarchivar para controlar qué entra al acta final.
+                        La asamblea está finalizada. No se pueden agregar ni editar preguntas, pero sí
+                        archivar y desarchivar para controlar qué entra al acta final.
                       </p>
                     )}
                   </div>
@@ -4277,9 +4283,15 @@ Tu participacion es importante. 🏠`
                               <Button
                                 size="sm"
                                 onClick={() => !isReadOnlyStructure && handleAbrirPreguntaClick(pregunta.id)}
-                                disabled={isReadOnlyStructure}
+                                disabled={isReadOnlyStructure || asamblea.estado === 'borrador'}
                                 className="bg-green-600 hover:bg-green-700"
-                                title={isReadOnlyStructure ? 'Asamblea cerrada' : 'Abrir pregunta para votar'}
+                                title={
+                                  isReadOnlyStructure
+                                    ? 'Asamblea cerrada'
+                                    : asamblea.estado === 'borrador'
+                                      ? 'Activa la asamblea para abrir la votación'
+                                      : 'Abrir pregunta para votar'
+                                }
                               >
                                 <Play className="w-3 h-3 mr-1" />
                                 Abrir Pregunta
@@ -5862,7 +5874,7 @@ Tu participacion es importante. 🏠`
               Cancelar
             </Button>
             <Button
-              className="w-full sm:flex-1 border-amber-300 dark:border-amber-600 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+              className="w-full sm:flex-1 bg-amber-700 text-white hover:bg-amber-800"
               disabled={finalizando}
               onClick={handleFinalizarAsamblea}
             >
@@ -5894,7 +5906,7 @@ Tu participacion es importante. 🏠`
               Cancelar
             </Button>
             <Button
-              className="w-full sm:flex-1 border-amber-300 dark:border-amber-600 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+              className="w-full sm:flex-1 bg-amber-700 text-white hover:bg-amber-800"
               disabled={reiniciandoDemo}
               onClick={handleReiniciarSimulacion}
             >
@@ -5913,8 +5925,8 @@ Tu participacion es importante. 🏠`
               ¿Reabrir asamblea?
             </DialogTitle>
             <DialogDescription>
-              Al reabrir la asamblea se permitirá de nuevo el acceso a la votación con el mismo enlace y
-              código.
+              Podrás hacer cambios y volver a votar. El acceso queda cerrado hasta que toques «Activar
+              Votación Pública»; el enlace y el código siguen siendo los mismos.
               {!plan && (
                 <>
                   {' '}

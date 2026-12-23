@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false },
     })
 
-    const fechaHora = fecha.length <= 10 ? `${fecha}T10:00:00` : fecha
+    const fechaHora = fecha.length <= 10 ? `${fecha}T10:00:00-05:00` : fecha
     const timerDefaultMinutes = Math.floor(Number(participacion_timer_default_minutes ?? 5))
     if (!Number.isFinite(timerDefaultMinutes) || timerDefaultMinutes < 1 || timerDefaultMinutes > 180) {
       return NextResponse.json(

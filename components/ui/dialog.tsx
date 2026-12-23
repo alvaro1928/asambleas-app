@@ -14,11 +14,28 @@ const Dialog = ({
   onOpenChange: (open: boolean) => void
   children: React.ReactNode
 }) => {
+  const cerrarRef = React.useRef(onOpenChange)
+  React.useEffect(() => {
+    cerrarRef.current = onOpenChange
+  })
+  React.useEffect(() => {
+    if (!open) return
+    const alPulsar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrarRef.current(false)
+    }
+    window.addEventListener('keydown', alPulsar)
+    return () => window.removeEventListener('keydown', alPulsar)
+  }, [open])
+
   if (!open) return null
 
   return (
     <DialogContext.Provider value={onOpenChange}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      >
         <div
           className="fixed inset-0 bg-black/50 backdrop-blur-xs"
           onClick={() => onOpenChange(false)}

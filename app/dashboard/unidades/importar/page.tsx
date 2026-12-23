@@ -5,7 +5,15 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { sumaCoeficientesValida, rangoCoeficientesAceptado } from '@/lib/coeficientes'
-import { extractUnidadImportRow, filaSinDatosImport } from '@/lib/import-unidades-sheet'
+import {
+  correosInvalidos,
+  decodificarCsv,
+  extractUnidadImportRow,
+  filaDeEncabezados,
+  filasConTitulos,
+  filaSinDatosImport,
+} from '@/lib/import-unidades-sheet'
+import { todasLasFilas } from '@/lib/supabase-paginas'
 import ConjuntoSelector from '@/components/ConjuntoSelector'
 import Papa from 'papaparse'
 import { Button } from '@/components/ui/button'
@@ -135,7 +143,11 @@ export default function ImportarUnidadesPage() {
         .eq('is_demo', false)
 
       if (deleteError) {
-        throw new Error('Error al eliminar las unidades: ' + deleteError.message)
+        throw new Error(
+          deleteError.code === 'P0001'
+            ? `${deleteError.message}. No se borró ninguna: así se conserva el historial de tus asambleas.`
+            : 'Error al eliminar las unidades: ' + deleteError.message
+        )
       }
 
       // Actualizar contador
@@ -146,13 +158,14 @@ export default function ImportarUnidadesPage() {
       toast.success('Todas las unidades han sido eliminadas. Ahora puedes importar nuevamente.')
     } catch (error: any) {
       console.error('Error:', error)
+      setShowDeleteConfirm(false)
       setError(error.message || 'Error al eliminar las unidades')
     } finally {
       setDeleting(false)
     }
   }
 
-  const processData = (jsonData: any[]) => {
+  const processData = (jsonData: any[], primeraFila: number) => {
     const unidadesProcesadas: Unidad[] = []
     const unidadesVistas = new Set<string>() // Cambiado: ahora guarda torre+numero
     const errores: string[] = []
@@ -161,7 +174,7 @@ export default function ImportarUnidadesPage() {
       const row = raw as Record<string, unknown>
       if (filaSinDatosImport(row)) return
 
-      const rowNum = index + 2
+      const rowNum = index + primeraFila
 
       const {
         torre,
@@ -202,6 +215,12 @@ export default function ImportarUnidadesPage() {
         return
       }
 
+      const malos = correosInvalidos(email)
+      if (malos.length > 0) {
+        errores.push(`Fila ${rowNum}: revisa el correo "${malos.join(', ')}"`)
+        return
+      }
+
       // Tipo: normalizar a minúsculas para evitar violar check en BD (Apartamento -> apartamento, Apto -> apto, etc.)
       const tipo =
         String(tipoRaw || 'apartamento')
@@ -237,17 +256,16 @@ export default function ImportarUnidadesPage() {
     e.target.value = ''
 
     try {
-      let jsonData: any[] = []
+      let mostradas: unknown[][] = []
+      let reales: unknown[][] = []
 
       if (extension === 'csv') {
         // Procesar CSV
-        const text = await file.text()
-        const result = Papa.parse(text, {
-          header: true,
-          skipEmptyLines: true,
+        const result = Papa.parse<string[]>(decodificarCsv(await file.arrayBuffer()), {
+          skipEmptyLines: false,
           dynamicTyping: false,
         })
-        jsonData = result.data
+        mostradas = reales = result.data
       } else {
         // Procesar Excel (xlsx solo al subir archivo, no en el bundle inicial)
         const XLSX = await import('xlsx')
@@ -255,17 +273,21 @@ export default function ImportarUnidadesPage() {
         const workbook = XLSX.read(data)
         const sheetName = workbook.SheetNames[0]
         const worksheet = workbook.Sheets[sheetName]
-        jsonData = XLSX.utils.sheet_to_json(worksheet, {
-          defval: '',
-          blankrows: false,
-          raw: false,
-        })
+        const opciones = { header: 1 as const, defval: '', blankrows: true }
+        mostradas = XLSX.utils.sheet_to_json<unknown[]>(worksheet, { ...opciones, raw: false })
+        reales = XLSX.utils.sheet_to_json<unknown[]>(worksheet, { ...opciones, raw: true })
       }
 
-      const { unidadesProcesadas, errores } = processData(jsonData)
+      const { unidadesProcesadas, errores } = processData(
+        filasConTitulos(mostradas, reales),
+        filaDeEncabezados(mostradas) + 2
+      )
 
       if (errores.length > 0) {
-        setError(`Errores encontrados:\n${errores.join('\n')}`)
+        const resto = errores.length - 8
+        setError(
+          `Corrige el archivo y vuelve a cargarlo:\n${errores.slice(0, 8).join('\n')}${resto > 0 ? `\n… y ${resto} filas más.` : ''}`
+        )
         return
       }
 
@@ -293,10 +315,15 @@ export default function ImportarUnidadesPage() {
       }
 
       // Verificar duplicados solo en ESTE conjunto (torre + numero por organization_id)
-      const { data: existingUnits } = await supabase
-        .from('unidades')
-        .select('torre, numero')
-        .eq('organization_id', orgId)
+      const { data: existingUnits, error: existingError } = await todasLasFilas((desde, hasta) =>
+        supabase
+          .from('unidades')
+          .select('torre, numero')
+          .eq('organization_id', orgId)
+          .order('id')
+          .range(desde, hasta)
+      )
+      if (existingError) throw new Error('No se pudieron revisar las unidades existentes. Intenta de nuevo.')
 
       const existingKeys = new Set(existingUnits?.map((u) => `${u.torre || ''}|${u.numero}`) || [])
 
@@ -338,7 +365,7 @@ export default function ImportarUnidadesPage() {
       {
         'Torre/Bloque': 'A',
         'Unidad (Apto/Casa)': '101',
-        Coeficiente: '0.5234',
+        Coeficiente: 26.5,
         Tipo: 'Apartamento',
         'Nombre Propietario': 'Juan Pérez',
         Email: 'juan@email.com',
@@ -347,17 +374,48 @@ export default function ImportarUnidadesPage() {
       {
         'Torre/Bloque': 'A',
         'Unidad (Apto/Casa)': '102',
-        Coeficiente: '0.4766',
+        Coeficiente: 23.5,
         Tipo: 'Apartamento',
         'Nombre Propietario': 'María López',
         Email: 'maria@email.com',
         Teléfono: '3007654321',
       },
+      {
+        'Torre/Bloque': 'B',
+        'Unidad (Apto/Casa)': '101',
+        Coeficiente: 25,
+        Tipo: 'Apartamento',
+        'Nombre Propietario': 'Carlos Gómez',
+        Email: 'carlos@email.com',
+        Teléfono: '3009876543',
+      },
+      {
+        'Torre/Bloque': 'B',
+        'Unidad (Apto/Casa)': '102',
+        Coeficiente: 25,
+        Tipo: 'Apartamento',
+        'Nombre Propietario': 'Ana Ruiz',
+        Email: 'ana@email.com',
+        Teléfono: '3012345678',
+      },
     ]
 
     const ws = XLSX.utils.json_to_sheet(template)
     const wb = XLSX.utils.book_new()
+    ws['!cols'] = [12, 18, 12, 14, 24, 26, 14].map((wch) => ({ wch }))
     XLSX.utils.book_append_sheet(wb, ws, 'Plantilla')
+    const ayuda = XLSX.utils.aoa_to_sheet([
+      ['Cómo llenar la plantilla'],
+      ['1. Borra las cuatro filas de ejemplo y escribe una fila por unidad.'],
+      ['2. Número y coeficiente son obligatorios. La torre puede quedar vacía.'],
+      [
+        '3. El coeficiente va en porcentaje, como en el reglamento. Entre todas las unidades deben sumar 100.',
+      ],
+      ['4. Con el correo o el celular cada propietario entra a votar: revisa que estén bien escritos.'],
+      ['5. Si una unidad tiene dos correos, sepáralos con punto y coma.'],
+    ])
+    ayuda['!cols'] = [{ wch: 100 }]
+    XLSX.utils.book_append_sheet(wb, ayuda, 'Instrucciones')
     XLSX.writeFile(wb, 'plantilla-unidades.xlsx')
   }
 
@@ -377,10 +435,10 @@ export default function ImportarUnidadesPage() {
               </Link>
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                  Importación Masiva de Coeficientes
+                  Importar unidades
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Carga tu base de datos de copropiedad en segundos
+                  Carga todas las unidades de tu conjunto desde Excel
                 </p>
               </div>
             </div>
@@ -394,15 +452,6 @@ export default function ImportarUnidadesPage() {
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       {unidadesExistentes} unidades cargadas
                     </span>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => setShowDeleteConfirm(true)}
-                      disabled={deleting}
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Limpiar Base de Datos
-                    </Button>
                   </div>
                 )}
                 <Button variant="outline" size="sm" onClick={downloadTemplate}>
@@ -419,7 +468,7 @@ export default function ImportarUnidadesPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Modal de Confirmación */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
               <div className="flex items-center space-x-3 mb-4">
                 <div className="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
@@ -436,8 +485,8 @@ export default function ImportarUnidadesPage() {
               <Alert variant="warning" className="mb-4">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription>
-                  Se eliminarán <strong>{unidadesExistentes} unidades</strong> de forma permanente. Tendrás
-                  que importarlas nuevamente desde cero.
+                  Se eliminarán <strong>{unidadesExistentes} unidades</strong> de forma permanente y tendrás
+                  que importarlas de nuevo. Si alguna ya tiene votos o poderes, no se borrará ninguna.
                 </AlertDescription>
               </Alert>
 
@@ -464,7 +513,7 @@ export default function ImportarUnidadesPage() {
                   ) : (
                     <>
                       <Trash2 className="w-4 h-4 mr-2" />
-                      Sí, Eliminar Todo
+                      Sí, borrar todas
                     </>
                   )}
                 </Button>
@@ -539,7 +588,7 @@ export default function ImportarUnidadesPage() {
                     <div className="grid grid-cols-7 gap-3 text-gray-600 dark:text-gray-400 min-w-max">
                       <div>A</div>
                       <div>101</div>
-                      <div>0.5234</div>
+                      <div>1.25</div>
                       <div>apartamento</div>
                       <div>Juan Pérez</div>
                       <div>juan@email.com</div>
@@ -648,7 +697,7 @@ export default function ImportarUnidadesPage() {
                             : 'text-yellow-600 dark:text-yellow-400'
                         }`}
                       >
-                        Validación Ley 675
+                        Suma del 100% (Ley 675)
                       </p>
                       <p
                         className={`text-2xl font-bold mt-2 ${
@@ -657,7 +706,7 @@ export default function ImportarUnidadesPage() {
                             : 'text-yellow-900 dark:text-yellow-300'
                         }`}
                       >
-                        {coeficientesCorrecto ? '✓ Aprobado' : '⚠ Pendiente'}
+                        {coeficientesCorrecto ? '✓ Correcta' : '⚠ Por corregir'}
                       </p>
                     </div>
                     {coeficientesCorrecto ? (
@@ -691,9 +740,32 @@ export default function ImportarUnidadesPage() {
                           {diferencia.toFixed(6)}%
                         </span>
                       </p>
-                      <p className="text-xs mt-2">
-                        Por favor, ajusta los coeficientes en tu archivo antes de importar.
-                      </p>
+                      {totalCoeficientes > 0.95 && totalCoeficientes < 1.05 ? (
+                        <div className="mt-3 space-y-2">
+                          <p>
+                            Parece que los coeficientes están como fracción (0,0125) y no como porcentaje
+                            (1,25).
+                          </p>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() =>
+                              setUnidades((prev) =>
+                                prev.map((u) => ({
+                                  ...u,
+                                  coeficiente: Number((u.coeficiente * 100).toPrecision(12)),
+                                }))
+                              )
+                            }
+                          >
+                            Multiplicar todos por 100
+                          </Button>
+                        </div>
+                      ) : (
+                        <p className="text-xs mt-2">
+                          Ajusta los coeficientes en tu archivo y vuelve a cargarlo.
+                        </p>
+                      )}
                     </div>
                   </AlertDescription>
                 </Alert>
@@ -770,6 +842,19 @@ export default function ImportarUnidadesPage() {
                   </Button>
                 </div>
               </div>
+            </div>
+          )}
+
+          {unidadesExistentes > 0 && !showPreview && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
+                ¿Quieres empezar de cero? Puedes borrar las {unidadesExistentes} unidades cargadas si todavía
+                no tienen votos ni poderes.
+              </p>
+              <Button variant="outline" onClick={() => setShowDeleteConfirm(true)} disabled={deleting}>
+                <Trash2 className="w-4 h-4 mr-2" />
+                Borrar todas las unidades
+              </Button>
             </div>
           )}
         </div>

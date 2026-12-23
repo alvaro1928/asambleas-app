@@ -138,6 +138,10 @@ export default function NuevoConjuntoPage() {
         }
       }
 
+      // El conjunto nuevo queda elegido: lo siguiente que se cargue debe ir ahí.
+      localStorage.setItem('selectedConjuntoId', newOrg.id)
+      window.dispatchEvent(new Event('storage'))
+
       // Redirigir al dashboard con mensaje de éxito
       router.push('/dashboard?success=conjunto-creado')
     } catch (error: any) {

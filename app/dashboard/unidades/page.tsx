@@ -32,8 +32,27 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from '@/components/providers/ToastProvider'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { sumaCoeficientesValida, rangoCoeficientesAceptado } from '@/lib/coeficientes'
+import { correosInvalidos } from '@/lib/import-unidades-sheet'
+import { todasLasFilas } from '@/lib/supabase-paginas'
 import { descargarListaAsistenciaPdf } from '@/lib/listaAsistenciaUnidades'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+
+/** Para buscar «gomez» y encontrar «Gómez». */
+const sinTildes = (s: string | null | undefined) =>
+  (s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+const leerCoeficiente = (s: string) => Number(s.trim().replace(',', '.').replace('%', ''))
+
+/** Mensaje claro para los rechazos de la base al guardar o borrar una unidad. */
+function mensajeErrorUnidad(error: unknown, respaldo: string): string {
+  const e = error as { code?: string; message?: string }
+  if (e?.code === '23505') return 'Ya existe una unidad con esa torre y ese número.'
+  if (e?.code === 'P0001' && e.message) return `${e.message}.`
+  return respaldo
+}
 
 interface Unidad {
   id: string
@@ -70,6 +89,7 @@ function UnidadesPageContent() {
   const [editForm, setEditForm] = useState({
     torre: '',
     numero: '',
+    coeficiente: '',
     nombre_propietario: '',
     email: '',
     telefono: '',
@@ -90,7 +110,7 @@ function UnidadesPageContent() {
   const [newUnidad, setNewUnidad] = useState({
     torre: '',
     numero: '',
-    coeficiente: 0,
+    coeficiente: '',
     tipo: 'apartamento',
     nombre_propietario: '',
     email: '',
@@ -148,13 +168,17 @@ function UnidadesPageContent() {
       const [{ data: org }, { data: unidadesData, error }, { data: asambleasData }, costoRes] =
         await Promise.all([
           supabase.from('organizations').select('name').eq('id', selectedConjuntoId).single(),
-          supabase
-            .from('unidades')
-            .select(UNIDADES_COLUMNS)
-            .eq('organization_id', selectedConjuntoId)
-            .eq('is_demo', false)
-            .order('torre', { ascending: true, nullsFirst: false })
-            .order('numero', { ascending: true }),
+          todasLasFilas<Unidad>((desde, hasta) =>
+            supabase
+              .from('unidades')
+              .select(UNIDADES_COLUMNS)
+              .eq('organization_id', selectedConjuntoId)
+              .eq('is_demo', false)
+              .order('torre', { ascending: true, nullsFirst: false })
+              .order('numero', { ascending: true })
+              .order('id')
+              .range(desde, hasta)
+          ),
           supabase.from('asambleas').select('id').eq('organization_id', selectedConjuntoId),
           fetch('/api/dashboard/whatsapp-costo', { credentials: 'include' }),
         ])
@@ -215,7 +239,7 @@ function UnidadesPageContent() {
 
     // Filtrar por búsqueda: torre+unidad (ej. "10 301", "10-301", "10301"), número, torre, propietario, email
     if (searchTerm) {
-      const term = searchTerm.toLowerCase().trim()
+      const term = sinTildes(searchTerm).trim()
       const termSinSeparadores = term.replace(/[\s\-]/g, '')
       filtered = filtered.filter((u) => {
         const torre = String(u.torre ?? '').toLowerCase()
@@ -225,9 +249,11 @@ function UnidadesPageContent() {
           numero.includes(term) ||
           torre.includes(term) ||
           (termSinSeparadores.length > 0 && torreNumero.includes(termSinSeparadores)) ||
-          u.nombre_propietario?.toLowerCase().includes(term) ||
-          u.email?.toLowerCase().includes(term) ||
-          u.email_propietario?.toLowerCase().includes(term)
+          sinTildes(u.nombre_propietario).includes(term) ||
+          sinTildes(u.email).includes(term) ||
+          sinTildes(u.email_propietario).includes(term) ||
+          (/\d{3}/.test(termSinSeparadores) &&
+            (u.telefono ?? '').replace(/\D/g, '').includes(termSinSeparadores))
         )
       })
     }
@@ -358,6 +384,7 @@ function UnidadesPageContent() {
     setEditForm({
       torre: unidad.torre || '',
       numero: unidad.numero || '',
+      coeficiente: String(unidad.coeficiente),
       nombre_propietario: unidad.nombre_propietario || '',
       email: unidad.email || '',
       telefono: unidad.telefono || '',
@@ -379,29 +406,33 @@ function UnidadesPageContent() {
       return
     }
 
+    const coeficiente = leerCoeficiente(editForm.coeficiente)
+    if (!editForm.numero.trim()) return void toast.error('El número de unidad es obligatorio')
+    if (!(coeficiente > 0)) return void toast.error('El coeficiente debe ser un número mayor que 0')
+    const malos = correosInvalidos(editForm.email)
+    if (malos.length) return void toast.error(`Revisa el correo: ${malos.join(', ')}`)
+    const cambios = {
+      torre: editForm.torre.trim() || null,
+      numero: editForm.numero.trim(),
+      nombre_propietario: editForm.nombre_propietario.trim() || null,
+      email: editForm.email.trim() || null,
+      telefono: editForm.telefono.trim() || null,
+      ...(coeficiente !== editingUnidad.coeficiente && { coeficiente }),
+    }
     setSaving(true)
     try {
-      const { error } = await supabase
-        .from('unidades')
-        .update({
-          torre: editForm.torre.trim() || null,
-          numero: editForm.numero.trim() || null,
-          nombre_propietario: editForm.nombre_propietario || null,
-          email: editForm.email || null,
-          telefono: editForm.telefono || null,
-        })
-        .eq('id', editingUnidad.id)
+      const { error } = await supabase.from('unidades').update(cambios).eq('id', editingUnidad.id)
 
       if (error) throw error
 
       // Actualizar localmente
-      setUnidades(unidades.map((u) => (u.id === editingUnidad.id ? { ...u, ...editForm } : u)))
+      setUnidades(unidades.map((u) => (u.id === editingUnidad.id ? ({ ...u, ...cambios } as Unidad) : u)))
 
       setEditingUnidad(null)
-      toast.success('Unidad actualizada exitosamente')
+      toast.success('Unidad actualizada')
     } catch (error) {
       console.error('Error updating unidad:', error)
-      toast.error('Error al actualizar la unidad')
+      toast.error(mensajeErrorUnidad(error, 'No se pudo actualizar la unidad. Intenta de nuevo.'))
     } finally {
       setSaving(false)
     }
@@ -434,7 +465,8 @@ function UnidadesPageContent() {
       setDeletingUnidad(null)
     } catch (error) {
       console.error('Error deleting unidad:', error)
-      toast.error('Error al eliminar la unidad')
+      setDeletingUnidad(null)
+      toast.error(mensajeErrorUnidad(error, 'No se pudo eliminar la unidad. Intenta de nuevo.'))
     } finally {
       setDeleting(false)
     }
@@ -451,11 +483,13 @@ function UnidadesPageContent() {
       toast.error('El número de unidad es obligatorio')
       return
     }
-    const coef = Number(newUnidad.coeficiente)
+    const coef = leerCoeficiente(newUnidad.coeficiente)
     if (isNaN(coef) || coef <= 0) {
-      toast.error('Coeficiente debe ser un número mayor que 0')
+      toast.error('El coeficiente debe ser un número mayor que 0')
       return
     }
+    const malos = correosInvalidos(newUnidad.email)
+    if (malos.length) return void toast.error(`Revisa el correo: ${malos.join(', ')}`)
     setAdding(true)
     try {
       const { data, error } = await supabase
@@ -479,7 +513,7 @@ function UnidadesPageContent() {
       setNewUnidad({
         torre: '',
         numero: '',
-        coeficiente: 0,
+        coeficiente: '',
         tipo: 'apartamento',
         nombre_propietario: '',
         email: '',
@@ -488,7 +522,7 @@ function UnidadesPageContent() {
       toast.success('Unidad añadida')
     } catch (error: any) {
       console.error('Error adding unidad:', error)
-      toast.error(error?.message || 'Error al añadir la unidad')
+      toast.error(mensajeErrorUnidad(error, 'No se pudo añadir la unidad. Intenta de nuevo.'))
     } finally {
       setAdding(false)
     }
@@ -608,7 +642,7 @@ function UnidadesPageContent() {
           ) : (
             <span>
               Atención: La suma actual es <strong>{totalCoeficientes.toFixed(2)}%</strong>. Debe ser 100%
-              (rango {rangoCoeficientesAceptado()}) para activar la asamblea.
+              (rango {rangoCoeficientesAceptado()}) para que el quórum y los resultados sean correctos.
             </span>
           )}
         </div>
@@ -623,7 +657,7 @@ function UnidadesPageContent() {
               No hay unidades registradas
             </h3>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Importa tu base de datos de unidades para comenzar
+              Importa las unidades desde Excel para comenzar
             </p>
             <Link href="/dashboard/unidades/importar">
               <Button className="bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
@@ -647,7 +681,7 @@ function UnidadesPageContent() {
                     <Input
                       id="search"
                       type="text"
-                      placeholder="Buscar por torre+unidad (ej. 1304, 10-301), propietario o email..."
+                      placeholder="Unidad (10-301), propietario, correo o celular"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="pl-10"
@@ -671,6 +705,22 @@ function UnidadesPageContent() {
                 </div>
               </div>
             </div>
+
+            {filteredUnidades.length === 0 && (
+              <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-800">
+                <p className="text-gray-700 dark:text-gray-200">No encontramos unidades con esa búsqueda.</p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    setSearchTerm('')
+                    setSelectedTorre('all')
+                  }}
+                >
+                  Ver todas
+                </Button>
+              </div>
+            )}
 
             {/* Celular: una tarjeta por unidad */}
             <ul className="space-y-3 md:hidden">
@@ -872,6 +922,17 @@ function UnidadesPageContent() {
                   className="mt-2"
                 />
               </div>
+            </div>
+
+            <div>
+              <Label htmlFor="edit-coeficiente">Coeficiente (%)</Label>
+              <Input
+                id="edit-coeficiente"
+                inputMode="decimal"
+                value={editForm.coeficiente}
+                onChange={(e) => setEditForm({ ...editForm, coeficiente: e.target.value })}
+                className="mt-2"
+              />
             </div>
 
             <div>
@@ -1119,12 +1180,10 @@ function UnidadesPageContent() {
               </Label>
               <Input
                 id="new-coeficiente"
-                type="number"
-                min={0}
-                step={0.01}
-                value={newUnidad.coeficiente || ''}
-                onChange={(e) => setNewUnidad({ ...newUnidad, coeficiente: parseFloat(e.target.value) || 0 })}
-                placeholder="10.5"
+                inputMode="decimal"
+                value={newUnidad.coeficiente}
+                onChange={(e) => setNewUnidad({ ...newUnidad, coeficiente: e.target.value })}
+                placeholder="1,25"
                 className="mt-1"
               />
             </div>

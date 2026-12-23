@@ -228,3 +228,53 @@ BEGIN
   RESET ROLE;
 END $$;
 \echo 'OK: código para votar'
+
+-- Revisión de pantallas: historial protegido y un solo quórum, sin contar dos veces una unidad.
+DO $$
+DECLARE
+  v_a uuid := '00000000-0000-0000-0000-00000000000a';
+  v_asm uuid; v_q uuid; v_op uuid; v_u1 uuid; v_u2 uuid; v_c1 numeric; v_total numeric; v_r record;
+  v_gestor text := '{"sub":"00000000-0000-0000-0000-0000000000a1","email":"gestorA@x.co","role":"authenticated"}';
+BEGIN
+  INSERT INTO asambleas(organization_id, nombre, fecha, estado, acceso_publico, session_mode) VALUES (v_a, 'Quórum', now(), 'activa', true, 'voting') RETURNING id INTO v_asm;
+  INSERT INTO unidades(organization_id, torre, numero, coeficiente, email) VALUES (v_a, 'Q', '1', 7, 'q1@x.co') RETURNING id, coeficiente INTO v_u1, v_c1;
+  INSERT INTO unidades(organization_id, torre, numero, coeficiente, email) VALUES (v_a, NULL, 'Q2', 1, 'q2@x.co') RETURNING id INTO v_u2;
+  BEGIN INSERT INTO unidades(organization_id, torre, numero, coeficiente) VALUES (v_a, NULL, 'Q2', 1); RAISE EXCEPTION 'FALLO: repetida sin torre';
+  EXCEPTION WHEN unique_violation THEN NULL; END;
+  SELECT sum(coeficiente) INTO v_total FROM unidades WHERE organization_id = v_a AND NOT COALESCE(is_demo, false);
+  INSERT INTO poderes(asamblea_id, unidad_otorgante_id, email_otorgante, nombre_otorgante, email_receptor, nombre_receptor, estado)
+    VALUES (v_asm, v_u1, 'q1@x.co', 'Q', 'apod1@x.co', 'Uno', 'activo'), (v_asm, v_u1, 'q1@x.co', 'Q', 'apod2@x.co', 'Dos', 'activo');
+
+  -- Conectado sin aceptar datos: no cuenta. Al aceptar: cuenta, y dos apoderados de la misma unidad cuentan una vez.
+  PERFORM quorum_presence_heartbeat_upsert(v_asm, 'apod1@x.co'); PERFORM quorum_presence_refresh_units(v_asm, 'apod1@x.co');
+  ASSERT (SELECT total_represented_coefficient FROM calcular_quorum_presencia(v_asm)) = 0, 'contó sin consentimiento';
+  INSERT INTO consentimiento_tratamiento_datos(asamblea_id, identificador, session_seq) SELECT v_asm, x, session_seq FROM asambleas, unnest(ARRAY['apod1@x.co','apod2@x.co']) x WHERE id = v_asm;
+  PERFORM quorum_presence_refresh_units(v_asm, 'apod1@x.co');
+  PERFORM quorum_presence_heartbeat_upsert(v_asm, 'apod2@x.co'); PERFORM quorum_presence_refresh_units(v_asm, 'apod2@x.co');
+  SELECT * INTO v_r FROM calcular_quorum_presencia(v_asm);
+  ASSERT v_r.total_represented_coefficient = v_c1 AND v_r.participantes_activos = 1 AND v_r.participantes_delegados_activos = 1, v_r::text;
+  ASSERT v_r.quorum_percentage = round(v_c1 / v_total * 100, 2), 'porcentaje';
+
+  -- Un voto cuenta como presencia aunque no esté conectado.
+  INSERT INTO preguntas(asamblea_id, orden, texto_pregunta, estado) VALUES (v_asm, 1, '¿?', 'abierta') RETURNING id INTO v_q;
+  INSERT INTO opciones_pregunta(pregunta_id, texto_opcion, orden) VALUES (v_q, 'Sí', 1) RETURNING id INTO v_op;
+  INSERT INTO votos(pregunta_id, unidad_id, opcion_id, votante_email) VALUES (v_q, v_u2, v_op, 'q2@x.co');
+  ASSERT (SELECT total_represented_coefficient FROM calcular_quorum_presencia(v_asm)) = v_c1 + 1, 'voto sin presencia';
+
+  PERFORM set_config('request.jwt.claims', v_gestor, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN DELETE FROM unidades WHERE id = v_u2; RAISE EXCEPTION 'FALLO: borró una unidad con votos'; EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM LIKE '%no se puede borrar%', SQLERRM; END;
+  BEGIN DELETE FROM unidades WHERE id = v_u1; RAISE EXCEPTION 'FALLO: borró una unidad con poderes'; EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM LIKE '%no se puede borrar%', SQLERRM; END;
+  BEGIN UPDATE unidades SET coeficiente = 50 WHERE id = v_u2; RAISE EXCEPTION 'FALLO: cambió el coeficiente'; EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM LIKE '%ya votó%', SQLERRM; END;
+  BEGIN DELETE FROM preguntas WHERE id = v_q; RAISE EXCEPTION 'FALLO: borró una pregunta con votos'; EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM LIKE '%ya tiene votos%', SQLERRM; END;
+  UPDATE unidades SET email = 'nuevo@x.co' WHERE id = v_u2;
+  UPDATE unidades SET coeficiente = 7 WHERE id = v_u1;
+  RESET ROLE;
+
+  -- 7 p. m. en Bogotá es el día siguiente en UTC: la página pública debe mostrar el día de la reunión.
+  UPDATE asambleas SET fecha = '2027-03-10 19:00-05', codigo_acceso = 'QQQQ-1111' WHERE id = v_asm;
+  ASSERT (SELECT fecha FROM validar_codigo_acceso('QQQQ-1111')) = date '2027-03-10', 'fecha pública corrida';
+  -- El servidor sí puede borrar un conjunto completo.
+  DELETE FROM asambleas WHERE id = v_asm;
+END $$;
+\echo 'OK: revisión de pantallas'

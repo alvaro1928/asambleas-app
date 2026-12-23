@@ -161,12 +161,12 @@ export default function NuevaAsambleaPage() {
 
       const timerDefaultMinutes = Math.floor(Number(formData.participacion_timer_default_minutes))
       if (!Number.isFinite(timerDefaultMinutes) || timerDefaultMinutes < 1 || timerDefaultMinutes > 180) {
-        setError('El cronómetro (default) debe ser un número entre 1 y 180 minutos')
+        setError('El tiempo para participar debe ser un número entre 1 y 180 minutos')
         setLoading(false)
         return
       }
 
-      const fechaHora = formData.hora ? `${formData.fecha}T${formData.hora}:00` : `${formData.fecha}T10:00:00`
+      const fechaHora = new Date(`${formData.fecha}T${formData.hora || '10:00'}:00`).toISOString()
 
       const res = await fetch('/api/dashboard/crear-asamblea', {
         method: 'POST',

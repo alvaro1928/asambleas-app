@@ -30,6 +30,7 @@
     "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "html2canvas-pro": "^1.6.7",
     "html2pdf.js": "^0.14.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.94.0",
