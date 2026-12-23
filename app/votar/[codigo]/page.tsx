@@ -1925,8 +1925,7 @@ export default function VotacionPublicaPage() {
           {/* Footer */}
           <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
             <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-              🔒 Solo podrás votar si tu email, teléfono o identificación está registrado en una unidad o en
-              un poder activo.
+              ¿No te reconoce? Pide a la administración que revise el correo o el celular de tu unidad.
             </p>
           </div>
         </div>
@@ -2009,7 +2008,7 @@ export default function VotacionPublicaPage() {
               download
               className="underline underline-offset-2 hover:text-gray-900 dark:hover:text-gray-200"
             >
-              descargar el EULA
+              descargar la licencia de uso
             </a>{' '}
             antes de continuar.
           </p>

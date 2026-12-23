@@ -1170,6 +1170,25 @@ export default function PoderesPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {filtroEstadoPoder !== 'pendientes' && poderes.some((p) => p.estado === 'pendiente_verificacion') && (
+          <div
+            role="status"
+            className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm font-semibold text-amber-950 dark:text-amber-100">
+              {poderes.filter((p) => p.estado === 'pendiente_verificacion').length} poder(es) por aprobar.
+              Hasta que los actives, esos apoderados no pueden votar.
+            </p>
+            <Button
+              type="button"
+              onClick={() => setFiltroEstadoPoder('pendientes')}
+              className="min-h-11 shrink-0"
+            >
+              Revisar ahora
+            </Button>
+          </div>
+        )}
+
         {asamblea?.estado === 'finalizada' && (
           <Alert className="mb-6 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800">
             <Lock className="h-4 w-4 text-amber-700 dark:text-amber-400" />
@@ -1392,25 +1411,6 @@ export default function PoderesPage() {
           >
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              {filtroEstadoPoder !== 'pendientes' &&
-                poderes.some((p) => p.estado === 'pendiente_verificacion') && (
-                  <div
-                    role="status"
-                    className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <p className="text-sm font-semibold text-amber-950 dark:text-amber-100">
-                      {poderes.filter((p) => p.estado === 'pendiente_verificacion').length} poder(es) por
-                      aprobar. Hasta que los actives, esos apoderados no pueden votar.
-                    </p>
-                    <Button
-                      type="button"
-                      onClick={() => setFiltroEstadoPoder('pendientes')}
-                      className="min-h-11 shrink-0"
-                    >
-                      Revisar ahora
-                    </Button>
-                  </div>
-                )}
 
               <AlertTitle className="text-blue-900 dark:text-blue-100 m-0">
                 ℹ️ Sobre los Poderes en Asambleas

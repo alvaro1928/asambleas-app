@@ -2269,7 +2269,6 @@ export default function AsambleaDetailPage() {
   }
 
   const cierraEn = cierreAutomatico(asamblea?.activated_at, asamblea?.fecha, ventanaGraciaDias)
-  const horasGracia = ventanaGraciaDias * 24
   const withinGracePeriod =
     asamblea?.estado === 'activa'
       ? // Para sandbox: si por algún motivo `activated_at` viene vacío,
@@ -3085,7 +3084,7 @@ Tu participación es importante. 🏠`
         )}
 
         {/* Panel de Quórum (colapsable; y Asistencia verificada cuando no hay preguntas abiertas y verificación activa) — visible según Config → Asamblea */}
-        {prefsAsamblea.mostrar_quorum !== false && (
+        {prefsAsamblea.mostrar_quorum !== false && asamblea.estado !== 'borrador' && (
           <div className="mb-6 bg-linear-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border-2 border-indigo-200 dark:border-indigo-800 overflow-hidden">
             {quorum || soloVerificacionActiva ? (
               <>
@@ -5532,13 +5531,9 @@ Tu participación es importante. 🏠`
               ¡Asamblea Activada!
             </DialogTitle>
             <DialogDescription>
-              Tienes{' '}
-              <strong>
-                {ventanaGraciaDias} día{ventanaGraciaDias !== 1 ? 's' : ''} ({horasGracia} horas)
-              </strong>{' '}
-              para realizar ajustes finales antes de que la estructura se congele. Puedes agregar, editar o
-              archivar preguntas y unidades durante este periodo. Después, o al pulsar &quot;Finalizar
-              Asamblea&quot;, la asamblea quedará en solo lectura y podrás generar el acta cuando quieras.
+              Ya puedes abrir la votación y enviar el enlace. Podrás cambiar preguntas y unidades hasta{' '}
+              {ventanaGraciaDias} día{ventanaGraciaDias !== 1 ? 's' : ''} después de la reunión; luego se
+              cierra sola, o antes si pulsas «Finalizar Asamblea».
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
