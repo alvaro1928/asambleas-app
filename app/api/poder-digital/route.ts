@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { revisarApoderado } from '@/lib/apoderado'
 import {
   correoRegistrado,
   correosDe,
   enviarCodigo,
   hashCodigo,
-  RE_CORREO,
   unidadesPropias,
   type UnidadPropia,
 } from '@/lib/codigo-verificacion'
@@ -19,7 +19,7 @@ import {
   type FirmaPoder,
 } from '@/lib/poder-digital'
 import { logRouteError } from '@/lib/route-errors'
-import { identificadorCoincide, normDoc, normPhone } from '@/lib/votar-identificador'
+import { normDoc } from '@/lib/votar-identificador'
 
 export const dynamic = 'force-dynamic'
 
@@ -128,13 +128,8 @@ export async function POST(request: NextRequest) {
     if (apoderado.nombre.length < 5 || normDoc(apoderado.documento).length < 5) {
       return fallo('Escribe el nombre completo y el documento de quien te representará.')
     }
-    if (!RE_CORREO.test(apoderado.contacto) && normPhone(apoderado.contacto).length !== 10) {
-      return fallo(
-        'Escribe el correo o el celular de 10 dígitos de quien te representará; con ese dato entrará a votar.'
-      )
-    }
-    if (identificadorCoincide(apoderado.contacto, identificador))
-      return fallo('No puedes darte poder a ti mismo.')
+    const problema = revisarApoderado(apoderado.contacto, identificador)
+    if (problema) return fallo(problema)
     if (!trazoValido(body.trazo)) return fallo('Falta tu firma.')
 
     let identidadVerificada = false

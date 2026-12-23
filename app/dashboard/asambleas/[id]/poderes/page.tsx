@@ -526,7 +526,7 @@ export default function PoderesPage() {
       return
     }
     if (archivoPoder && !esDocumentoPoderValido(archivoPoder)) {
-      toast.error('El documento debe ser PDF o Word (.doc, .docx) y máximo 2MB')
+      toast.error('El documento debe ser una foto (JPG o PNG), un PDF o un Word de máximo 2 MB')
       return
     }
     const keyApoderado = normalizarEmailReceptor(item.email_receptor.trim())
@@ -577,7 +577,7 @@ export default function PoderesPage() {
     const desdeCola = [...colaPoderes]
     const desdeForm = buildColaItemFromForm()
     if (desdeForm && archivoPoder && !esDocumentoPoderValido(archivoPoder)) {
-      toast.error('El documento debe ser PDF o Word (.doc, .docx) y máximo 2MB')
+      toast.error('El documento debe ser una foto (JPG o PNG), un PDF o un Word de máximo 2 MB')
       return
     }
 
@@ -781,7 +781,7 @@ export default function PoderesPage() {
       return
     }
     if (!esDocumentoPoderValido(archivoReemplazo)) {
-      toast.error('El documento debe ser PDF o Word (.doc, .docx) y máximo 2MB')
+      toast.error('El documento debe ser una foto (JPG o PNG), un PDF o un Word de máximo 2 MB')
       return
     }
     setReemplazando(true)
@@ -2126,13 +2126,13 @@ export default function PoderesPage() {
                 <div>
                   <Label>Documento del poder (Opcional)</Label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-2">
-                    PDF o Word (.doc, .docx), máximo 2MB. Puedes reemplazarlo después si lo necesitas.
+                    Foto (JPG o PNG), PDF o Word, máximo 2 MB. Puedes reemplazarlo después si lo necesitas.
                   </p>
                   <ChecklistPoderLey675 />
                   <div className="border-2 border-dashed border-indigo-300 dark:border-indigo-600 rounded-lg p-4 bg-indigo-50/50 dark:bg-indigo-950/30 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors">
                     <input
                       type="file"
-                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       onChange={(e) => {
                         const f = e.target.files?.[0]
                         if (!f) {
@@ -2284,7 +2284,7 @@ export default function PoderesPage() {
             <div className="border-2 border-dashed border-indigo-300 dark:border-indigo-600 rounded-lg p-4 bg-indigo-50/50 dark:bg-indigo-950/30">
               <input
                 type="file"
-                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
                   if (!f) {

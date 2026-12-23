@@ -1,5 +1,6 @@
 'use client'
 
+import { revisarApoderado } from '@/lib/apoderado'
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Clock, Loader2, Share2 } from 'lucide-react'
 import { FirmaCanvas } from '@/components/poderes/FirmaCanvas'
@@ -94,6 +95,8 @@ export function PoderDigitalForm({ codigo, identificador, asamblea }: Props) {
   const continuar = async (e: React.FormEvent) => {
     e.preventDefault()
     if (elegidas.length === 0) return toast.error('Elige al menos una unidad.')
+    const problema = revisarApoderado(datos.apoderado_contacto, identificador)
+    if (problema) return toast.error(problema)
     setOcupado(true)
     try {
       const json = await pedir('enviar_codigo')

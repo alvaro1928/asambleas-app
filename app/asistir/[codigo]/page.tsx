@@ -684,9 +684,17 @@ export default function AsistirPage() {
 
   const guardarVotos = async () => {
     if (selVotacion.size === 0 || !opcionSeleccionada || guardandoVoto || !asamblea) return
+    const unidadesAVotar = Array.from(selVotacion)
+    const conVoto = unidades.filter((u) => selVotacion.has(u.id) && yaVoto(u.id, preguntaActiva))
+    if (
+      conVoto.length > 0 &&
+      !window.confirm(
+        `${conVoto.map((u) => (u.torre !== 'S/T' ? `T${u.torre}-${u.numero}` : u.numero)).join(', ')} ya votó. ¿Cambiar su voto a «${textoOpcionPorId.get(opcionSeleccionada) ?? ''}»?`
+      )
+    )
+      return
     setGuardandoVoto(true)
     setMsgVotacion(null)
-    const unidadesAVotar = Array.from(selVotacion)
     try {
       const res = await fetch('/api/delegado/registrar-voto', {
         method: 'POST',
@@ -696,11 +704,12 @@ export default function AsistirPage() {
           token,
           unidad_ids: unidadesAVotar,
           votos: [{ pregunta_id: preguntaActiva, opcion_id: opcionSeleccionada }],
+          reemplazar_unidad_ids: conVoto.map((u) => u.id),
         }),
       })
       const data = await res.json().catch(() => ({}))
       const results = Array.isArray(data.results)
-        ? (data.results as { success?: boolean; unidad_id?: string; pregunta_id?: string }[])
+        ? (data.results as { success?: boolean; unidad_id?: string; pregunta_id?: string; error?: string }[])
         : []
       const ok = results.filter((r) => r.success && r.unidad_id)
       const nOk = ok.length
@@ -741,7 +750,7 @@ export default function AsistirPage() {
       } else if (res.ok && nOk > 0) {
         setMsgVotacion({
           tipo: 'error',
-          texto: `Registro parcial: ${nOk} correcto${nOk !== 1 ? 's' : ''} · ${nFail} fallo${nFail !== 1 ? 's' : ''}.`,
+          texto: `Registro parcial: ${nOk} correcto${nOk !== 1 ? 's' : ''} · ${nFail} fallo${nFail !== 1 ? 's' : ''}. ${results.find((r) => !r.success)?.error ?? ''}`,
         })
       } else {
         setMsgVotacion({
@@ -1312,14 +1321,14 @@ export default function AsistirPage() {
                               type="button"
                               className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2"
                               onClick={() => {
-                                const ids = unidadesDisponiblesVotacion.map((u) => u.id)
-                                const todasSel = ids.every((id) => selVotacion.has(id))
+                                const ids = unidadesSinVotar.map((u) => u.id)
+                                const todasSel = ids.length > 0 && ids.every((id) => selVotacion.has(id))
                                 if (todasSel) setSelVotacion(new Set())
                                 else {
                                   if (
                                     ids.length > 0 &&
                                     !window.confirm(
-                                      '¿Está seguro de seleccionar todas las unidades para registrar el voto?'
+                                      `¿Seleccionar las ${ids.length} unidades que faltan por votar?`
                                     )
                                   )
                                     return
@@ -1327,10 +1336,10 @@ export default function AsistirPage() {
                                 }
                               }}
                             >
-                              {unidadesDisponiblesVotacion.every((u) => selVotacion.has(u.id)) &&
-                              unidadesDisponiblesVotacion.length > 0
+                              {unidadesSinVotar.every((u) => selVotacion.has(u.id)) &&
+                              unidadesSinVotar.length > 0
                                 ? 'Deseleccionar todas'
-                                : 'Seleccionar todas'}
+                                : 'Seleccionar las que faltan'}
                             </button>
                             <span className="text-gray-500">
                               {selVotacion.size} seleccionada{selVotacion.size !== 1 ? 's' : ''}
@@ -1387,7 +1396,7 @@ export default function AsistirPage() {
                                       })()}
                                       {u.torre !== 'S/T' ? `T${u.torre} · ` : ''}Apto {u.numero}
                                     </span>
-                                    <span className="text-xs text-gray-500 ml-1.5 truncate">
+                                    <span className="block truncate text-xs text-gray-600 dark:text-gray-300">
                                       {u.nombre_propietario}
                                     </span>
                                     {votoPropioDelegado && (
@@ -1396,7 +1405,7 @@ export default function AsistirPage() {
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[min(100%,14rem)]">
+                                  <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[45%]">
                                     {yaVoto(u.id, preguntaActiva) ? (
                                       <>
                                         <span className="text-xs px-2 py-0.5 rounded-full border border-emerald-300 text-emerald-700 dark:text-emerald-300 dark:border-emerald-700">

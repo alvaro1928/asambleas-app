@@ -32,6 +32,8 @@ export function emailContactoUnidad(u: { email_propietario?: string | null; emai
 export const MAX_DOC_PODER_BYTES = 2 * 1024 * 1024
 export const DOC_MIME_PODER_PERMITIDOS = [
   'application/pdf',
+  'image/jpeg',
+  'image/png',
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ] as const
@@ -44,6 +46,8 @@ export function esDocumentoPoderValido(file: File): boolean {
 export function extensionDocPoder(file: File): string {
   if (file.name.toLowerCase().endsWith('.pdf')) return '.pdf'
   if (file.name.toLowerCase().endsWith('.doc')) return '.doc'
+  if (file.type === 'image/jpeg') return '.jpg'
+  if (file.type === 'image/png') return '.png'
   return '.docx'
 }
 

@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       const chunk = unidadIds.slice(i, i + UNIDAD_IDS_CHUNK)
       const { data: chunkData, error: votosErr } = await admin
         .from('votos')
-        .select('pregunta_id, unidad_id, opcion_id, opciones_pregunta(texto_opcion)')
+        .select('pregunta_id, unidad_id, opcion_id, es_poder, opciones_pregunta(texto_opcion)')
         .in('pregunta_id', preguntaIdsValidos)
         .in('unidad_id', chunk)
       if (votosErr) {
@@ -114,6 +114,7 @@ export async function POST(request: NextRequest) {
       pregunta_id: String(v.pregunta_id || ''),
       unidad_id: String(v.unidad_id || ''),
       opcion_id: String(v.opcion_id || ''),
+      es_poder: v.es_poder === true,
       opcion_texto: (v.opciones_pregunta as { texto_opcion?: string } | null | undefined)?.texto_opcion || '',
     }))
 

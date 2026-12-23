@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
       if (!esDocumentoPoderValido(rawArchivo)) {
         await admin.from('poderes').delete().eq('id', insertedId)
         return NextResponse.json(
-          { error: 'El documento debe ser PDF o Word (.doc, .docx) y máximo 2 MB.' },
+          { error: 'El documento debe ser una foto (JPG o PNG), un PDF o un Word de máximo 2 MB.' },
           { status: 400 }
         )
       }

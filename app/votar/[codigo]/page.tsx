@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { prepararDocumento } from '@/lib/preparar-documento'
 import { useToast } from '@/components/providers/ToastProvider'
 import { buildPublicVotarUrl } from '@/lib/publicVotarUrl'
 import { evaluarAprobacion } from '@/lib/resultado-votacion'
@@ -145,6 +146,8 @@ interface VotoActual {
   unidad_id: string
   opcion_id: string
   opcion_texto: string
+  /** Lo emitió un apoderado. */
+  es_poder?: boolean
 }
 
 interface EstadisticasPregunta {
@@ -229,6 +232,13 @@ export default function VotacionPublicaPage() {
   const [votoConjunto, setVotoConjunto] = useState<{ preguntaId: string; opcionId: string } | null>(null)
   const [recargando, setRecargando] = useState(false)
   const [mostrarHistorial, setMostrarHistorial] = useState(false)
+  const [terminada, setTerminada] = useState(false)
+  /** Voto de una unidad a la espera de confirmación. */
+  const [votoPorConfirmar, setVotoPorConfirmar] = useState<{
+    preguntaId: string
+    unidadId: string
+    opcionId: string
+  } | null>(null)
   const [descargandoCertificado, setDescargandoCertificado] = useState(false)
   const [showModalCertificado, setShowModalCertificado] = useState(false)
   const [consentimientoAceptado, setConsentimientoAceptado] = useState(false)
@@ -630,9 +640,10 @@ export default function VotacionPublicaPage() {
 
       const remaining = Math.floor((endMs - Date.now()) / 1000)
       if (remaining <= 0) {
-        // Si llegó a 0: queda inactivo y vuelve a mostrar el default fijo.
-        setParticipationTimerSecondsLeft(defaultSeconds)
-        setParticipationTimerEnded(false)
+        // «Tiempo cumplido» durante dos minutos; después vuelve al valor inicial.
+        const reciente = remaining > -120
+        setParticipationTimerSecondsLeft(reciente ? 0 : defaultSeconds)
+        setParticipationTimerEnded(reciente)
         return
       }
 
@@ -704,6 +715,7 @@ export default function VotacionPublicaPage() {
           asamblea?: Record<string, unknown>
           mensaje?: string
           error?: string
+          terminada?: boolean
         }
         if (res.ok && json.ok && json.asamblea) {
           aplicarAsamblea(interpretarFilaRpc(json.asamblea))
@@ -711,6 +723,7 @@ export default function VotacionPublicaPage() {
         }
         if (!res.ok && (json.mensaje || json.error)) {
           clearStoredSession(codigo)
+          setTerminada(json.terminada === true)
           setError(mensajeErrorAmigable(json.mensaje || json.error || 'Acceso denegado'))
           setStep('error')
           return
@@ -1325,14 +1338,54 @@ export default function VotacionPublicaPage() {
     }
   }
 
+  const descargarCertificado = async () => {
+    setShowModalCertificado(false)
+    setDescargandoCertificado(true)
+    try {
+      const res = await fetch('/api/votar/certificado-mis-votos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo, email: email.trim() }),
+      })
+      const text = await res.text()
+      if (!res.ok) {
+        let msg = 'No se pudo generar el certificado.'
+        try {
+          const data = JSON.parse(text)
+          if (data?.error) msg = data.error
+        } catch {
+          // ignorar
+        }
+        if (res.status === 429) {
+          toast.info(msg)
+        } else {
+          toast.error(msg)
+        }
+        return
+      }
+      const blob = new Blob([text], { type: 'text/html;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank', 'noopener,noreferrer')
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      toast.success('Certificado abierto. Puedes imprimirlo o guardar como PDF.')
+    } catch (e) {
+      toast.error('Error al descargar el certificado.')
+    } finally {
+      setDescargandoCertificado(false)
+    }
+  }
+
   const handleVotar = async (preguntaId: string, unidadId: string, opcionId: string) => {
+    setVotoPorConfirmar(null)
     setVotando(preguntaId)
     try {
       const unidad = await enviarVoto(preguntaId, unidadId, opcionId)
       await marcarAsistenciaTrasVotar()
       await cargarVotosActuales([preguntaId], unidades)
       await cargarEstadisticas([preguntaId])
-      toast.success(`Voto registrado para ${unidad.torre} - ${unidad.numero}`)
+      toast.success(
+        `Voto registrado para ${unidad.torre} - ${unidad.numero}. Puedes cambiarlo mientras la pregunta esté abierta.`
+      )
     } catch (error: any) {
       console.error('Error al votar:', error)
       toast.error('Error al registrar el voto: ' + error.message)
@@ -1438,6 +1491,10 @@ export default function VotacionPublicaPage() {
     void cargarPreguntasRef.current(unidades)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- transición única verification → voting
   }, [step, soloSesionVerificacion, sessionModeLive, asamblea?.asamblea_id, unidades])
+
+  useEffect(() => {
+    if (step === 'email' && sessionModeLive !== 'inactive') setError('')
+  }, [step, sessionModeLive])
 
   // Función auxiliar: refresca verificación general de asistencia + si este votante ya verificó en la sesión actual
   const refrescarVerificacion = async (asambleaId: string, emailVotante?: string) => {
@@ -1689,6 +1746,49 @@ export default function VotacionPublicaPage() {
     )
   }
 
+  if (step === 'error' && terminada) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-gray-800">
+          <CheckCircle2
+            className="mx-auto mb-3 h-14 w-14 text-emerald-600 dark:text-emerald-400"
+            aria-hidden
+          />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Esta asamblea ya terminó</h1>
+          <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+            Gracias por participar. La administración publicará el acta. Si votaste, aquí puedes sacar tu
+            certificado.
+          </p>
+          <form
+            className="mt-5 space-y-3 text-left"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void descargarCertificado()
+            }}
+          >
+            <label
+              htmlFor="correo-certificado"
+              className="block text-sm font-semibold text-gray-800 dark:text-gray-200"
+            >
+              Tu correo o celular registrado
+            </label>
+            <Input
+              id="correo-certificado"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full text-lg"
+              required
+            />
+            <Button type="submit" disabled={descargandoCertificado} className="min-h-12 w-full">
+              {descargandoCertificado ? 'Generando…' : 'Descargar mi certificado'}
+            </Button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
   if (step === 'error') {
     return (
       <div className="min-h-screen bg-linear-to-br from-red-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4 overflow-x-hidden">
@@ -1698,7 +1798,7 @@ export default function VotacionPublicaPage() {
               <AlertTriangle className="w-7 h-7 sm:w-8 sm:h-8 text-red-600 dark:text-red-400" />
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Acceso Denegado
+              No pudimos abrir la votación
             </h2>
             <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 wrap-break-word">
               {error}
@@ -1778,7 +1878,7 @@ export default function VotacionPublicaPage() {
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                Email, teléfono o identificación registrada
+                Tu correo o celular registrado
               </label>
               <Input
                 type="text"
@@ -1786,13 +1886,12 @@ export default function VotacionPublicaPage() {
                 autoComplete="email tel"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@email.com, 3001234567 o 1234567890"
+                placeholder="tu@correo.com o 3001234567"
                 className="w-full text-lg"
                 onKeyPress={(e) => e.key === 'Enter' && handleValidarEmail()}
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                ℹ️ Ingresa el email, teléfono o número de identificación registrado en tu unidad o en tu poder
-                (si eres tercero)
+                El que tiene registrado la administración. Si vienes con un poder, también sirve tu cédula.
               </p>
             </div>
 
@@ -2232,8 +2331,8 @@ export default function VotacionPublicaPage() {
         {/* Header fijo con indicador de quórum */}
         <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-xs">
           <div className="max-w-2xl mx-auto px-4 py-2">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2 sm:flex-nowrap">
+              <div className="min-w-0 basis-full sm:basis-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                   {asamblea?.nombre_conjunto}
                 </p>
@@ -2241,7 +2340,7 @@ export default function VotacionPublicaPage() {
                   {asamblea?.nombre}
                 </h1>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowVotanteMenu(true)}
@@ -2269,12 +2368,12 @@ export default function VotacionPublicaPage() {
                     }`}
                   >
                     <Clock className="w-3.5 h-3.5" />
-                    {formatMMSS(participationTimerSecondsLeft)}
+                    {participationTimerEnded ? 'Tiempo cumplido' : formatMMSS(participationTimerSecondsLeft)}
                   </span>
                 )}
                 {statsVerificacion && (
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(statsVerificacion.porcentaje_verificado)}`}
+                    className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-medium ${pctBg(statsVerificacion.porcentaje_verificado)}`}
                   >
                     <UserCheck
                       className={`w-3.5 h-3.5 shrink-0 ${pctColor(statsVerificacion.porcentaje_verificado)}`}
@@ -2305,7 +2404,7 @@ export default function VotacionPublicaPage() {
                     ) : (
                       <XCircle className="w-3.5 h-3.5" />
                     )}
-                    {yaVerifico ? 'Presencia confirmada' : 'Presencia en validación'}
+                    {yaVerifico ? 'Asistencia confirmada' : 'Falta confirmar asistencia'}
                   </span>
                 )}
               </div>
@@ -2363,10 +2462,11 @@ export default function VotacionPublicaPage() {
                     <CheckCircle2 className="w-9 h-9 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                    ¡Gracias! Tu participación quedó registrada
+                    Tu voto quedó registrado
                   </h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Has votado con todas tus unidades en las preguntas abiertas.
+                    Ya se votó por todas tus unidades en las preguntas abiertas. Puedes cambiar tu voto
+                    mientras la pregunta esté abierta.
                   </p>
                   <button
                     type="button"
@@ -2479,7 +2579,7 @@ export default function VotacionPublicaPage() {
                                 </span>
                                 <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center">
                                   <div className="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></div>
-                                  ABIERTA
+                                  {sessionModeLive === 'voting' ? 'ABIERTA' : 'EN PAUSA'}
                                 </span>
                                 {statsVerificacion && (
                                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">
@@ -2633,7 +2733,11 @@ export default function VotacionPublicaPage() {
                                         {unidad.torre} - {unidad.numero}
                                       </p>
                                       <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                        Coeficiente: {unidad.coeficiente.toFixed(6)}%
+                                        Coeficiente:{' '}
+                                        {unidad.coeficiente.toLocaleString('es-CO', {
+                                          maximumFractionDigits: 4,
+                                        })}
+                                        %
                                         {unidad.es_poder && (
                                           <span className="ml-2 text-purple-600 dark:text-purple-400">
                                             • Poder
@@ -2652,6 +2756,57 @@ export default function VotacionPublicaPage() {
                                       </div>
                                     )}
                                   </div>
+
+                                  {votoUnidad?.es_poder && !unidad.es_poder && (
+                                    <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+                                      Diste poder por esta unidad y tu apoderado ya votó «
+                                      {votoUnidad.opcion_texto}».
+                                    </p>
+                                  )}
+
+                                  {votoPorConfirmar?.preguntaId === pregunta.id &&
+                                    votoPorConfirmar.unidadId === unidad.id && (
+                                      <div
+                                        role="alert"
+                                        className="mb-3 rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 dark:border-indigo-700 dark:bg-indigo-950/60"
+                                      >
+                                        <p className="text-base text-indigo-950 dark:text-indigo-50">
+                                          {votoUnidad ? 'Vas a cambiar el voto a' : 'Vas a votar'}{' '}
+                                          <strong>
+                                            «
+                                            {
+                                              pregunta.opciones.find(
+                                                (o) => o.id === votoPorConfirmar.opcionId
+                                              )?.texto
+                                            }
+                                            »
+                                          </strong>{' '}
+                                          por {unidad.torre} - {unidad.numero}.
+                                          {votoUnidad?.es_poder &&
+                                            !unidad.es_poder &&
+                                            ' Reemplazará el voto de tu apoderado.'}
+                                        </p>
+                                        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              handleVotar(pregunta.id, unidad.id, votoPorConfirmar.opcionId)
+                                            }
+                                            disabled={votando === pregunta.id}
+                                            className="min-h-12 rounded-xl bg-indigo-600 px-4 py-2 text-base font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                                          >
+                                            Confirmar voto
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setVotoPorConfirmar(null)}
+                                            className="min-h-12 rounded-xl border border-indigo-300 px-4 py-2 text-base font-semibold text-indigo-900 dark:border-indigo-700 dark:text-indigo-100"
+                                          >
+                                            Volver
+                                          </button>
+                                        </div>
+                                      </div>
+                                    )}
 
                                   {/* Opciones de votación para esta unidad */}
                                   <div className="space-y-2">
@@ -2673,8 +2828,15 @@ export default function VotacionPublicaPage() {
                                       return (
                                         <button
                                           key={opcion.id}
-                                          onClick={() => handleVotar(pregunta.id, unidad.id, opcion.id)}
-                                          disabled={votando === pregunta.id}
+                                          onClick={() => {
+                                            if (esVotoActual) return
+                                            setVotoPorConfirmar({
+                                              preguntaId: pregunta.id,
+                                              unidadId: unidad.id,
+                                              opcionId: opcion.id,
+                                            })
+                                          }}
+                                          disabled={votando === pregunta.id || sessionModeLive !== 'voting'}
                                           aria-pressed={esVotoActual}
                                           className={`
                                         w-full min-w-0 text-left p-3.5 rounded-xl border-2 transition-all relative
@@ -2804,7 +2966,7 @@ export default function VotacionPublicaPage() {
                           className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs px-4 py-3"
                         >
                           <p className="font-semibold text-gray-900 dark:text-white text-sm">
-                            P{index + 1}: {pregunta.texto_pregunta}
+                            {pregunta.texto_pregunta}
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             Cargando resultados de votación…
@@ -2827,8 +2989,8 @@ export default function VotacionPublicaPage() {
                         className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs"
                       >
                         <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm truncate max-w-[65%]">
-                            P{index + 1}: {pregunta.texto_pregunta}
+                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm wrap-break-word min-w-0">
+                            {pregunta.texto_pregunta}
                           </h4>
                           <div className="flex items-center gap-2 shrink-0">
                             <span
@@ -3016,8 +3178,8 @@ export default function VotacionPublicaPage() {
                           className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs"
                         >
                           <div className="px-4 py-3 bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 flex flex-wrap items-center justify-between gap-2">
-                            <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm truncate max-w-[70%]">
-                              P{index + 1}: {pregunta.texto_pregunta}
+                            <h4 className="font-semibold text-gray-800 dark:text-gray-200 text-sm wrap-break-word min-w-0">
+                              {pregunta.texto_pregunta}
                             </h4>
                             <div className="flex items-center gap-2 shrink-0">
                               <span className="text-xs font-bold bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
@@ -3228,13 +3390,18 @@ export default function VotacionPublicaPage() {
                         <label className="flex items-center gap-2 cursor-pointer text-xs text-indigo-600 dark:text-indigo-400">
                           <Upload className="w-4 h-4" />
                           <span>
-                            {archivoPoderVotante ? archivoPoderVotante.name : 'Elegir PDF o Word (máx. 2 MB)'}
+                            {archivoPoderVotante
+                              ? archivoPoderVotante.name
+                              : 'Elegir foto, PDF o Word (máx. 2 MB)'}
                           </span>
                           <input
                             type="file"
-                            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             className="sr-only"
-                            onChange={(e) => setArchivoPoderVotante(e.target.files?.[0] ?? null)}
+                            onChange={async (e) => {
+                              const elegido = e.target.files?.[0]
+                              setArchivoPoderVotante(elegido ? await prepararDocumento(elegido) : null)
+                            }}
                           />
                         </label>
                       </div>
@@ -3474,7 +3641,9 @@ export default function VotacionPublicaPage() {
             <DialogContent className="max-w-md rounded-2xl">
               <DialogHeader>
                 <DialogTitle className="text-gray-900 dark:text-white">Certificado de mis votos</DialogTitle>
-                <DialogDescription>Este certificado no consume tokens; límite: 3 por hora.</DialogDescription>
+                <DialogDescription>
+                  Muestra qué votaste por cada unidad. Puedes sacarlo hasta 3 veces por hora.
+                </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col-reverse sm:flex-row gap-3 mt-2">
                 <Button
@@ -3487,40 +3656,7 @@ export default function VotacionPublicaPage() {
                 <Button
                   className="w-full sm:flex-1"
                   onClick={async () => {
-                    setShowModalCertificado(false)
-                    setDescargandoCertificado(true)
-                    try {
-                      const res = await fetch('/api/votar/certificado-mis-votos', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ codigo, email: email.trim() }),
-                      })
-                      const text = await res.text()
-                      if (!res.ok) {
-                        let msg = 'No se pudo generar el certificado.'
-                        try {
-                          const data = JSON.parse(text)
-                          if (data?.error) msg = data.error
-                        } catch {
-                          // ignorar
-                        }
-                        if (res.status === 429) {
-                          toast.info(msg)
-                        } else {
-                          toast.error(msg)
-                        }
-                        return
-                      }
-                      const blob = new Blob([text], { type: 'text/html;charset=utf-8' })
-                      const url = URL.createObjectURL(blob)
-                      window.open(url, '_blank', 'noopener,noreferrer')
-                      setTimeout(() => URL.revokeObjectURL(url), 60000)
-                      toast.success('Certificado abierto. Puedes imprimirlo o guardar como PDF.')
-                    } catch (e) {
-                      toast.error('Error al descargar el certificado.')
-                    } finally {
-                      setDescargandoCertificado(false)
-                    }
+                    await descargarCertificado()
                   }}
                 >
                   Generar

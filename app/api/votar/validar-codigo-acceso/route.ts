@@ -67,6 +67,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (!row.acceso_valido) {
+      const { data: asamblea } = row.asamblea_id
+        ? await admin.from('asambleas').select('estado').eq('id', row.asamblea_id).maybeSingle()
+        : { data: null }
+      if (asamblea?.estado === 'finalizada')
+        return NextResponse.json(
+          { ok: false, terminada: true, mensaje: 'Esta asamblea ya terminó.' },
+          { status: 403, headers: noStoreHeaders }
+        )
       return NextResponse.json(
         { ok: false, mensaje: row.mensaje || 'Acceso denegado' },
         { status: 403, headers: noStoreHeaders }

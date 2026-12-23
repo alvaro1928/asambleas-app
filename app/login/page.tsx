@@ -100,6 +100,33 @@ export default function LoginPage() {
     setLoading(false)
   }
 
+  if (resetLinkSent) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 px-4 text-white py-8">
+        <div
+          role="status"
+          className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-96 text-center space-y-4"
+        >
+          <h1 className="text-2xl font-bold">Revisa tu correo</h1>
+          <p className="text-gray-300">
+            Si <strong className="wrap-break-word">{email}</strong> tiene una cuenta, te llegará un enlace
+            para crear una contraseña nueva. Mira también en correo no deseado.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setResetLinkSent(false)
+              setShowForgotPassword(false)
+            }}
+            className="w-full min-h-11 rounded-sm bg-primary font-bold hover:bg-primary-hover"
+          >
+            Volver a iniciar sesión
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (showForgotPassword) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white py-8">

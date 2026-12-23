@@ -456,7 +456,7 @@ export default function RegistrarPoderPublicoPage() {
             ) : (
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Email, teléfono o identificación registrada
+                  Tu correo o celular registrado
                 </label>
                 <Input
                   id="registro-poder-identificador"

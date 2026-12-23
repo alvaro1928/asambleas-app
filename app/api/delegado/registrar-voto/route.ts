@@ -22,7 +22,17 @@ import { NextRequest, NextResponse } from 'next/server'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}))
-    const { asamblea_id, token, unidad_id, unidad_ids, votante_email, votante_nombre, votos } = body as {
+    const {
+      asamblea_id,
+      token,
+      unidad_id,
+      unidad_ids,
+      votante_email,
+      votante_nombre,
+      votos,
+      reemplazar_unidad_ids,
+    } = body as {
+      reemplazar_unidad_ids?: string[]
       asamblea_id?: string
       token?: string
       unidad_id?: string
@@ -122,6 +132,19 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-real-ip') ||
       null
 
+    // Pisar un voto ya emitido exige confirmarlo unidad por unidad: pudo entrar mientras el asistente registraba.
+    const reemplazar = new Set(Array.isArray(reemplazar_unidad_ids) ? reemplazar_unidad_ids : [])
+    const { data: emitidos, error: emitidosError } = await admin
+      .from('votos')
+      .select('unidad_id, pregunta_id')
+      .in(
+        'pregunta_id',
+        votos.map((v: { pregunta_id: string }) => v.pregunta_id)
+      )
+      .in('unidad_id', unidadIds)
+    if (emitidosError) throw emitidosError
+    const yaVoto = new Set((emitidos ?? []).map((v) => `${v.unidad_id}|${v.pregunta_id}`))
+
     type RpcResult = { unidad_id: string; pregunta_id: string; success: boolean; error?: string }
     const tareas: Array<{ unidadId: string; v: { pregunta_id: string; opcion_id: string } }> = []
     for (const uid of unidadIds) {
@@ -137,6 +160,14 @@ export async function POST(request: NextRequest) {
       const chunkOut = await Promise.all(
         chunk.map(async ({ unidadId, v }) => {
           const unidad = unidadesById.get(unidadId)
+          if (yaVoto.has(`${unidadId}|${v.pregunta_id}`) && !reemplazar.has(unidadId)) {
+            return {
+              unidad_id: unidadId,
+              pregunta_id: v.pregunta_id,
+              success: false,
+              error: 'Una unidad ya había votado y se conservó su voto.',
+            } as RpcResult
+          }
           const email = String(
             votante_email ||
               unidad?.email_propietario ||

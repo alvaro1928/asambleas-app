@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdminClient } from '@/lib/quorum/supabase-admin'
 import { exigirPase } from '@/lib/pase-voto'
+import { resolverVotante } from '@/lib/votante-server'
 
 const MAX_CERTIFICADOS_POR_HORA = 3
 const VENTANA_HORA_MS = 60 * 60 * 1000
@@ -43,7 +44,13 @@ export async function POST(request: NextRequest) {
     }
 
     const asambleaInfo = codigoData[0]
-    if (!asambleaInfo.acceso_valido) {
+    // Quien votó puede sacar su certificado también cuando la asamblea ya terminó.
+    const { data: asamblea } = await supabase
+      .from('asambleas')
+      .select('estado')
+      .eq('id', asambleaInfo.asamblea_id)
+      .maybeSingle()
+    if (!asambleaInfo.acceso_valido && asamblea?.estado !== 'finalizada') {
       return NextResponse.json({ error: asambleaInfo.mensaje ?? 'Acceso denegado.' }, { status: 403 })
     }
 
@@ -63,12 +70,7 @@ export async function POST(request: NextRequest) {
 
     const sinPase = await exigirPase(request, supabase, asambleaId, identificador)
     if (sinPase) return sinPase
-    const { data: votanteData, error: votanteError } = await supabase.rpc('validar_votante_asamblea', {
-      p_codigo_asamblea: codigo.toUpperCase(),
-      p_email_votante: identificador,
-    })
-
-    if (votanteError || !votanteData?.[0]?.puede_votar) {
+    if ((await resolverVotante(supabase, asambleaId, identificador)).length === 0) {
       return NextResponse.json(
         { error: 'No tienes permiso para votar en esta asamblea con este correo o teléfono.' },
         { status: 403 }

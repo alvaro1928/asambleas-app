@@ -26,8 +26,8 @@ export default function RestablecerPage() {
     e.preventDefault()
     setError('')
     setMessage('')
-    if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+    if (password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres')
       return
     }
     if (password !== confirmPassword) {
@@ -66,7 +66,7 @@ export default function RestablecerPage() {
       >
         <h1 className="text-2xl font-bold text-center">Nueva contraseña</h1>
         <p className="text-sm text-gray-400 text-center">
-          Elige una contraseña segura (mínimo 6 caracteres).
+          Elige una contraseña segura (mínimo 8 caracteres).
         </p>
 
         {message && (
@@ -85,7 +85,7 @@ export default function RestablecerPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Nueva contraseña"
-          minLength={6}
+          minLength={8}
           className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
           required
         />
@@ -94,7 +94,7 @@ export default function RestablecerPage() {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Confirmar contraseña"
-          minLength={6}
+          minLength={8}
           className="w-full p-2 rounded-sm bg-gray-700 border border-gray-600"
           required
         />

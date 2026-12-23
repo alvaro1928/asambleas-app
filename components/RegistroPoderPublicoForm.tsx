@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FileText, Upload, Loader2, Ban } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { prepararDocumento } from '@/lib/preparar-documento'
 import { useToast } from '@/components/providers/ToastProvider'
 
 export interface UnidadInfoRegistroPoder {
@@ -103,6 +104,8 @@ export function RegistroPoderPublicoForm({
     void cargarDatos()
   }, [cargarDatos])
 
+  const [enviada, setEnviada] = useState(false)
+
   const enviarDeclaracionPoder = async () => {
     if (!poderOtorganteId || !codigo || !email.trim()) {
       toast.error('Elige el apartamento que te otorgó el poder.')
@@ -142,6 +145,7 @@ export function RegistroPoderPublicoForm({
         return
       }
       toast.success(data?.mensaje || 'Solicitud registrada')
+      setEnviada(true)
       setPoderOtorganteId('')
       setObservacionesPoder('')
       setArchivoPoderVotante(null)
@@ -201,6 +205,19 @@ export function RegistroPoderPublicoForm({
           <strong>24 horas antes</strong> de la asamblea.
         </p>
       </div>
+
+      {enviada && (
+        <div
+          role="status"
+          className="rounded-xl border border-green-300 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950/40"
+        >
+          <p className="font-bold text-green-900 dark:text-green-100">Solicitud enviada</p>
+          <p className="mt-1 text-sm text-green-900 dark:text-green-100">
+            La administración la revisará. Cuando la apruebe podrás votar por esa unidad entrando con el mismo
+            dato que usaste aquí. Abajo puedes ver tu solicitud o cancelarla.
+          </p>
+        </div>
+      )}
 
       {(unidades.length > 0 || modoRegistroExterno) && (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-indigo-200/80 dark:border-indigo-800/70 p-4 shadow-xs space-y-3">
@@ -293,9 +310,12 @@ export function RegistroPoderPublicoForm({
                   <input
                     id="poder-archivo-publico-rp"
                     type="file"
-                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     className="sr-only"
-                    onChange={(e) => setArchivoPoderVotante(e.target.files?.[0] ?? null)}
+                    onChange={async (e) => {
+                      const elegido = e.target.files?.[0]
+                      setArchivoPoderVotante(elegido ? await prepararDocumento(elegido) : null)
+                    }}
                   />
                   <label
                     htmlFor="poder-archivo-publico-rp"
@@ -309,7 +329,7 @@ export function RegistroPoderPublicoForm({
                         {archivoPoderVotante ? 'Archivo listo para enviar' : 'Toca para subir el documento'}
                       </span>
                       <span className="block text-xs text-gray-700 dark:text-gray-300 mt-1 wrap-break-word">
-                        {archivoPoderVotante ? archivoPoderVotante.name : 'PDF o Word · máximo 2 MB'}
+                        {archivoPoderVotante ? archivoPoderVotante.name : 'Foto, PDF o Word · máximo 2 MB'}
                       </span>
                     </span>
                   </label>
@@ -335,7 +355,7 @@ export function RegistroPoderPublicoForm({
         </div>
       )}
 
-      {unidades.length > 0 && (
+      {(unidades.length > 0 || modoRegistroExterno) && (
         <div className="bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
             <h3 className="font-bold text-gray-900 dark:text-white text-sm">Tus solicitudes pendientes</h3>

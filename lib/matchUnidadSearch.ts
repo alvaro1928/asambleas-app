@@ -49,6 +49,12 @@ export function matchesTorreUnidadSearch(
   return false
 }
 
+const sinTildes = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 /** Torre/número + nombre o email del propietario (modales de asistencia, etc.). */
 export function matchesUnidadBusquedaCompleta(
   u: {
@@ -62,8 +68,18 @@ export function matchesUnidadBusquedaCompleta(
 ): boolean {
   if (!search.trim()) return true
   if (matchesTorreUnidadSearch(u.torre, u.numero, search, options)) return true
-  const term = search.toLowerCase().trim()
-  const nom = String(u.nombre_propietario ?? '').toLowerCase()
-  const em = String(u.email_propietario ?? '').toLowerCase()
+  // «Torre 3 403» equivale a «3 403»; las tildes no cuentan.
+  const sinPalabras = search
+    .replace(/\b(torre|bloque|interior|apto|apartamento|casa|unidad)\b\.?/gi, ' ')
+    .trim()
+  if (
+    sinPalabras &&
+    sinPalabras !== search.trim() &&
+    matchesTorreUnidadSearch(u.torre, u.numero, sinPalabras, options)
+  )
+    return true
+  const term = sinTildes(search).trim()
+  const nom = sinTildes(String(u.nombre_propietario ?? ''))
+  const em = sinTildes(String(u.email_propietario ?? ''))
   return nom.includes(term) || em.includes(term)
 }
