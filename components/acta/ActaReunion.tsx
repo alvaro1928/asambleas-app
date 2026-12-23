@@ -198,7 +198,12 @@ export function ActaReunion({ asambleaId, organizationId, usaUnidadesDemo, datos
           <h2 className={titulo}>Asistentes</h2>
           <p className="mb-2 text-sm text-gray-800">
             {asistentes.length} unidades presentes o representadas, con {totalCoeficiente.toFixed(2)}% de
-            coeficiente. Se incluyen las que verificaron asistencia o votaron.
+            coeficiente. Se incluyen las que verificaron asistencia o votaron.{' '}
+            {totalCoeficiente > 50
+              ? 'Hubo quórum: se superó la mitad de los coeficientes.'
+              : datos.segunda_convocatoria
+                ? 'La reunión sesionó en segunda convocatoria, con el número plural de asistentes.'
+                : 'No se superó la mitad de los coeficientes.'}
           </p>
           <table className="text-xs">
             <thead>

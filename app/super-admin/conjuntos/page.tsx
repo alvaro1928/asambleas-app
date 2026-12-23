@@ -318,10 +318,7 @@ export default function SuperAdminConjuntosPage() {
                 </span>
               )}
               {conjuntoToDelete && confirmStep === 2 && (
-                <span>
-                  Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del
-                  conjunto exactamente como aparece:
-                </span>
+                <span>Para confirmar, escribe el nombre del conjunto exactamente como aparece:</span>
               )}
             </DialogDescription>
           </DialogHeader>
@@ -348,7 +345,7 @@ export default function SuperAdminConjuntosPage() {
               <AlertDescription>
                 Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y
                 registros asociados. Los usuarios quedarán desvinculados del conjunto. Esta acción es
-                permanente e irreversible. Asegúrese de estar consciente antes de continuar.
+                permanente e irreversible.
               </AlertDescription>
             </Alert>
           )}

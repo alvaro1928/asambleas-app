@@ -58,7 +58,7 @@ import { sumaCoeficientesValida } from '@/lib/coeficientes'
 import { cierreAutomatico } from '@/lib/plazo-asamblea'
 import { getEffectivePlanLimits, getLimitesPlanAnual } from '@/lib/plan-limits'
 import { OpcionCodigoVoto } from '@/components/votar/OpcionCodigoVoto'
-import { PlanBadge } from '@/components/plan/PlanAnual'
+import { PlanAnualCard, PlanBadge } from '@/components/plan/PlanAnual'
 import type { EstadoPlanAnual } from '@/lib/plan-anual'
 import { useToast } from '@/components/providers/ToastProvider'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -78,7 +78,7 @@ import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph'
 import { ModalRegistroAsistencia } from '@/components/ModalRegistroAsistencia'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
 
-/** Confirmación al activar acceso público (cobro LOPD: lib/legal-docs, supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql). */
+/** Confirmación al activar acceso público (cobro por sesión: lib/legal-docs, supabase/historico/SESION-Y-TOKENS-CONSENTIMIENTO.sql). */
 function mensajeConfirmacionActivarVotacionPublica(
   isDemo: boolean,
   sessionSeq: number,
@@ -87,11 +87,11 @@ function mensajeConfirmacionActivarVotacionPublica(
   const base = cobroAnual
     ? ''
     : isDemo
-      ? 'En esta asamblea de demostración no se descuentan créditos por aceptación LOPD.\n\n'
-      : 'El saldo no se descuenta solo por activar el acceso. Los créditos se consumen cuando un copropietario acepta el tratamiento de datos (LOPD) al conectarse: las primeras 5 unidades distintas no generan cobro; a partir de la 6.ª unidad nueva en la sesión, 1 crédito por unidad. La misma unidad no paga dos veces en la misma sesión aunque use varios dispositivos.\n\n'
+      ? 'En esta asamblea de demostración no se descuentan créditos por aceptación del tratamiento de datos.\n\n'
+      : 'El saldo no se descuenta solo por activar el acceso. Los créditos se consumen cuando un copropietario acepta el tratamiento de datos al conectarse: las primeras 5 unidades distintas no generan cobro; a partir de la 6.ª unidad nueva en la sesión, 1 crédito por unidad. La misma unidad no paga dos veces en la misma sesión aunque use varios dispositivos.\n\n'
   const reapertura =
     sessionSeq > 1
-      ? 'Tras haber cerrado el acceso antes, el número de sesión ya cambió: esta es una nueva ronda de privacidad y los votantes deberán aceptar LOPD de nuevo al entrar.\n\n'
+      ? 'Tras haber cerrado el acceso antes, el número de sesión ya cambió: esta es una nueva ronda de privacidad y los votantes deberán aceptar el tratamiento de datos de nuevo al entrar.\n\n'
       : ''
   return (
     base +
@@ -111,7 +111,7 @@ interface Asamblea {
   url_publica?: string
   acceso_publico?: boolean
   requiere_codigo_voto?: boolean
-  /** Marca asamblea “habilitada” en flujos legacy; el cobro por unidades va por LOPD en sesión (ver RPC), no por activar acceso solo */
+  /** Marca asamblea “habilitada” en flujos legacy; el cobro por unidades va por tratamiento de datos en sesión (ver RPC), no por activar acceso solo */
   pago_realizado?: boolean
   /** Asamblea de simulación: no consume créditos; reversible y reiniciable */
   is_demo?: boolean
@@ -329,6 +329,8 @@ export default function AsambleaDetailPage() {
   const [tokensDisponibles, setTokensDisponibles] = useState(0)
   /** null = el cobro es por tokens */
   const [plan, setPlan] = useState<EstadoPlanAnual | null>(null)
+  /** Se intentó activar sin plan anual vigente. */
+  const [showModalPlan, setShowModalPlan] = useState(false)
   const [costoOperacion, setCostoOperacion] = useState(0)
   const [planLimits, setPlanLimits] = useState({
     max_preguntas_por_asamblea: 2,
@@ -1094,7 +1096,7 @@ export default function AsambleaDetailPage() {
       setSuccessMessage(
         plan
           ? 'Votación pública activada.'
-          : 'Votación pública activada. El cobro de tokens aplica cuando los votantes aceptan LOPD al conectarse, no solo por activar el acceso.'
+          : 'Votación pública activada. El cobro de tokens aplica cuando los votantes aceptan el tratamiento de datos al conectarse, no solo por activar el acceso.'
       )
       loadData() // Recargar datos
     } catch (error: any) {
@@ -1128,7 +1130,7 @@ export default function AsambleaDetailPage() {
       if (error) throw error
 
       setSuccessMessage(
-        'Acceso público cerrado. La próxima vez que actives la votación pública será una nueva sesión de privacidad (LOPD); el cobro seguirá las reglas cuando los votantes se conecten.'
+        'Acceso público cerrado. La próxima vez que actives la votación pública será una nueva sesión de el tratamiento de datos; el cobro seguirá las reglas cuando los votantes se conecten.'
       )
       loadData() // Recargar datos
     } catch (error: any) {
@@ -1747,7 +1749,8 @@ export default function AsambleaDetailPage() {
       }
     } catch (error: any) {
       console.error('Error updating estado:', error)
-      toast.error('Error al cambiar estado: ' + error.message)
+      if (error?.code === 'PT402') setShowModalPlan(true)
+      else toast.error('No se pudo cambiar el estado: ' + error.message)
     }
   }
 
@@ -2260,7 +2263,8 @@ export default function AsambleaDetailPage() {
       if (nuevoEstado === 'activa') setShowModalAsambleaActivada(true)
     } catch (error: any) {
       console.error('Error updating estado:', error)
-      toast.error('Error al cambiar estado: ' + error.message)
+      if (error?.code === 'PT402') setShowModalPlan(true)
+      else toast.error('No se pudo cambiar el estado: ' + error.message)
     }
   }
 
@@ -2722,18 +2726,18 @@ export default function AsambleaDetailPage() {
       ? buildPublicVotarUrl(asamblea.codigo_acceso)
       : asamblea.url_publica || ''
     if (!url) return ''
-    const defaultTemplate = `🗳️ VOTACION VIRTUAL ACTIVA
+    const defaultTemplate = `🗳️ VOTACIÓN VIRTUAL ACTIVA
 
 Asamblea: {asamblea}
 Conjunto: {conjunto}
 Fecha: {fecha}
 
-👉 Vota aqui:
+👉 Vota aquí:
 {url}
 
 ⚠️ Necesitas tu email registrado en el conjunto.
 
-Tu participacion es importante. 🏠`
+Tu participación es importante. 🏠`
     const t = plantillaMensajeInvitacion || defaultTemplate
     return t
       .replace(/\{asamblea\}/gi, asamblea.nombre || 'Asamblea')
@@ -2821,17 +2825,6 @@ Tu participacion es importante. 🏠`
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {preguntas.length} pregunta{preguntas.length !== 1 ? 's' : ''}
-                </p>
-                <p
-                  className="text-xs font-mono text-gray-400 dark:text-gray-500 mt-1 hidden sm:flex items-center gap-1.5 cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors w-fit max-w-full"
-                  onClick={() => {
-                    navigator.clipboard.writeText(asamblea.id)
-                    toast.success('ID de asamblea copiado')
-                  }}
-                  title="Clic para copiar ID"
-                >
-                  <Copy className="w-3 h-3 shrink-0" />
-                  <span className="truncate max-w-[180px] sm:max-w-none">{asamblea.id}</span>
                 </p>
               </div>
             </div>
@@ -3355,9 +3348,9 @@ Tu participacion es importante. 🏠`
               {!plan && (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Registro masivo de votos por unidad no consume tokens (créditos). El consumo principal es
-                  por aceptación LOPD cuando los votantes entran por el enlace público; también pueden aplicar
-                  envíos masivos por WhatsApp u otras operaciones que la interfaz marque como de pago. El acta
-                  con auditoría no descuenta tokens adicionales por ese concepto.
+                  por aceptación del tratamiento de datos cuando los votantes entran por el enlace público;
+                  también pueden aplicar envíos masivos por WhatsApp u otras operaciones que la interfaz
+                  marque como de pago. El acta con auditoría no descuenta tokens adicionales por ese concepto.
                 </p>
               )}
               <Button
@@ -3561,7 +3554,7 @@ Tu participacion es importante. 🏠`
                       type="button"
                       onClick={() => setGuiaModalOpen(true)}
                       className="w-full sm:w-auto inline-flex items-center gap-2.5 pl-2 pr-4 py-2.5 rounded-full border border-slate-300/90 dark:border-slate-600 bg-slate-50/90 dark:bg-slate-900/80 text-gray-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-xs text-left"
-                      title="Abrir guía: acceso público, LOPD y cobro de tokens"
+                      title="Abrir guía: acceso público, tratamiento de datos y cobro de tokens"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xs">
                         <HelpCircle className="w-4 h-4" aria-hidden />
@@ -3569,7 +3562,7 @@ Tu participacion es importante. 🏠`
                       <span className="leading-snug">
                         Guía: acceso público y cobro de tokens
                         <span className="block text-xs font-normal text-gray-500 dark:text-slate-400 mt-0.5">
-                          LOPD, sesión y reglas en un solo lugar
+                          tratamiento de datos, sesión y reglas en un solo lugar
                         </span>
                       </span>
                     </button>
@@ -3707,7 +3700,7 @@ Tu participacion es importante. 🏠`
                         <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                           {plan
                             ? 'Los votantes aceptan el tratamiento de datos antes de entrar.'
-                            : 'Pulsa la guía de arriba para ver el aviso de estado, las reglas de LOPD y el cobro por sesión antes de activar.'}
+                            : 'Pulsa la guía de arriba para ver el aviso de estado, las reglas de tratamiento de datos y el cobro por sesión antes de activar.'}
                         </p>
                         <Button
                           onClick={handleActivarVotacion}
@@ -3742,7 +3735,7 @@ Tu participacion es importante. 🏠`
                           onClick={() => setGuiaModalOpen(true)}
                           className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
                         >
-                          Ver reglas LOPD y cobro
+                          Ver reglas tratamiento de datos y cobro
                         </button>
                       )}
                     </div>
@@ -4897,6 +4890,7 @@ Tu participacion es importante. 🏠`
                 value={newPregunta.umbral_aprobacion ?? ''}
                 onChange={(e) => {
                   const v = e.target.value.trim()
+                  if (Number(v) > 100) toast.error('El umbral va de 1 a 100.')
                   setNewPregunta({
                     ...newPregunta,
                     umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)),
@@ -5094,6 +5088,7 @@ Tu participacion es importante. 🏠`
                 value={editForm.umbral_aprobacion ?? ''}
                 onChange={(e) => {
                   const v = e.target.value.trim()
+                  if (Number(v) > 100) toast.error('El umbral va de 1 a 100.')
                   setEditForm({
                     ...editForm,
                     umbral_aprobacion: v === '' ? null : Math.min(100, Math.max(0, parseFloat(v) || 0)),
@@ -5881,6 +5876,17 @@ Tu participacion es importante. 🏠`
               {finalizando ? 'Finalizando…' : 'Sí, finalizar asamblea'}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showModalPlan && !!plan} onOpenChange={setShowModalPlan}>
+        <DialogContent className="max-w-lg rounded-3xl">
+          <DialogHeader>
+            <DialogTitle>Para activar falta el plan anual</DialogTitle>
+          </DialogHeader>
+          {plan && userId && asamblea.organization_id && (
+            <PlanAnualCard plan={plan} userId={userId} conjuntoId={asamblea.organization_id} />
+          )}
         </DialogContent>
       </Dialog>
 

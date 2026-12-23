@@ -5,7 +5,7 @@ import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 
 /**
  * POST /api/dashboard/reabrir-asamblea
- * Reabre una asamblea finalizada. Sin cobro de tokens (el modelo de cobro por LOPD en sesión sustituye cargos al activar/reabrir).
+ * Reabre una asamblea finalizada. Sin cobro de tokens (el modelo de cobro por tratamiento de datos en sesión sustituye cargos al activar/reabrir).
  */
 export async function POST(request: NextRequest) {
   try {

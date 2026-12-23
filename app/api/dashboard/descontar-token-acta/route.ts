@@ -126,8 +126,7 @@ export async function POST(request: NextRequest) {
     // No se cobra aquí: el cobro es solo al activar la asamblea
     return NextResponse.json(
       {
-        error:
-          'Debes activar la asamblea primero. El cobro de tokens es una sola vez al activar y eso habilita generar el acta.',
+        error: 'Primero activa la asamblea.',
       },
       { status: 400 }
     )

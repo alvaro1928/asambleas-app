@@ -639,8 +639,7 @@ export default function ActaPage() {
       const unidadesFiltradas = (todasUnidades || []).filter((u: any) => {
         if (!filtrarDemoEnNombre) return true
         const torre = (u.torre || '').toString()
-        const nombre = (u.nombre_propietario || '').toString()
-        return !torre.toLowerCase().includes('demo') && !nombre.toLowerCase().includes('demo')
+        return !torre.toLowerCase().includes('demo')
       })
       const baseUnidad = (u: any) => ({
         id: u.id,
@@ -1052,6 +1051,22 @@ export default function ActaPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 print:hidden">
         <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
+      </div>
+    )
+  }
+
+  if (asamblea?.estado === 'borrador') {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-8 border border-gray-200 dark:border-gray-700 text-center">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Activa la asamblea primero</h1>
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
+            El acta se genera con lo que pase en la reunión: asistentes, quórum y votaciones.
+          </p>
+          <Link href={`/dashboard/asambleas/${params.id}`}>
+            <Button variant="outline">Volver a la asamblea</Button>
+          </Link>
+        </div>
       </div>
     )
   }
@@ -1884,7 +1899,7 @@ export default function ActaPage() {
                                 </td>
                                 <td className="border border-gray-200 px-3 py-1.5 text-right text-gray-700">
                                   {totalEmitido > 0
-                                    ? `${((item.pct / totalEmitido) * 100).toFixed(2)}%`
+                                    ? `${(Math.round((item.pct / totalEmitido) * 10000 + 1e-6) / 100).toFixed(2)}%`
                                     : '—'}
                                 </td>
                               </tr>

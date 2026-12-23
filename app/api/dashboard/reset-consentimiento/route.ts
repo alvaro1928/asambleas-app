@@ -27,7 +27,7 @@ async function usuarioTieneAccesoConjunto(
  * POST /api/dashboard/reset-consentimiento
  * Body: { asamblea_id: string }
  *
- * Elimina TODOS los registros de consentimiento de tratamiento de datos (LOPD) para esa asamblea,
+ * Elimina TODOS los registros de consentimiento de tratamiento de datos para esa asamblea,
  * de modo que todo votante deba aceptar de nuevo al entrar.
  * Requiere que en configuracion_poderes del conjunto permitir_reset_consentimiento_general sea true.
  */

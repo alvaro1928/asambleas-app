@@ -371,6 +371,13 @@ export default function SuperAdminTransaccionesPage() {
                 setEstado('todos')
                 setConjuntoId('todos')
                 setBusqueda('')
+                loadData({
+                  fechaDesde: '',
+                  fechaHasta: '',
+                  estado: 'todos',
+                  conjuntoId: 'todos',
+                  busqueda: '',
+                })
               }}
             >
               Limpiar filtros

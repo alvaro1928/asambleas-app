@@ -513,7 +513,24 @@ export default function AsambleaAccesoPage() {
     }
   }
 
+  const [quorumVivo, setQuorumVivo] = useState<{ pct: number; unidades: number; hay: boolean } | null>(null)
+
   const loadAvanceVotaciones = async () => {
+    void fetch('/api/dashboard/quorum-presencia', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ asamblea_id: params.id, force_recalculate: true }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j?.quorum)
+          setQuorumVivo({
+            pct: Number(j.quorum.quorumPercentage) || 0,
+            unidades: Number(j.quorum.participantesActivos) || 0,
+            hay: !!j.quorum.quorumMet,
+          })
+      })
+      .catch(() => {})
     try {
       // Refrescar asamblea para no depender del closure (interval/refrescar usan datos actuales)
       const { data: asambleaFresh } = await supabase
@@ -1147,11 +1164,8 @@ export default function AsambleaAccesoPage() {
                   Verificación manual de respaldo
                 </span>
                 {statsVerificacion && (
-                  <span
-                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${statsVerificacion.quorum_alcanzado ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'}`}
-                  >
-                    {statsVerificacion.porcentaje_verificado.toFixed(1)}% ·{' '}
-                    {statsVerificacion.quorum_alcanzado ? 'Quórum' : 'Sin quórum'}
+                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-800 dark:bg-slate-700 dark:text-slate-100">
+                    {statsVerificacion.total_verificados} unidades
                   </span>
                 )}
               </div>
@@ -1229,13 +1243,13 @@ export default function AsambleaAccesoPage() {
                     <p className="text-xs text-slate-400">
                       {asamblea?.participacion_timer_end_at &&
                       Date.parse(asamblea.participacion_timer_end_at) > Date.now()
-                        ? 'Activo (cuenta regresivo)'
-                        : 'Inactivo (muestra default, sin contar)'}
+                        ? 'Corriendo'
+                        : 'Detenido'}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <p className="font-mono text-xl sm:text-2xl font-bold text-indigo-200 tabular-nums">
+                  <p className="font-mono text-xl sm:text-2xl font-bold text-indigo-700 dark:text-indigo-200 tabular-nums">
                     {formatMMSS(timerSecondsLeft)}
                   </p>
                 </div>
@@ -1272,6 +1286,22 @@ export default function AsambleaAccesoPage() {
                 </p>
               </div>
             </div>
+          )}
+
+          {quorumVivo && (
+            <p className="mx-auto mt-4 max-w-4xl px-2 text-lg font-bold text-gray-900 dark:text-white sm:text-xl">
+              Quórum:{' '}
+              <span
+                className={
+                  quorumVivo.hay ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'
+                }
+              >
+                {quorumVivo.pct.toFixed(1)}%
+              </span>{' '}
+              <span className="text-base font-medium text-gray-700 dark:text-gray-300">
+                ({quorumVivo.unidades} unidades{quorumVivo.hay ? '' : ', falta superar el 50%'})
+              </span>
+            </p>
           )}
 
           {/* Pregunta por la que están votando — en grande debajo del enlace */}
@@ -1312,7 +1342,15 @@ export default function AsambleaAccesoPage() {
                   role="img"
                   aria-label="Código QR de acceso a la votación"
                 >
-                  {urlPublica && <QRCodeSVG value={urlPublica} size={180} level="H" includeMargin />}
+                  {urlPublica && (
+                    <QRCodeSVG
+                      value={urlPublica}
+                      size={320}
+                      level="M"
+                      includeMargin
+                      className="h-auto w-full max-w-80"
+                    />
+                  )}
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 text-center mb-4">
                   Los asambleístas deben escanear este código para ingresar a la votación.
@@ -1384,7 +1422,6 @@ export default function AsambleaAccesoPage() {
                               <div className="text-gray-600 dark:text-gray-400 truncate">
                                 {u.nombre_propietario}
                               </div>
-                              <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
                               <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                                 {u.coeficiente.toFixed(2)}%
                               </div>
@@ -1444,7 +1481,6 @@ export default function AsambleaAccesoPage() {
                               <div className="text-gray-600 dark:text-gray-400 truncate">
                                 {u.nombre_propietario}
                               </div>
-                              <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
                               <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">
                                 {u.coeficiente.toFixed(2)}%
                               </div>
@@ -1506,7 +1542,6 @@ export default function AsambleaAccesoPage() {
                               <div className="text-gray-600 dark:text-gray-400 truncate">
                                 {u.nombre_propietario}
                               </div>
-                              <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
                               <div className="text-xs font-mono text-amber-600 dark:text-amber-400 mt-0.5">
                                 {u.coeficiente.toFixed(2)}%
                               </div>
@@ -1562,7 +1597,6 @@ export default function AsambleaAccesoPage() {
                               <div className="text-gray-600 dark:text-gray-400 truncate">
                                 {u.nombre_propietario}
                               </div>
-                              <div className="text-xs text-gray-500 truncate">{u.email_propietario}</div>
                               <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                                 {u.coeficiente.toFixed(2)}%
                               </div>
@@ -1599,9 +1633,7 @@ export default function AsambleaAccesoPage() {
                         </Button>
                       </div>
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Conectados ahora (ping quórum)
-                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Conectados ahora</p>
                     {showSesionActivaPanel && (
                       <div className="relative mt-2">
                         <Search
@@ -1640,7 +1672,6 @@ export default function AsambleaAccesoPage() {
                                 <div className="text-gray-600 dark:text-gray-400 truncate">
                                   {a.nombre_propietario}
                                 </div>
-                                <div className="text-xs text-gray-500 truncate">{a.email_propietario}</div>
                                 <div className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">
                                   {a.coeficiente.toFixed(2)}%
                                 </div>
@@ -1836,7 +1867,7 @@ export default function AsambleaAccesoPage() {
               variant="ghost"
               size="icon"
               onClick={() => setGraficaMaximizada(false)}
-              className="absolute right-4 top-4"
+              className="absolute right-4 top-4 text-white hover:bg-white/10"
               aria-label="Cerrar"
             >
               <X className="w-5 h-5" />
@@ -1965,7 +1996,6 @@ export default function AsambleaAccesoPage() {
                         <div className="text-slate-300 truncate text-xs sm:text-sm">
                           {u.nombre_propietario}
                         </div>
-                        <div className="text-xs text-slate-400 truncate">{u.email_propietario}</div>
                         <div className="text-xs font-mono text-amber-300/90 mt-0.5">
                           {u.coeficiente.toFixed(2)}%
                         </div>

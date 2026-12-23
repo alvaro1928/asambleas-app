@@ -190,20 +190,20 @@ export async function POST(request: NextRequest) {
     const esc = (s: string) =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-    const defaultTemplateVotacion = `🗳️ VOTACION VIRTUAL ACTIVA
+    const defaultTemplateVotacion = `🗳️ VOTACIÓN VIRTUAL ACTIVA
 
 Asamblea: {asamblea}
 Conjunto: {conjunto}
 Fecha: {fecha}
 
-👉 Vota aqui:
+👉 Vota aquí:
 {url}
 
 {bloque_registro_poderes}
 
 ⚠️ Necesitas tu email registrado en el conjunto.
 
-Tu participacion es importante. 🏠`
+Tu participación es importante. 🏠`
 
     const defaultTemplateRegistroPoder = `📋 REGISTRO DE PODERES
 

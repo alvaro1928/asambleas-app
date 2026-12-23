@@ -924,9 +924,9 @@ export default function AsistirPage() {
           </span>
         </div>
 
-        {ordenDiaDelegado && ordenDiaDelegado.puntos.length > 0 && (
+        {ordenDiaDelegado?.punto_actual && (
           <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-800 px-4 py-3 shadow-xs">
-            {ordenDiaDelegado.punto_actual ? (
+            {ordenDiaDelegado.punto_actual && (
               <p className="text-sm text-gray-800 dark:text-gray-100 leading-snug">
                 <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                   {(() => {
@@ -944,11 +944,6 @@ export default function AsistirPage() {
                     {ordenDiaDelegado.punto_actual.descripcion}
                   </span>
                 )}
-              </p>
-            ) : (
-              <p className="text-xs text-gray-600 dark:text-gray-400">
-                Orden del día: {ordenDiaDelegado.puntos.length} punto(s) programado(s). La mesa aún no indica
-                el punto en curso.
               </p>
             )}
           </div>

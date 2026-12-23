@@ -20,7 +20,7 @@ export default function SuperAdminAjustesPage() {
   const [whatsappNumber, setWhatsappNumber] = useState('')
   const [precioPorTokenCop, setPrecioPorTokenCop] = useState<number | ''>(10000)
   const [bonoBienvenidaTokens, setBonoBienvenidaTokens] = useState<number | ''>(50)
-  const [ctaWhatsappText, setCtaWhatsappText] = useState('Contactanos')
+  const [ctaWhatsappText, setCtaWhatsappText] = useState('Contáctanos')
   const [actaBlockchainOtsEnabled, setActaBlockchainOtsEnabled] = useState(false)
   const [ventanaGraciaActivacionDias, setVentanaGraciaActivacionDias] = useState(5)
   const [cobroPlanAnual, setCobroPlanAnual] = useState(false)
@@ -61,7 +61,7 @@ export default function SuperAdminAjustesPage() {
       setWhatsappNumber(data.whatsapp_number ?? '')
       if (data.precio_por_token_cop != null) setPrecioPorTokenCop(data.precio_por_token_cop)
       if (data.bono_bienvenida_tokens != null) setBonoBienvenidaTokens(data.bono_bienvenida_tokens)
-      setCtaWhatsappText(data.cta_whatsapp_text?.trim() || 'Contactanos')
+      setCtaWhatsappText(data.cta_whatsapp_text?.trim() || 'Contáctanos')
       setActaBlockchainOtsEnabled(data.acta_blockchain_ots_enabled === true)
       if (data.ventana_gracia_activacion_dias != null) {
         const d = Number(data.ventana_gracia_activacion_dias)
@@ -108,7 +108,7 @@ export default function SuperAdminAjustesPage() {
               : typeof bonoBienvenidaTokens === 'string' && bonoBienvenidaTokens !== ''
                 ? parseInt(bonoBienvenidaTokens, 10)
                 : null,
-          cta_whatsapp_text: ctaWhatsappText.trim() || 'Contactanos',
+          cta_whatsapp_text: ctaWhatsappText.trim() || 'Contáctanos',
           acta_blockchain_ots_enabled: actaBlockchainOtsEnabled,
           ventana_gracia_activacion_dias:
             typeof ventanaGraciaActivacionDias === 'number' &&
@@ -340,11 +340,11 @@ export default function SuperAdminAjustesPage() {
                 type="text"
                 value={ctaWhatsappText}
                 onChange={(e) => setCtaWhatsappText(e.target.value)}
-                placeholder="Contactanos"
+                placeholder="Contáctanos"
                 className="w-full max-w-xs rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white"
               />
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Ej. Contactanos. Vacío = &quot;Contactanos&quot;
+                Ej. Contáctanos. Vacío = &quot;Contáctanos&quot;
               </p>
             </div>
             <hr className="border-gray-200 dark:border-gray-700" />

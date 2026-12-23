@@ -355,10 +355,7 @@ export default function ConjuntosPage() {
                   </span>
                 )}
                 {conjuntoToDelete && confirmStep === 2 && (
-                  <span>
-                    Para confirmar que está consciente de la eliminación irreversible, escriba el nombre del
-                    conjunto exactamente como aparece:
-                  </span>
+                  <span>Para confirmar, escribe el nombre del conjunto exactamente como aparece:</span>
                 )}
               </DialogDescription>
             </DialogHeader>
@@ -384,8 +381,7 @@ export default function ConjuntosPage() {
                 <AlertTitle>Advertencia</AlertTitle>
                 <AlertDescription>
                   Se eliminarán el conjunto, todas las asambleas, actas, preguntas, votos, poderes, unidades y
-                  registros asociados. Esta acción es permanente e irreversible. Asegúrese de estar consciente
-                  antes de continuar.
+                  registros asociados. Esta acción es permanente e irreversible.
                 </AlertDescription>
               </Alert>
             )}

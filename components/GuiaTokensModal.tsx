@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 
 const COLOR_DEFAULT = '#4f46e5'
 
-/** Contexto opcional desde el panel de una asamblea (acceso público + LOPD + cobro). */
+/** Contexto opcional desde el panel de una asamblea (acceso público + tratamiento de datos + cobro). */
 export type GuiaAccesoPublicoContext = {
   estadoAsamblea: 'borrador' | 'activa' | 'finalizada'
   accesoPublico: boolean
@@ -72,7 +72,7 @@ export function GuiaTokensModal({
                 Guía: tokens (créditos), acceso público y cobro
               </DialogTitle>
               <p className="text-sm text-slate-400 font-normal">
-                LOPD, votación en línea y reglas de tu billetera en un solo lugar
+                tratamiento de datos, votación en línea y reglas de tu billetera en un solo lugar
               </p>
             </DialogHeader>
           </div>
@@ -91,7 +91,9 @@ export function GuiaTokensModal({
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-base font-semibold text-slate-100 tracking-tight">Acceso público</h3>
-                  <p className="text-sm text-slate-400 mt-0.5">LOPD y reglas de cobro por sesión</p>
+                  <p className="text-sm text-slate-400 mt-0.5">
+                    tratamiento de datos y reglas de cobro por sesión
+                  </p>
                 </div>
               </div>
 
@@ -112,8 +114,8 @@ export function GuiaTokensModal({
                     <p className="text-sm text-slate-400 leading-relaxed">
                       Usa el <strong className="text-emerald-400">«Activar votación pública»</strong> en el
                       panel y <strong className="text-red-400">Desactivar votación</strong> para cerrar.
-                      Mientras el acceso esté abierto, la sesión LOPD es la misma; al cerrar y volver a abrir,
-                      los votantes aceptan de nuevo y el cobro es al conectarse.
+                      Mientras el acceso esté abierto, la sesión es la misma; al cerrar y volver a abrir, los
+                      votantes aceptan de nuevo y el cobro es al conectarse.
                     </p>
                     <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3.5 py-3 flex gap-3">
                       <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
@@ -135,7 +137,7 @@ export function GuiaTokensModal({
                     </div>
                     <p className="text-sm text-slate-400 sm:ml-auto sm:text-right sm:max-w-[min(100%,16rem)] leading-snug">
                       Al usar <strong className="text-slate-400">Desactivar votación</strong> sube el n.º de
-                      sesión; al reabrir, nueva ronda LOPD.
+                      sesión; al reabrir, se vuelve a pedir la aceptación.
                     </p>
                   </div>
                 )}
@@ -163,7 +165,7 @@ export function GuiaTokensModal({
                     {ctx.isDemo ? (
                       <p className="text-sm text-slate-400">
                         Asamblea de <strong className="text-slate-300">demostración</strong>: no se descuentan
-                        créditos por aceptación LOPD.
+                        créditos por aceptación del tratamiento de datos.
                       </p>
                     ) : (
                       <>
@@ -172,15 +174,15 @@ export function GuiaTokensModal({
                             Activar el acceso no descuenta saldo por sí solo.
                           </strong>{' '}
                           El cobro ocurre cuando alguien{' '}
-                          <strong className="text-slate-200">acepta LOPD</strong> al entrar en esta sesión
-                          pública.
+                          <strong className="text-slate-200">acepta el tratamiento de datos</strong> al entrar
+                          en esta sesión pública.
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           {[
                             {
                               k: '1',
                               t: 'Primeras 5 unidades distintas',
-                              d: 'Sin cobro por LOPD en la sesión',
+                              d: 'Sin cobro por tratamiento de datos en la sesión',
                             },
                             {
                               k: '2',
@@ -272,17 +274,16 @@ export function GuiaTokensModal({
                     unidades de tu conjunto (1 token (crédito) = 1 unidad).{' '}
                     <strong className="text-slate-300">Activar la asamblea no descuenta tokens.</strong> El
                     consumo principal por votación es cuando los copropietarios{' '}
-                    <strong className="text-slate-300">aceptan el tratamiento de datos (LOPD)</strong> en la
-                    sesión pública: las primeras{' '}
-                    <strong className="text-slate-300">cinco unidades distintas</strong> en esa sesión no
-                    generan cobro; a partir de la sexta unidad nueva en la sesión,{' '}
+                    <strong className="text-slate-300">aceptan el tratamiento de datos</strong> en la sesión
+                    pública: las primeras <strong className="text-slate-300">cinco unidades distintas</strong>{' '}
+                    en esa sesión no generan cobro; a partir de la sexta unidad nueva en la sesión,{' '}
                     <strong className="text-slate-300">1 token por unidad</strong> (sin cobro retroactivo a
                     las cinco primeras).
                   </p>
                 )}
                 {showAcceso && (
                   <p className="text-sm text-slate-400">
-                    Lo esencial de LOPD y cobro por sesión está{' '}
+                    Lo esencial de tratamiento de datos y cobro por sesión está{' '}
                     <strong className="text-slate-300">arriba</strong>. Aquí: otras operaciones que pueden
                     debitar tokens (p. ej. envíos masivos por WhatsApp), qué acciones{' '}
                     <strong className="text-slate-300">no</strong> consumen saldo y un resumen de funciones.

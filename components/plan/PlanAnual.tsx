@@ -60,7 +60,7 @@ export function PlanAnualCard({ plan, userId, conjuntoId }: PlanAnualCardProps) 
   const detalle =
     dias !== null
       ? 'Si renuevas hoy no pierdes días: el año nuevo empieza cuando termina el actual.'
-      : 'Lo necesitas para activar asambleas. Puedes prepararlas, usar las de prueba y consultar tus actas sin plan.'
+      : 'Lo necesitas para activar asambleas. Sin plan puedes prepararlas con sus preguntas, usar las de prueba y consultar tus actas.'
 
   const pagar = async () => {
     if (!userId) return

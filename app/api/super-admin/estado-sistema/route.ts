@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/super-admin/estado-sistema
- * Estado del sistema: tokens vendidos, tokens regalados (estimado), ranking de gestores por saldo.
+ * Estado del sistema: compras de créditos, planes, tokens regalados (estimado), ranking de gestores por saldo.
  */
 export async function GET() {
   try {
@@ -31,14 +31,19 @@ export async function GET() {
       auth: { persistSession: false },
     })
 
-    const tokensPorPago = 1
-
-    const { count: countVendidos, error: errVendidos } = await admin
-      .from('pagos_log')
-      .select('*', { count: 'exact', head: true })
-      .eq('estado', 'APPROVED')
-
-    const tokensVendidos = errVendidos ? 0 : (countVendidos ?? 0) * tokensPorPago
+    const ahora = new Date()
+    const [pagos, planes] = await Promise.all([
+      admin.from('pagos_log').select('id', { count: 'exact', head: true }).eq('estado', 'APPROVED'),
+      admin.from('suscripciones').select('organization_id, vence, origen, anulada_at'),
+    ])
+    // Los pagos del plan también quedan en pagos_log; aquí solo se cuentan las compras de créditos.
+    const pagosDePlan = (planes.data ?? []).filter((p) => p.origen === 'wompi').length
+    const comprasDeCreditos = Math.max(0, (pagos.count ?? 0) - pagosDePlan)
+    const venceEn = new Map<string, number>()
+    for (const p of (planes.data ?? []).filter((x) => !x.anulada_at && Date.parse(x.vence) > ahora.getTime()))
+      venceEn.set(p.organization_id, Math.max(venceEn.get(p.organization_id) ?? 0, Date.parse(p.vence)))
+    const planesVigentes = venceEn.size
+    const planesPorVencer = [...venceEn.values()].filter((v) => v - ahora.getTime() < 30 * 86_400_000).length
 
     const { data: configRow } = await admin
       .from('configuracion_global')
@@ -130,7 +135,9 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      tokens_vendidos: tokensVendidos,
+      compras_creditos: comprasDeCreditos,
+      planes_vigentes: planesVigentes,
+      planes_por_vencer: planesPorVencer,
       tokens_regalados_estimado: tokensRegaladosEstimado,
       bono_bienvenida: bonoBienvenida,
       total_gestores: userIds.size,

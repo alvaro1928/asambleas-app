@@ -76,6 +76,13 @@ export default function SuperAdminCreditosPage() {
     const raw = tokensGestor[userId]
     const value = raw === '' || raw === undefined ? null : Math.max(0, Math.round(Number(raw)))
     if (value === null) return
+    const gestor = gestores.find((x) => x.user_id === userId)
+    if (
+      !window.confirm(
+        `¿Cambiar el saldo de ${gestor?.email ?? 'este gestor'} de ${gestor?.tokens_disponibles ?? 0} a ${value}?`
+      )
+    )
+      return
     setUpdatingTokensGestorId(userId)
     try {
       const res = await fetch('/api/super-admin/gestores', {

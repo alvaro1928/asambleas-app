@@ -16,6 +16,7 @@ import { todasLasFilas } from '@/lib/supabase-paginas'
 import { GuiaTokensModal } from '@/components/GuiaTokensModal'
 import { Tooltip as UiTooltip } from '@/components/ui/tooltip'
 import { isAdminEmail } from '@/lib/super-admin'
+import { PreparaAsamblea } from '@/components/PreparaAsamblea'
 import { sumaCoeficientesValida } from '@/lib/coeficientes'
 import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
@@ -331,7 +332,7 @@ export default function DashboardPage() {
                 unoptimized
               />
               <span className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
-                Asambleas App
+                Asambleas Online
               </span>
             </Link>
             {/* Botones en desktop */}
@@ -725,6 +726,12 @@ export default function DashboardPage() {
             </div>
           )}
 
+          <PreparaAsamblea
+            conjuntoId={selectedConjuntoId}
+            unidades={metrics.total}
+            sumaCoeficientes={metrics.sumaCoeficientes}
+          />
+
           {/* Welcome Card — responsive */}
           <div className="rounded-3xl shadow-xl p-6 sm:p-8 border min-w-0 overflow-hidden border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60">
             <div className="flex flex-col sm:flex-row items-start gap-4 min-w-0">
@@ -830,64 +837,68 @@ export default function DashboardPage() {
                     <span>Registrar Conjunto</span>
                   </Link>
                 </UiTooltip>
-                <UiTooltip
-                  className="w-full sm:w-auto"
-                  content="Cargar unidades desde Excel o CSV con coeficientes y datos de propietarios"
-                >
-                  <Link
-                    href="/dashboard/unidades/importar"
-                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-3xl shadow-lg hover:shadow-xl transition-all duration-200 space-x-2"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                      />
-                    </svg>
-                    <span>Importar Unidades</span>
-                  </Link>
-                </UiTooltip>
-                <UiTooltip
-                  className="w-full sm:w-auto"
-                  content="Ver y crear asambleas, preguntas y votaciones del conjunto."
-                >
-                  <Link
-                    href="/dashboard/asambleas"
-                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
-                    style={{ backgroundColor: colorPrincipalHex }}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                      />
-                    </svg>
-                    <span>Asambleas</span>
-                  </Link>
-                </UiTooltip>
-                <UiTooltip
-                  className="w-full sm:w-auto"
-                  content="Crear una asamblea de prueba con datos de ejemplo, sin consumir tokens (créditos)"
-                >
-                  <Link
-                    href="/dashboard/asambleas?demo=1"
-                    className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:py-4 border-2 border-amber-500 text-amber-800 hover:bg-amber-50 dark:border-amber-400/80 dark:text-amber-200 dark:hover:bg-amber-400/20 font-semibold rounded-3xl transition-all duration-200 space-x-2"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
-                      />
-                    </svg>
-                    <span>Probar en entorno de pruebas</span>
-                  </Link>
-                </UiTooltip>
+                {conjuntosCount > 0 && (
+                  <>
+                    <UiTooltip
+                      className="w-full sm:w-auto"
+                      content="Cargar unidades desde Excel o CSV con coeficientes y datos de propietarios"
+                    >
+                      <Link
+                        href="/dashboard/unidades/importar"
+                        className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-3xl shadow-lg hover:shadow-xl transition-all duration-200 space-x-2"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                          />
+                        </svg>
+                        <span>Importar Unidades</span>
+                      </Link>
+                    </UiTooltip>
+                    <UiTooltip
+                      className="w-full sm:w-auto"
+                      content="Ver y crear asambleas, preguntas y votaciones del conjunto."
+                    >
+                      <Link
+                        href="/dashboard/asambleas"
+                        className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:px-8 sm:py-4 text-white font-semibold rounded-3xl shadow-lg hover:opacity-90 transition-all duration-200 space-x-2"
+                        style={{ backgroundColor: colorPrincipalHex }}
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                          />
+                        </svg>
+                        <span>Asambleas</span>
+                      </Link>
+                    </UiTooltip>
+                    <UiTooltip
+                      className="w-full sm:w-auto"
+                      content="Crear una asamblea de prueba con datos de ejemplo, sin consumir tokens (créditos)"
+                    >
+                      <Link
+                        href="/dashboard/asambleas?demo=1"
+                        className="inline-flex w-full items-center justify-center px-6 py-3.5 sm:w-auto sm:py-4 border-2 border-amber-500 text-amber-800 hover:bg-amber-50 dark:border-amber-400/80 dark:text-amber-200 dark:hover:bg-amber-400/20 font-semibold rounded-3xl transition-all duration-200 space-x-2"
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+                          />
+                        </svg>
+                        <span>Probar en entorno de pruebas</span>
+                      </Link>
+                    </UiTooltip>
+                  </>
+                )}
               </div>
             </div>
           </div>

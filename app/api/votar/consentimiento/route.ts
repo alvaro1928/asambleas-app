@@ -4,7 +4,7 @@ import { exigirPase } from '@/lib/pase-voto'
 
 /**
  * GET /api/votar/consentimiento?codigo=XXX&identificador=YYY
- * Aceptación LOPD para la sesión actual (session_seq de la asamblea).
+ * Aceptación tratamiento de datos para la sesión actual (session_seq de la asamblea).
  */
 export async function GET(request: NextRequest) {
   try {

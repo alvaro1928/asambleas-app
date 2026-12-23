@@ -2190,10 +2190,10 @@ export default function VotacionPublicaPage() {
           </DialogContent>
         </Dialog>
 
-        {ordenDiaPublico && ordenDiaPublico.puntos.length > 0 && (
+        {ordenDiaPublico?.punto_actual && (
           <div className="max-w-3xl mx-auto px-4 pt-4">
             <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm px-4 py-3 shadow-xs">
-              {ordenDiaPublico.punto_actual ? (
+              {ordenDiaPublico.punto_actual && (
                 <p className="text-sm text-gray-800 dark:text-gray-100 leading-snug">
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                     {(() => {
@@ -2211,11 +2211,6 @@ export default function VotacionPublicaPage() {
                       {ordenDiaPublico.punto_actual.descripcion}
                     </span>
                   )}
-                </p>
-              ) : (
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Orden del día: {ordenDiaPublico.puntos.length} punto(s) programado(s). La mesa aún no indica
-                  el punto en curso.
                 </p>
               )}
             </div>
@@ -2332,7 +2327,7 @@ export default function VotacionPublicaPage() {
         <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-xs">
           <div className="max-w-2xl mx-auto px-4 py-2">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2 sm:flex-nowrap">
-              <div className="min-w-0 basis-full sm:basis-auto">
+              <div className="min-w-0 flex-1 basis-[60%] sm:basis-auto">
                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                   {asamblea?.nombre_conjunto}
                 </p>

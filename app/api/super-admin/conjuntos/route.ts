@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { motivoNoBorrable } from '@/lib/conjunto-borrable'
 import { resumirPlan } from '@/lib/plan-anual'
 import { canAccessSuperAdminEmail } from '@/lib/super-admin'
 import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
@@ -238,6 +239,9 @@ export async function DELETE(request: NextRequest) {
         { status: 400 }
       )
     }
+
+    const motivo = await motivoNoBorrable(admin, orgId)
+    if (motivo) return NextResponse.json({ error: motivo }, { status: 400 })
 
     const { data: asambleas } = await admin.from('asambleas').select('id').eq('organization_id', orgId)
     const asambleaIds = (asambleas || []).map((a) => (a as { id: string }).id)

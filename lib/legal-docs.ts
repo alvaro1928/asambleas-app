@@ -61,15 +61,15 @@ Se realizan esfuerzos razonables para mantener continuidad del servicio, sin gar
 8.1 Naturaleza de los créditos
 Los créditos o «tokens» son unidades prepagadas asociadas a la cuenta de la organización (gestor) en la plataforma. Precios, paquetes y condiciones de compra se muestran en la interfaz antes de pagar. Los cobros pueden procesarse mediante pasarelas o proveedores de terceros; recibos, impuestos y políticas de devolución de ese proveedor aplican según sus términos.
 
-8.2 Consumo por consentimiento de tratamiento de datos (LOPD) en sesión de votación pública
-Cuando se habilita la votación pública y un participante acepta el tratamiento de datos personales (LOPD) para acceder a la votación, puede aplicarse consumo de créditos según las reglas técnicas vigentes en la plataforma:
-- Activar la asamblea o el acceso público no descuenta por sí solo los créditos en el concepto de consentimiento LOPD por sesión.
-- Por cada sesión de votación pública, las primeras cinco (5) unidades distintas del conjunto que acepten el LOPD en esa sesión no generan descuento de créditos por ese concepto.
-- A partir de la sexta unidad distinta que acepte el LOPD en esa misma sesión, puede aplicarse un (1) crédito por cada unidad nueva distinta, sin cobro retroactivo sobre las cinco primeras.
+8.2 Consumo por consentimiento de tratamiento de datos en sesión de votación pública
+Cuando se habilita la votación pública y un participante acepta el tratamiento de datos personales (Ley 1581 de 2012) para acceder a la votación, puede aplicarse consumo de créditos según las reglas técnicas vigentes en la plataforma:
+- Activar la asamblea o el acceso público no descuenta por sí solo los créditos en el concepto de aceptación de datos personales por sesión.
+- Por cada sesión de votación pública, las primeras cinco (5) unidades distintas del conjunto que acepten el tratamiento de datos en esa sesión no generan descuento de créditos por ese concepto.
+- A partir de la sexta unidad distinta que acepte el tratamiento de datos en esa misma sesión, puede aplicarse un (1) crédito por cada unidad nueva distinta, sin cobro retroactivo sobre las cinco primeras.
 - La misma unidad no se cobra dos veces por usar varios dispositivos en la misma sesión: el débito, si aplica, queda asociado a la unidad por sesión.
 
 8.3 Otras operaciones con consumo
-Según el plan y la configuración, otras acciones pueden debitar créditos (por ejemplo envíos masivos por WhatsApp u operaciones que la interfaz marque como pagas). La generación o descarga del acta con trazabilidad o auditoría no supone por sí misma un débito adicional de créditos distinto de las reglas ya descritas (p. ej. consentimiento LOPD) o de lo que la interfaz indique expresamente. Cuando una acción consume créditos, la plataforma lo indica antes de ejecutarla cuando el flujo lo permite.
+Según el plan y la configuración, otras acciones pueden debitar créditos (por ejemplo envíos masivos por WhatsApp u operaciones que la interfaz marque como pagas). La generación o descarga del acta con trazabilidad o auditoría no supone por sí misma un débito adicional de créditos distinto de las reglas ya descritas (p. ej. aceptación de datos personales) o de lo que la interfaz indique expresamente. Cuando una acción consume créditos, la plataforma lo indica antes de ejecutarla cuando el flujo lo permite.
 
 8.4 Saldo, vigencia y caducidad
 Los créditos adquiridos o bonificados permanecen en la billetera mientras el servicio esté disponible para la cuenta, salvo terminación contractual o incumplimiento. Si en el futuro se ofreciera una promoción con vigencia distinta para el saldo, el plazo se informará de forma explícita antes de aceptar esa promoción.
@@ -182,7 +182,7 @@ El tratamiento se fundamenta en:
 - Cumplimiento de obligaciones legales.
 - Consentimiento del titular cuando aplique.
 
-Al participar en la votación pública y aceptar el tratamiento de datos (LOPD) para esa sesión, el sistema registra el consentimiento vinculado a la asamblea y a la sesión técnica. Según las reglas descritas en los Términos y Condiciones, puede aplicarse un consumo de créditos por unidad y sesión; el registro técnico evita doble cobro por la misma unidad en la misma sesión aunque se usen varios dispositivos.
+Al participar en la votación pública y aceptar el tratamiento de datos para esa sesión, el sistema registra el consentimiento vinculado a la asamblea y a la sesión técnica. Según las reglas descritas en los Términos y Condiciones, puede aplicarse un consumo de créditos por unidad y sesión; el registro técnico evita doble cobro por la misma unidad en la misma sesión aunque se usen varios dispositivos.
 
 5. Derechos del titular
 El titular puede ejercer derechos de acceso, actualización, rectificación, supresión, revocatoria y consulta según ley aplicable.

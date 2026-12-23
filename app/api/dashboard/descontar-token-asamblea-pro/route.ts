@@ -5,7 +5,7 @@ import { createSessionClient, getVerifiedSession } from '@/lib/server-auth'
 /**
  * POST /api/dashboard/descontar-token-asamblea-pro
  * Histórico: cobraba al activar la asamblea (costo = unidades del conjunto).
- * Modelo actual: no se descuenta al activar; el cobro por unidad va al aceptar LOPD en sesión (ver RPC registrar_consentimiento_y_consumo_sesion).
+ * Modelo actual: no se descuenta al activar; el cobro por unidad va al aceptar el tratamiento de datos en sesión (ver RPC registrar_consentimiento_y_consumo_sesion).
  * Esta ruta se mantiene por compatibilidad con el panel: marca la asamblea como "habilitada" sin descontar tokens.
  */
 export async function POST(request: NextRequest) {

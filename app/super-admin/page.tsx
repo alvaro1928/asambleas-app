@@ -13,7 +13,9 @@ interface ResumenPagos {
 }
 
 interface EstadoSistema {
-  tokens_vendidos: number
+  compras_creditos: number
+  planes_vigentes: number
+  planes_por_vencer: number
   tokens_regalados_estimado: number
   bono_bienvenida: number
   total_gestores: number
@@ -149,11 +151,14 @@ export default function SuperAdminPage() {
                     <Coins className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Créditos vendidos</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Compras de créditos</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                      {estadoSistema.tokens_vendidos}
+                      {estadoSistema.compras_creditos}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Por pagos APPROVED</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Planes vigentes: {estadoSistema.planes_vigentes ?? 0} (
+                      {estadoSistema.planes_por_vencer ?? 0} por vencer)
+                    </p>
                   </div>
                 </div>
               </div>

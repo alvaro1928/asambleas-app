@@ -747,7 +747,14 @@ export default function PoderesPage() {
       )
       return
     }
-    if (!confirm('¿Estás seguro de revocar este poder? Esta acción no se puede deshacer.')) {
+    const pendiente = poderes.find((p) => p.id === poderId)?.estado === 'pendiente_verificacion'
+    if (
+      !confirm(
+        pendiente
+          ? '¿Rechazar esta solicitud de poder? Quien la envió podrá mandar otra.'
+          : '¿Revocar este poder? El apoderado ya no podrá votar por esa unidad y no se puede deshacer.'
+      )
+    ) {
       return
     }
 
@@ -1237,8 +1244,9 @@ export default function PoderesPage() {
               <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-3 mb-3 max-w-2xl">
                 Quien tenga el enlace o el código puede declarar poderes (pendiente de aprobación), sin
                 iniciar sesión. El código en la URL es único por asamblea: no depende de tener la votación
-                pública abierta. Requiere aceptación LOPD igual que en la votación en línea. El interruptor
-                solo marca si quieres destacar este bloque y usar el envío masivo por correo.
+                pública abierta. Requiere aceptación del tratamiento de datos igual que en la votación en
+                línea. El interruptor solo marca si quieres destacar este bloque y usar el envío masivo por
+                correo.
               </p>
 
               {!asamblea.codigo_acceso?.trim() ? (
@@ -1384,6 +1392,26 @@ export default function PoderesPage() {
           >
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              {filtroEstadoPoder !== 'pendientes' &&
+                poderes.some((p) => p.estado === 'pendiente_verificacion') && (
+                  <div
+                    role="status"
+                    className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <p className="text-sm font-semibold text-amber-950 dark:text-amber-100">
+                      {poderes.filter((p) => p.estado === 'pendiente_verificacion').length} poder(es) por
+                      aprobar. Hasta que los actives, esos apoderados no pueden votar.
+                    </p>
+                    <Button
+                      type="button"
+                      onClick={() => setFiltroEstadoPoder('pendientes')}
+                      className="min-h-11 shrink-0"
+                    >
+                      Revisar ahora
+                    </Button>
+                  </div>
+                )}
+
               <AlertTitle className="text-blue-900 dark:text-blue-100 m-0">
                 ℹ️ Sobre los Poderes en Asambleas
               </AlertTitle>
@@ -1396,9 +1424,9 @@ export default function PoderesPage() {
           </button>
           {mostrarInfoPoderes && (
             <AlertDescription className="text-blue-800 dark:text-blue-200 text-sm mt-3">
-              • Cada <strong>unidad que delega</strong> (apartamento que otorga el poder) solo puede tener{' '}
-              <strong>un poder activo</strong> a la vez en esta asamblea; para cambiar de apoderado,{' '}
-              <strong>revoca o edita</strong> el existente
+              • Cada <strong>unidad que delega</strong> (apartamento que otorga el poder) debe tener{' '}
+              <strong>un solo apoderado</strong> en esta asamblea; para cambiarlo,{' '}
+              <strong>revoca o edita</strong> el poder existente
               <br />• El <strong>mismo apoderado</strong> (persona o unidad receptora){' '}
               <strong>sí puede recibir varios poderes</strong> si vienen de{' '}
               <strong>apartamentos distintos</strong>, hasta el límite configurado
@@ -1807,7 +1835,7 @@ export default function PoderesPage() {
             <DialogDescription>
               {poderModal.type === 'edit'
                 ? 'Puedes pasar el apoderado de tercero a una unidad del conjunto (o al revés), corregir correo/nombre o cambiar la unidad que otorga, sin revocar el poder.'
-                : 'Para el mismo apoderado con varias unidades que delegan: completa apoderado una vez, usa «Añadir otra unidad» por cada unidad otorgante distinta y «Registrar todo» al final. Cada unidad que delega solo puede tener un poder activo; el límite por apoderado aplica al total de poderes que recibe en la asamblea.'}
+                : 'Para el mismo apoderado con varias unidades que delegan: completa apoderado una vez, usa «Añadir otra unidad» por cada unidad otorgante distinta y «Registrar todo» al final. El límite por apoderado aplica al total de poderes que recibe en la asamblea.'}
             </DialogDescription>
           </DialogHeader>
 

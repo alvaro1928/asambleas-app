@@ -19,6 +19,7 @@ import {
   Coins,
   Vote,
 } from 'lucide-react'
+import { useToast } from '@/components/providers/ToastProvider'
 import { AdminThemeToggle } from '@/components/AdminThemeToggle'
 
 interface Profile {
@@ -36,7 +37,16 @@ interface Organization {
   city: string | null
 }
 
+const ESTADO_PAGO: Record<string, string> = {
+  APPROVED: 'Aprobado',
+  PENDING: 'Pendiente',
+  DECLINED: 'Rechazado, no se cobró',
+  ERROR: 'Falló, no se cobró',
+  VOIDED: 'Anulado',
+}
+
 export default function ConfiguracionPage() {
+  const toast = useToast()
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [organization, setOrganization] = useState<Organization | null>(null)
@@ -123,18 +133,18 @@ export default function ConfiguracionPage() {
   ].sort((a, b) => (a.orden as number) - (b.orden as number))
 
   const mensajeInvitacionPreview = (() => {
-    const defaultTemplate = `🗳️ VOTACION VIRTUAL ACTIVA
+    const defaultTemplate = `🗳️ VOTACIÓN VIRTUAL ACTIVA
 
 Asamblea: {asamblea}
 Conjunto: {conjunto}
 Fecha: {fecha}
 
-👉 Vota aqui:
+👉 Vota aquí:
 {url}
 
 ⚠️ Necesitas tu email registrado en el conjunto.
 
-Tu participacion es importante. 🏠`
+Tu participación es importante. 🏠`
     const template = (plantillaMensajeInvitacion || defaultTemplate).trim()
     return template
       .replace(/\{asamblea\}/gi, 'Asamblea Ordinaria 2026')
@@ -457,9 +467,11 @@ Tu participacion es importante. 🏠`
       )
       if (upsertError) throw upsertError
       setMessage('Configuración de poderes y correo guardada')
+      toast.success('Configuración de poderes y correo guardada')
       setTimeout(() => setMessage(''), 3000)
     } catch (err: any) {
       setError(err?.message || 'Error al guardar')
+      toast.error('No se pudo guardar. Intenta de nuevo.')
     } finally {
       setSavingConfigPoderes(false)
     }
@@ -505,10 +517,12 @@ Tu participacion es importante. 🏠`
       if (syncTimerError) throw syncTimerError
 
       setMessage('Configuración de asamblea guardada')
+      toast.success('Configuración de asamblea guardada')
       setParticipacionTimerDefaultMinutes(minutes)
       setTimeout(() => setMessage(''), 3000)
     } catch (err: any) {
       setError(err?.message || 'Error al guardar configuración de asamblea')
+      toast.error('No se pudo guardar. Intenta de nuevo.')
     } finally {
       setSavingConfigAsamblea(false)
     }
@@ -1007,17 +1021,6 @@ Tu participacion es importante. 🏠`
                       Según Ley 675, típico 2–3. Limita cuántos poderes puede recibir una misma persona.
                     </p>
                   </div>
-                  <label className="flex items-center gap-3 cursor-pointer rounded-xl border border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-900/50">
-                    <input
-                      type="checkbox"
-                      checked={mostrarPoderes}
-                      onChange={(e) => setMostrarPoderes(e.target.checked)}
-                      className="w-4 h-4 rounded-sm border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300">
-                      Mostrar Gestión de Poderes en la página de asamblea
-                    </span>
-                  </label>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Plantilla del mensaje de invitación (WhatsApp y correo){' '}
@@ -1027,7 +1030,7 @@ Tu participacion es importante. 🏠`
                       value={plantillaMensajeInvitacion}
                       onChange={(e) => setPlantillaMensajeInvitacion(e.target.value)}
                       placeholder={
-                        'Ejemplo:\nVOTACION VIRTUAL ACTIVA\n\nAsamblea: {asamblea}\nFecha: {fecha}\n\nVota aqui:\n{url}\n\nTu participacion es importante.'
+                        'Ejemplo:\nVOTACIÓN VIRTUAL ACTIVA\n\nAsamblea: {asamblea}\nFecha: {fecha}\n\nVota aquí:\n{url}\n\nTu participación es importante.'
                       }
                       rows={6}
                       className="w-full px-4 py-3 rounded-3xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
@@ -1165,6 +1168,17 @@ Tu participacion es importante. 🏠`
                         Acceso de asistente delegado
                       </span>
                     </label>
+                    <label className="flex items-center gap-3 cursor-pointer rounded-xl border border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-900/50">
+                      <input
+                        type="checkbox"
+                        checked={mostrarPoderes}
+                        onChange={(e) => setMostrarPoderes(e.target.checked)}
+                        className="w-4 h-4 rounded-sm border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="text-sm text-gray-700 dark:text-gray-300">
+                        Mostrar Gestión de Poderes en la página de asamblea
+                      </span>
+                    </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
@@ -1179,7 +1193,7 @@ Tu participacion es importante. 🏠`
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Default del cronómetro (minutos)
+                      Duración del cronómetro (minutos)
                     </label>
                     <input
                       type="number"
@@ -1248,16 +1262,16 @@ Tu participacion es importante. 🏠`
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
-                        <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        <th className="text-left py-3 px-2 sm:px-4 font-semibold text-gray-700 dark:text-gray-300">
                           Fecha
                         </th>
-                        <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        <th className="hidden text-left py-3 px-2 sm:px-4 font-semibold text-gray-700 dark:text-gray-300 sm:table-cell">
                           Conjunto
                         </th>
-                        <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        <th className="text-right py-3 px-2 sm:px-4 font-semibold text-gray-700 dark:text-gray-300">
                           Monto
                         </th>
-                        <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">
+                        <th className="text-left py-3 px-2 sm:px-4 font-semibold text-gray-700 dark:text-gray-300">
                           Estado
                         </th>
                         <th className="w-10 py-3 px-2"></th>
@@ -1279,28 +1293,24 @@ Tu participacion es importante. 🏠`
                         return (
                           <React.Fragment key={pago.id}>
                             <tr className="border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50/50 dark:hover:bg-gray-900/30">
-                              <td className="py-3 px-4 text-gray-700 dark:text-gray-300">{fecha}</td>
-                              <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
+                              <td className="py-3 px-2 sm:px-4 text-gray-700 dark:text-gray-300">{fecha}</td>
+                              <td className="hidden py-3 px-2 sm:px-4 text-gray-700 dark:text-gray-300 sm:table-cell">
                                 {pago.organization_name}
                               </td>
-                              <td className="py-3 px-4 text-right font-medium text-gray-900 dark:text-white">
+                              <td className="py-3 px-2 sm:px-4 text-right font-medium text-gray-900 dark:text-white">
                                 {montoCop}
                               </td>
-                              <td className="py-3 px-4">
+                              <td className="py-3 px-2 sm:px-4">
                                 <span
                                   className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                     pago.estado === 'APPROVED'
                                       ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300'
                                       : pago.estado === 'PENDING'
                                         ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300'
-                                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                                        : 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200'
                                   }`}
                                 >
-                                  {pago.estado === 'APPROVED'
-                                    ? 'Aprobado'
-                                    : pago.estado === 'PENDING'
-                                      ? 'Pendiente'
-                                      : pago.estado}
+                                  {ESTADO_PAGO[pago.estado] ?? pago.estado}
                                 </span>
                               </td>
                               <td className="py-2 px-2">
@@ -1347,7 +1357,9 @@ Tu participacion es importante. 🏠`
                                     </div>
                                     <div>
                                       <span className="text-gray-500 dark:text-gray-400">Estado:</span>
-                                      <p className="text-gray-900 dark:text-white">{pago.estado}</p>
+                                      <p className="text-gray-900 dark:text-white">
+                                        {ESTADO_PAGO[pago.estado] ?? pago.estado}
+                                      </p>
                                     </div>
                                   </div>
                                 </td>
@@ -1375,8 +1387,8 @@ Tu participacion es importante. 🏠`
                   <div>
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Uso de tokens</h2>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Historial de operaciones que han consumido tus tokens (consentimiento LOPD, WhatsApp
-                      masivo, etc.)
+                      Historial de operaciones que han consumido tus tokens (aceptación de datos personales,
+                      WhatsApp masivo, etc.)
                     </p>
                   </div>
                 </div>
@@ -1398,7 +1410,7 @@ Tu participacion es importante. 🏠`
               ) : usoTokens.length === 0 ? (
                 <div className="py-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
                   Aún no hay registros de uso de tokens. Aquí aparecerán las operaciones que consuman tu saldo
-                  (consentimiento LOPD en sesión de votación, WhatsApp masivo, etc.).
+                  (aceptación de datos personales en sesión de votación, WhatsApp masivo, etc.).
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
@@ -1442,7 +1454,7 @@ Tu participacion es importante. 🏠`
                                     : row.tipo_operacion === 'WhatsApp'
                                       ? 'WhatsApp'
                                       : row.tipo_operacion === 'Consentimiento_sesion'
-                                        ? 'Privacidad (LOPD) en sesión'
+                                        ? 'Tratamiento de datos en sesión'
                                         : row.tipo_operacion
                         const detalle =
                           [row.asamblea_nombre, row.conjunto_nombre].filter(Boolean).join(' · ') || '—'

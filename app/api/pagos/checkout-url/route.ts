@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
           Authorization: `Bearer ${privateKey}`,
         },
         body: JSON.stringify({
-          name: esPlan ? 'Plan anual - Asambleas Online' : 'Tokens - Asambleas App',
+          name: esPlan ? 'Plan anual - Asambleas Online' : 'Créditos - Asambleas Online',
           description: esPlan
             ? 'Plan anual para un conjunto: 12 meses con todas las funciones'
             : `${cantidad} tokens para tu billetera`,

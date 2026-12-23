@@ -458,7 +458,7 @@ function AsambleasPageContent() {
             items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Asambleas' }]}
             className="mb-2"
           />
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 min-w-0">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0 shrink-0">
               <Link
                 href="/dashboard"
@@ -471,12 +471,12 @@ function AsambleasPageContent() {
                 <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Asambleas</h1>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate max-w-full">
                   {tabOrigen === 'mis'
-                    ? `${conjuntoName} • ${tabArchivo === 'activas' ? 'Activas' : 'Archivadas'}: ${asambleasFiltradas.length} asamblea${asambleasFiltradas.length !== 1 ? 's' : ''}`
-                    : `Soporte Super Admin • ${tabArchivo === 'activas' ? 'Activas' : 'Archivadas'}: ${asambleasFiltradas.length} asamblea${asambleasFiltradas.length !== 1 ? 's' : ''}`}
+                    ? `${conjuntoName} • ${tabArchivo === 'activas' ? 'Vigentes' : 'Archivadas'}: ${asambleasFiltradas.length} asamblea${asambleasFiltradas.length !== 1 ? 's' : ''}`
+                    : `Soporte Super Admin • ${tabArchivo === 'activas' ? 'Vigentes' : 'Archivadas'}: ${asambleasFiltradas.length} asamblea${asambleasFiltradas.length !== 1 ? 's' : ''}`}
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3 lg:justify-end">
               <AdminThemeToggle />
               {plan ? (
                 <PlanBadge plan={plan} />
@@ -488,11 +488,6 @@ function AsambleasPageContent() {
                   <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
                     {tokensDisponibles} tokens (créditos)
                   </span>
-                  {costoOperacion > 0 && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
-                      (costo: {costoOperacion})
-                    </span>
-                  )}
                 </div>
               )}
               <Button
@@ -615,7 +610,7 @@ function AsambleasPageContent() {
                 onClick={() => setTabArchivo('activas')}
                 className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${tabArchivo === 'activas' ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border-b-2 border-indigo-600' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
               >
-                Activas
+                Vigentes
               </button>
               <button
                 type="button"

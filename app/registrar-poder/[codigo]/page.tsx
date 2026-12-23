@@ -80,7 +80,7 @@ export default function RegistrarPoderPublicoPage() {
   const [guardandoConsentimiento, setGuardandoConsentimiento] = useState(false)
   /** 'dar': el propietario firma su poder aquí. 'recibi': el apoderado declara uno que ya tiene. */
   const [intencion, setIntencion] = useState<'dar' | 'recibi' | null>(null)
-  /** Apoderado no registrado en la copropiedad: LOPD + solicitud pendiente con nombre propio */
+  /** Apoderado no registrado en la copropiedad: tratamiento de datos + solicitud pendiente con nombre propio */
   const [modoRegistroExterno, setModoRegistroExterno] = useState(false)
   /** Solo modo externo: contacto obligatorio (al menos uno) para trazabilidad y acceso al activar el poder */
   const [cedulaExterna, setCedulaExterna] = useState('')
