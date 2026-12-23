@@ -64,6 +64,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/', // raíz: redirigir /?code= a callback OAuth
-    '/((?!_next/static|_next/image|favicon.ico|auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)',
   ],
 }

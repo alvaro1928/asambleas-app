@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph'
+import { VideosProducto } from '@/components/landing/VideosProducto'
 import { pesos } from '@/lib/plan-anual'
 import { cn } from '@/lib/utils'
 
@@ -156,6 +157,12 @@ export default function Home() {
             Plataforma
           </a>
           <a
+            href="#videos"
+            className="text-sm font-medium tracking-tight text-slate-600 transition-colors duration-200 hover:text-indigo-600"
+          >
+            Videos
+          </a>
+          <a
             href="#como-funciona"
             className="text-sm font-medium tracking-tight text-slate-600 transition-colors duration-200 hover:text-indigo-600"
           >
@@ -249,10 +256,7 @@ export default function Home() {
                     Empezar ahora
                   </button>
                 </Link>
-                <a
-                  href="#como-funciona"
-                  className="group flex items-center gap-3 font-semibold text-[#0b1c30]"
-                >
+                <a href="#videos" className="group flex items-center gap-3 font-semibold text-[#0b1c30]">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#dce9ff] transition-all group-hover:bg-[#4338ca] group-hover:text-white">
                     <Play className="h-6 w-6 fill-current pl-0.5" aria-hidden />
                   </span>
@@ -341,6 +345,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <VideosProducto />
 
         {/* Bento — funciones reales del producto */}
         <section id="funciones" className="bg-[#eff4ff] px-6 py-24 lg:px-12">
