@@ -208,7 +208,14 @@ export async function POST(request: NextRequest) {
       const { error: upErr } = await admin.storage
         .from('poderes-docs')
         .upload(path, rawArchivo, { upsert: true })
-      if (!upErr) {
+      if (upErr) {
+        console.error('[registrar-poder-pendiente] documento', upErr.message)
+        await admin.from('poderes').delete().eq('id', insertedId)
+        return NextResponse.json(
+          { error: 'No se pudo subir el documento y la solicitud no quedó registrada. Intenta de nuevo.' },
+          { status: 502 }
+        )
+      } else {
         archivoPoder = path
         await admin.from('poderes').update({ archivo_poder: archivoPoder }).eq('id', insertedId)
       }

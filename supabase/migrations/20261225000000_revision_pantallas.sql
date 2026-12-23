@@ -192,4 +192,14 @@ CREATE TRIGGER trg_proteger_pregunta_con_votos BEFORE DELETE ON public.preguntas
 ALTER FUNCTION public.validar_codigo_acceso(text) SET timezone TO 'America/Bogota';
 ALTER FUNCTION public.validar_codigo_registro_poderes(text) SET timezone TO 'America/Bogota';
 
+-- Quien registra un poder recibido desde el celular adjunta normalmente una foto.
+DO $$
+BEGIN
+  IF to_regclass('storage.buckets') IS NOT NULL THEN
+    UPDATE storage.buckets
+    SET allowed_mime_types = ARRAY(SELECT DISTINCT unnest(allowed_mime_types || ARRAY['image/jpeg', 'image/png']))
+    WHERE id = 'poderes-docs' AND allowed_mime_types IS NOT NULL;
+  END IF;
+END $$;
+
 COMMIT;
